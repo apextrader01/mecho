@@ -213,8 +213,8 @@ export default function HomePage() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
                   <span className="text-lg">⚡</span>
-                  <h4 className="font-extrabold text-slate-900 text-xs">15-Min Rapid SOS</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">Emergency fuel runners & puncture vans arrive within 15 mins.</p>
+                  <h4 className="font-extrabold text-slate-900 text-xs">Fast Doorstep Arrival</h4>
+                  <p className="text-[11px] text-slate-500 leading-snug">Verified local electricians, plumbers, runners & mechanics arrive in 20-30 mins.</p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
@@ -226,7 +226,7 @@ export default function HomePage() {
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
                   <span className="text-lg">👮</span>
                   <h4 className="font-extrabold text-slate-900 text-xs">Police Verified</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">All 24/7 mechanics, drivers, and painters background verified.</p>
+                  <p className="text-[11px] text-slate-500 leading-snug">All local partners, mechanics, drivers, and painters background verified.</p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
