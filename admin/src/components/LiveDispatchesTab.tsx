@@ -45,7 +45,7 @@ export default function LiveDispatchesTab() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
-            Citywide Live Emergency SOS & Dispatch Ops ({liveDispatches.length})
+            Citywide Live On-Demand Dispatches & Orders ({liveDispatches.length})
           </h3>
           <p className="text-xs text-slate-500">
             Real-time GPS tracker across Bangalore corridor (Outer Ring Road, Koramangala, Indiranagar)

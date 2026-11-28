@@ -334,14 +334,6 @@ export default function HomePage() {
           <span className="text-[10px]">Quotes</span>
         </button>
 
-        {/* Central Rapid SOS Trigger */}
-        <button
-          onClick={() => setSosModal('fuel')}
-          className="w-12 h-12 -mt-4 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-red-500/30 active:scale-95 transition-all ring-4 ring-white animate-pulse"
-        >
-          <span className="text-lg">🚨</span>
-        </button>
-
         <button
           onClick={() => setActiveTab('commerce')}
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${

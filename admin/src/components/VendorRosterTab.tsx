@@ -179,8 +179,8 @@ export default function VendorRosterTab() {
                         KYC: {v.kycStatus}
                       </span>
                       {v.is24x7Emergency && (
-                        <span className="text-[9px] font-black text-red-600 uppercase bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">
-                          24/7 SOS
+                        <span className="text-[9px] font-black text-blue-600 uppercase bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                          Express
                         </span>
                       )}
                     </div>
@@ -262,8 +262,8 @@ export default function VendorRosterTab() {
                             {v.isOnline ? 'Online' : 'Offline'}
                           </span>
                           {v.is24x7Emergency && (
-                            <span className="text-[9px] font-black text-red-600 uppercase">
-                              24/7 SOS
+                            <span className="text-[9px] font-black text-blue-600 uppercase">
+                              Express
                             </span>
                           )}
                         </div>

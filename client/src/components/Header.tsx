@@ -76,7 +76,7 @@ export default function Header({
               activeTab === 'explore' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            ⚡ 24/7 Rapid SOS
+            🏠 Home & Services
           </button>
           <button
             onClick={() => setActiveTab('quotes')}
@@ -184,15 +184,6 @@ export default function Header({
               <span>Login</span>
             </button>
           )}
-
-          {/* Emergency SOS Trigger Button */}
-          <button
-            onClick={() => openSosModal('fuel')}
-            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-xs font-black shadow-md shadow-red-600/20 flex items-center gap-1.5 active:scale-95 transition-all animate-pulse"
-          >
-            <ShieldAlert className="w-4 h-4" />
-            <span>SOS</span>
-          </button>
         </div>
       </div>
     </header>

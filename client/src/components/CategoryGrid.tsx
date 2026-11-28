@@ -47,16 +47,26 @@ const iconMap: Record<string, any> = {
   Sparkles
 };
 
+// Helper to sanitize legacy "24/7 emergency" names
+const cleanServiceName = (name: string) => {
+  return name
+    .replace(/^24\/7\s+/i, '')
+    .replace(/Emergency\s+/i, '')
+    .replace(/& Power Breakdown/i, '& Electricals')
+    .replace(/& Night Chemist/i, '& Healthcare')
+    .trim();
+};
+
 // Fallback canonical 15 services if network is slow
 const CANONICAL_15_SERVICES = [
-  { id: '1', slug: 'emergency-fuel', name: 'Emergency Highway Fuel Delivery', nameHi: 'आपातकालीन पेट्रोल/डीजल', icon: 'Fuel', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: '2-5 Litres emergency reach-to-pump petrol or diesel runner with safety check' },
-  { id: '2', slug: 'roadside-puncture', name: '24/7 Roadside Assistance & Tyre Puncture', nameHi: '24/7 पंक्चर व रोडसाइड', icon: 'Wrench', engineType: 'ENGINE_A_DISPATCH', basePrice: 200, description: 'On-site mobile puncture repair, battery jumpstart, key lockout & towing assist' },
-  { id: '3', slug: 'emergency-pharmacy', name: '24/7 Emergency Pharmacy & Night Chemist', nameHi: '24/7 आपातकालीन दवाइयाँ', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines delivered in 30 mins from open late-night medical stores' },
+  { id: '1', slug: 'emergency-fuel', name: 'Highway Fuel Assist & Delivery', nameHi: 'पेट्रोल/डीजल डिलीवरी', icon: 'Fuel', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: '2-5 Litres reach-to-pump petrol or diesel runner directly to your vehicle' },
+  { id: '2', slug: 'roadside-puncture', name: 'Roadside Assistance & Tyre Puncture', nameHi: 'पंक्चर व रोडसाइड सहायता', icon: 'Wrench', engineType: 'ENGINE_A_DISPATCH', basePrice: 200, description: 'On-site mobile puncture repair, battery jumpstart, key lockout & mechanic assist' },
+  { id: '3', slug: 'emergency-pharmacy', name: 'Pharmacy & Medicine Delivery', nameHi: 'दवाइयाँ होम डिलीवरी', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines and healthcare supplies delivered in 30 mins' },
   { id: '4', slug: 'local-genie', name: 'Local Genie (Pickup & Drop Courier)', nameHi: 'लोकल पार्सल पिकअप व ड्राप', icon: 'PackageCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 50, description: 'Point-to-point courier for documents, keys, chargers, lunch tiffins & packages' },
   { id: '5', slug: 'goods-auto-booking', name: 'Mini-Truck & Goods Auto (Tata Ace)', nameHi: 'छोटा हाथी व लोडिंग ऑटो', icon: 'Truck', engineType: 'ENGINE_A_DISPATCH', basePrice: 350, description: 'Tata Ace (Chota Hathi), Ape Auto 3-Wheeler for house shifting, cargo & furniture' },
   { id: '6', slug: 'acting-drivers', name: 'Acting Drivers on Call', nameHi: 'ड्राइवर ऑन कॉल (प्रति घंटा)', icon: 'UserCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: 'Verified drivers for personal manual/automatic cars for city, night & outstation' },
-  { id: '7', slug: 'electrician-services', name: '24/7 Electrician & Power Breakdown', nameHi: '24/7 इलेक्ट्रीशियन व बिजली', icon: 'Zap', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'Short circuit emergency, MCB tripping, fan/wiring replacement & outage repair' },
-  { id: '8', slug: 'plumbing-services', name: 'Emergency Plumber & Leak Repair', nameHi: 'आपातकालीन प्लंबर व लीकेज', icon: 'Droplets', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'Burst pipe repair, leaking taps, water pump motor fixing & drain unblocking' },
+  { id: '7', slug: 'electrician-services', name: 'Electrician & Home Electricals', nameHi: 'इलेक्ट्रीशियन व वायरिंग कार्य', icon: 'Zap', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'MCB tripping, switchboard replacement, fan repair & power line diagnostics' },
+  { id: '8', slug: 'plumbing-services', name: 'Plumbing & Water Leak Repair', nameHi: 'प्लंबर व लीकेज मरम्मत', icon: 'Droplets', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'Burst pipe repair, leaking taps, water pump motor fixing & drain unblocking' },
   { id: '9', slug: 'ac-appliance-repair', name: 'AC Service, Gas Refill & Appliances', nameHi: 'एसी सर्विसिंग व घरेलू उपकरण', icon: 'Wind', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Split/Window AC deep foam jet cleaning, cooling gas refill & appliance repairs' },
   { id: '10', slug: 'painting-services', name: 'House Paint & Wall Textures', nameHi: 'घर की पुताई व डिस्टेंपर', icon: 'Paintbrush', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Itemized bidding for 1BHK/2BHK/Villa painting, textures & waterproofing' },
   { id: '11', slug: 'furniture-interiors', name: 'Custom Carpentry & Modular Interiors', nameHi: 'कस्टम फर्नीचर व बढ़ई कार्य', icon: 'Armchair', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Modular kitchen, wardrobes, wooden tables & customized interior woodcraft' },
@@ -87,10 +97,14 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
           const seen = new Set<string>();
           const deduped: any[] = [];
           for (const c of res.categories) {
-            const key = c.name.toLowerCase().trim();
+            const cleanName = cleanServiceName(c.name);
+            const key = cleanName.toLowerCase().trim();
             if (!seen.has(key)) {
               seen.add(key);
-              deduped.push(c);
+              deduped.push({
+                ...c,
+                name: cleanName
+              });
             }
           }
           if (deduped.length >= 10) {
@@ -127,7 +141,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
   const getEngineBadge = (engineType: string) => {
     switch (engineType) {
       case 'ENGINE_A_DISPATCH':
-        return { label: '15-Min SOS', bg: 'bg-red-50 text-red-700 border-red-200' };
+        return { label: '⚡ On-Demand', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
       case 'ENGINE_B_QUOTE':
         return { label: 'Compare Quotes', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
       case 'ENGINE_C_COMMERCE':
@@ -205,7 +219,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {[
             { id: 'ALL', label: `🌟 All Services (${categories.length})` },
-            { id: 'INSTANT', label: '🚨 24/7 Rapid SOS (8)' },
+            { id: 'INSTANT', label: '⚡ On-Demand Services (8)' },
             { id: 'RFQ', label: '📋 Compare Quotes (5)' },
             { id: 'COMMERCE', label: '🛒 Daily & Subs (2)' }
           ].map((tab) => (

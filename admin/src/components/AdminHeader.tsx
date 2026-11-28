@@ -49,7 +49,7 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
         {/* Live Counters */}
         <div className="flex items-center justify-between sm:justify-start gap-2 text-xs overflow-x-auto scrollbar-none">
           <div className="bg-slate-900 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-slate-800 flex-1 sm:flex-initial text-center sm:text-left">
-            <span className="text-slate-400 block text-[9px] sm:text-[10px]">Active SOS</span>
+            <span className="text-slate-400 block text-[9px] sm:text-[10px]">Active Dispatches</span>
             <span className="font-black text-emerald-400 text-xs sm:text-sm">{stats?.activeDispatches || 0} Live</span>
           </div>
 

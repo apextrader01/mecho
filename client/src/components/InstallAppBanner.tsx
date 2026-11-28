@@ -78,7 +78,7 @@ export default function InstallAppBanner() {
               ShortEdge App
             </span>
             <span className="text-slate-400 hidden sm:inline text-xs">
-              – Instant camera scan & 24/7 emergency sirens
+              – On-demand home services, multi-vendor quotes & daily essentials
             </span>
           </div>
 
