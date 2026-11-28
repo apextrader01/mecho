@@ -19,8 +19,11 @@ import {
   Clock,
   Sparkles,
   Check,
-  Briefcase
+  Briefcase,
+  Globe,
+  Share2
 } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 interface VendorAuthModalProps {
   isOpen: boolean;
@@ -66,9 +69,13 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
   ]);
   const [serviceFilter, setServiceFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce'>('all');
 
-  // Step 3: Rates
+  // Step 3: Rates & Social Channels
   const [regDayFee, setRegDayFee] = useState(200);
   const [regNightFee, setRegNightFee] = useState(350);
+  const [regInstagram, setRegInstagram] = useState('');
+  const [regYoutube, setRegYoutube] = useState('');
+  const [regFacebook, setRegFacebook] = useState('');
+  const [regWebsite, setRegWebsite] = useState('');
 
   // Status & Feedback
   const [loading, setLoading] = useState(false);
@@ -142,7 +149,11 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
         address: regAddress,
         serviceRadiusKm: Number(regRadius),
         dayRunnerFee: Number(regDayFee),
-        nightRunnerFee: Number(regNightFee)
+        nightRunnerFee: Number(regNightFee),
+        instagramUrl: regInstagram.trim() || undefined,
+        youtubeUrl: regYoutube.trim() || undefined,
+        facebookUrl: regFacebook.trim() || undefined,
+        websiteUrl: regWebsite.trim() || undefined
       });
 
       if (res.success) {
@@ -820,6 +831,74 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
                     className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-extrabold"
                   />
                   <p className="text-[10px] text-slate-500 mt-1">10:00 PM – 6:00 AM emergency siren</p>
+                </div>
+              </div>
+
+              {/* Social Channels & Portfolios (Optional) */}
+              <div className="bg-slate-800/40 border border-slate-700/60 p-3.5 rounded-2xl space-y-2.5">
+                <div>
+                  <h6 className="text-xs font-extrabold text-orange-400 flex items-center gap-1.5">
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Showcase Work: Social & Portfolio Channels (Optional)</span>
+                  </h6>
+                  <p className="text-[10px] text-slate-400">
+                    Customers booking RFQ bids & services can view your Instagram, YouTube & portfolio to trust your craftsmanship.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="flex items-center gap-1 text-[10px] font-bold text-pink-400 mb-0.5">
+                      <InstagramIcon className="w-3 h-3" />
+                      <span>Instagram (@handle or URL)</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://instagram.com/your_handle"
+                      value={regInstagram}
+                      onChange={(e) => setRegInstagram(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs placeholder:text-slate-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-1 text-[10px] font-bold text-red-400 mb-0.5">
+                      <YoutubeIcon className="w-3 h-3" />
+                      <span>YouTube Channel</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://youtube.com/@your_channel"
+                      value={regYoutube}
+                      onChange={(e) => setRegYoutube(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs placeholder:text-slate-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-1 text-[10px] font-bold text-blue-400 mb-0.5">
+                      <FacebookIcon className="w-3 h-3" />
+                      <span>Facebook Page</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://facebook.com/your_page"
+                      value={regFacebook}
+                      onChange={(e) => setRegFacebook(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs placeholder:text-slate-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 mb-0.5">
+                      <Globe className="w-3 h-3" />
+                      <span>Website / Portfolio URL</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://yourportfolio.com"
+                      value={regWebsite}
+                      onChange={(e) => setRegWebsite(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs placeholder:text-slate-600"
+                    />
+                  </div>
                 </div>
               </div>
 

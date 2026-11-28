@@ -69,7 +69,11 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
       serviceRadiusKm,
       dayRunnerFee,
       nightRunnerFee,
-      perKmCharge
+      perKmCharge,
+      instagramUrl,
+      youtubeUrl,
+      facebookUrl,
+      websiteUrl
     } = req.body;
 
     const updated = await prisma.vendorProfile.update({
@@ -84,7 +88,11 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
         serviceRadiusKm: serviceRadiusKm ? parseFloat(serviceRadiusKm) : undefined,
         dayRunnerFee: dayRunnerFee ? parseFloat(dayRunnerFee) : undefined,
         nightRunnerFee: nightRunnerFee ? parseFloat(nightRunnerFee) : undefined,
-        perKmCharge: perKmCharge ? parseFloat(perKmCharge) : undefined
+        perKmCharge: perKmCharge ? parseFloat(perKmCharge) : undefined,
+        instagramUrl: instagramUrl !== undefined ? instagramUrl : undefined,
+        youtubeUrl: youtubeUrl !== undefined ? youtubeUrl : undefined,
+        facebookUrl: facebookUrl !== undefined ? facebookUrl : undefined,
+        websiteUrl: websiteUrl !== undefined ? websiteUrl : undefined
       }
     });
 

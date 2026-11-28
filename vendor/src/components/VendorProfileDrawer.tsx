@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import {
   X,
@@ -19,8 +19,12 @@ import {
   Power,
   Sliders,
   DollarSign,
-  AlertTriangle
+  AlertTriangle,
+  Globe,
+  Share2,
+  ExternalLink
 } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 interface VendorProfileDrawerProps {
   isOpen: boolean;
@@ -44,8 +48,26 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   const [serviceRadiusKm, setServiceRadiusKm] = useState(vendor?.serviceRadiusKm || 15);
   const [dayRunnerFee, setDayRunnerFee] = useState(vendor?.dayRunnerFee || 150);
   const [nightRunnerFee, setNightRunnerFee] = useState(vendor?.nightRunnerFee || 250);
+  const [instagramUrl, setInstagramUrl] = useState(vendor?.instagramUrl || '');
+  const [youtubeUrl, setYoutubeUrl] = useState(vendor?.youtubeUrl || '');
+  const [facebookUrl, setFacebookUrl] = useState(vendor?.facebookUrl || '');
+  const [websiteUrl, setWebsiteUrl] = useState(vendor?.websiteUrl || '');
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (vendor) {
+      setBusinessName(vendor.businessName || '');
+      setAddress(vendor.address || '');
+      setServiceRadiusKm(vendor.serviceRadiusKm || 15);
+      setDayRunnerFee(vendor.dayRunnerFee || 150);
+      setNightRunnerFee(vendor.nightRunnerFee || 250);
+      setInstagramUrl(vendor.instagramUrl || '');
+      setYoutubeUrl(vendor.youtubeUrl || '');
+      setFacebookUrl(vendor.facebookUrl || '');
+      setWebsiteUrl(vendor.websiteUrl || '');
+    }
+  }, [vendor]);
 
   if (!isOpen) return null;
 
@@ -59,12 +81,16 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
       address,
       serviceRadiusKm,
       dayRunnerFee,
-      nightRunnerFee
+      nightRunnerFee,
+      instagramUrl,
+      youtubeUrl,
+      facebookUrl,
+      websiteUrl
     });
 
     setSaving(false);
     if (res.success) {
-      setStatusMsg('Vendor settings updated successfully!');
+      setStatusMsg('Vendor settings & social channels updated successfully!');
     } else {
       setStatusMsg(res.error || 'Failed to update settings');
     }
@@ -87,7 +113,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
               </span>
               <div>
                 <h3 className="font-extrabold text-base tracking-tight">Partner Console Account</h3>
-                <p className="text-[11px] text-slate-400">KYC & Local Dispatch Configuration</p>
+                <p className="text-[11px] text-slate-400">KYC, Pricing & Social Channels</p>
               </div>
             </div>
             <button
@@ -135,6 +161,65 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                 <span>Categories: <strong className="text-white">{vendor?.categories}</strong></span>
                 <span>{vendor?.city}</span>
               </div>
+
+              {/* Verified Social Media Channels */}
+              {(vendor?.instagramUrl || vendor?.youtubeUrl || vendor?.facebookUrl || vendor?.websiteUrl) && (
+                <div className="mt-3 pt-3 border-t border-slate-800/80">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                    Verified Customer Channels
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {vendor?.instagramUrl && (
+                      <a
+                        href={vendor.instagramUrl.startsWith('http') ? vendor.instagramUrl : `https://instagram.com/${vendor.instagramUrl.replace('@', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25 transition-all"
+                      >
+                        <InstagramIcon className="w-3.5 h-3.5 text-pink-400" />
+                        <span>Instagram</span>
+                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                      </a>
+                    )}
+                    {vendor?.youtubeUrl && (
+                      <a
+                        href={vendor.youtubeUrl.startsWith('http') ? vendor.youtubeUrl : `https://youtube.com/@${vendor.youtubeUrl.replace('@', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25 transition-all"
+                      >
+                        <YoutubeIcon className="w-3.5 h-3.5 text-red-400" />
+                        <span>YouTube</span>
+                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                      </a>
+                    )}
+                    {vendor?.facebookUrl && (
+                      <a
+                        href={vendor.facebookUrl.startsWith('http') ? vendor.facebookUrl : `https://facebook.com/${vendor.facebookUrl}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30 hover:bg-blue-500/25 transition-all"
+                      >
+                        <FacebookIcon className="w-3.5 h-3.5 text-blue-400" />
+                        <span>Facebook</span>
+                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                      </a>
+                    )}
+                    {vendor?.websiteUrl && (
+                      <a
+                        href={vendor.websiteUrl.startsWith('http') ? vendor.websiteUrl : `https://${vendor.websiteUrl}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all"
+                      >
+                        <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Portfolio / Site</span>
+                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Quick Availability Controls */}
@@ -173,7 +258,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                   </span>
                 </div>
                 <span className="text-xs font-bold mt-2">
-                  24/7 Emergency SOS
+                  24/7 Priority Standby
                 </span>
               </button>
             </div>
@@ -244,13 +329,117 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                 </div>
               </div>
 
+              {/* Social Channels & Portfolios (Share with Customers) */}
+              <div className="pt-3 border-t border-slate-700/80 space-y-3">
+                <div>
+                  <h6 className="text-[11px] font-black uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Social Media & Work Portfolios</span>
+                  </h6>
+                  <p className="text-[10px] text-slate-400">
+                    Customers will see your channel links on your bids & quotes to review past work!
+                  </p>
+                </div>
+
+                {/* Instagram */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold text-pink-400 mb-1">
+                    <InstagramIcon className="w-3 h-3" />
+                    <span>Instagram Profile / Reels (@handle or URL)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={instagramUrl}
+                    onChange={(e) => setInstagramUrl(e.target.value)}
+                    placeholder="https://instagram.com/your_handle"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* YouTube */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold text-red-400 mb-1">
+                    <YoutubeIcon className="w-3 h-3" />
+                    <span>YouTube Channel / Past Work Videos</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    placeholder="https://youtube.com/@your_channel"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-red-500 placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* Facebook */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold text-blue-400 mb-1">
+                    <FacebookIcon className="w-3 h-3" />
+                    <span>Facebook Page / Business Page</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={facebookUrl}
+                    onChange={(e) => setFacebookUrl(e.target.value)}
+                    placeholder="https://facebook.com/your_page"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* Website / Portfolio */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 mb-1">
+                    <Globe className="w-3 h-3" />
+                    <span>Website / Google Drive / Portfolio Link</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    placeholder="https://yourportfolio.com or drive link"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* Live Customer Preview Pill Badges */}
+                {(instagramUrl || youtubeUrl || facebookUrl || websiteUrl) && (
+                  <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block mb-1.5">
+                      👁️ Customer View Live Preview:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {instagramUrl && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-pink-500/10 text-pink-400 border border-pink-500/20">
+                          <InstagramIcon className="w-2.5 h-2.5" /> Instagram
+                        </span>
+                      )}
+                      {youtubeUrl && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                          <YoutubeIcon className="w-2.5 h-2.5" /> YouTube
+                        </span>
+                      )}
+                      {facebookUrl && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                          <FacebookIcon className="w-2.5 h-2.5" /> Facebook
+                        </span>
+                      )}
+                      {websiteUrl && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <Globe className="w-2.5 h-2.5" /> Portfolio
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="submit"
                 disabled={saving}
                 className="w-full mt-2 bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{saving ? 'Updating Settings...' : 'Save Configuration'}</span>
+                <span>{saving ? 'Updating Settings...' : 'Save Configuration & Channels'}</span>
               </button>
             </form>
 

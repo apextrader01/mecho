@@ -57,6 +57,11 @@ model VendorProfile {
   nightRunnerFee  Float       @default(250.0)
   perKmCharge     Float       @default(15.0)
 
+  instagramUrl    String?
+  youtubeUrl      String?
+  facebookUrl     String?
+  websiteUrl      String?
+
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 

@@ -141,13 +141,16 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       try {
         const res = await apiRequest('/categories');
         if (res.success && res.categories && res.categories.length > 0) {
-          const seen = new Set<string>();
+          const seenSlugs = new Set<string>();
+          const seenNormalizedNames = new Set<string>();
           const merged: any[] = [];
           for (const c of res.categories) {
             const cleanName = cleanServiceName(c.name);
-            const key = c.slug || cleanName.toLowerCase().trim();
-            if (!seen.has(key)) {
-              seen.add(key);
+            const normName = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const slug = c.slug || normName;
+            if (!seenSlugs.has(slug) && !seenNormalizedNames.has(normName)) {
+              seenSlugs.add(slug);
+              seenNormalizedNames.add(normName);
               merged.push({
                 ...c,
                 name: cleanName
@@ -156,8 +159,10 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
           }
           // Merge with canonical if some are missing
           for (const can of CANONICAL_SERVICES) {
-            if (!seen.has(can.slug)) {
-              seen.add(can.slug);
+            const normName = can.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!seenSlugs.has(can.slug) && !seenNormalizedNames.has(normName)) {
+              seenSlugs.add(can.slug);
+              seenNormalizedNames.add(normName);
               merged.push(can);
             }
           }

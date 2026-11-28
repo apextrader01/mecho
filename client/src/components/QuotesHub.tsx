@@ -29,8 +29,11 @@ import {
   Paintbrush,
   Hammer,
   Car,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Globe,
+  Share2
 } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 interface QuotesHubProps {
   onOpenChat: (context: { rfqId: string; receiverId: string; receiverName: string }) => void;
@@ -537,6 +540,72 @@ export default function QuotesHub({
                                   Asian Paints Certified
                                 </span>
                               </div>
+
+                              {/* Vendor Social Media & Work Channels */}
+                              {(quote.vendor?.instagramUrl || quote.vendor?.youtubeUrl || quote.vendor?.facebookUrl || quote.vendor?.websiteUrl) && (
+                                <div className="mt-2.5 pt-2 border-t border-slate-100">
+                                  <div className="flex items-center gap-1 mb-1.5">
+                                    <Share2 className="w-3 h-3 text-orange-500" />
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                      Vendor Channels & Past Work:
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {quote.vendor?.instagramUrl && (
+                                      <a
+                                        href={quote.vendor.instagramUrl.startsWith('http') ? quote.vendor.instagramUrl : `https://instagram.com/${quote.vendor.instagramUrl.replace('@', '')}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-gradient-to-r from-pink-500/10 to-rose-500/10 hover:from-pink-500/20 hover:to-rose-500/20 text-pink-700 border border-pink-300/60 shadow-2xs transition-all active:scale-95"
+                                        title="View Instagram Reels & Portfolio"
+                                      >
+                                        <InstagramIcon className="w-3 h-3 text-pink-600" />
+                                        <span>Instagram</span>
+                                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                                      </a>
+                                    )}
+                                    {quote.vendor?.youtubeUrl && (
+                                      <a
+                                        href={quote.vendor.youtubeUrl.startsWith('http') ? quote.vendor.youtubeUrl : `https://youtube.com/@${quote.vendor.youtubeUrl.replace('@', '')}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-red-50 hover:bg-red-100 text-red-700 border border-red-300/60 shadow-2xs transition-all active:scale-95"
+                                        title="Watch YouTube Channel & Videos"
+                                      >
+                                        <YoutubeIcon className="w-3 h-3 text-red-600" />
+                                        <span>YouTube</span>
+                                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                                      </a>
+                                    )}
+                                    {quote.vendor?.facebookUrl && (
+                                      <a
+                                        href={quote.vendor.facebookUrl.startsWith('http') ? quote.vendor.facebookUrl : `https://facebook.com/${quote.vendor.facebookUrl}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300/60 shadow-2xs transition-all active:scale-95"
+                                        title="Open Facebook Page"
+                                      >
+                                        <FacebookIcon className="w-3 h-3 text-blue-600" />
+                                        <span>Facebook</span>
+                                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                                      </a>
+                                    )}
+                                    {quote.vendor?.websiteUrl && (
+                                      <a
+                                        href={quote.vendor.websiteUrl.startsWith('http') ? quote.vendor.websiteUrl : `https://${quote.vendor.websiteUrl}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300/60 shadow-2xs transition-all active:scale-95"
+                                        title="Visit Official Website & Work Gallery"
+                                      >
+                                        <Globe className="w-3 h-3 text-emerald-600" />
+                                        <span>Portfolio</span>
+                                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
                             </div>
 
                             {/* Itemized Price Breakdown Table */}
@@ -750,6 +819,41 @@ export default function QuotesHub({
                 <span>10% Advance Deposit (Escrow):</span>
                 <span className="text-sm font-black">₹{Math.round(bookingModalQuote.totalAmount * 0.1).toLocaleString('en-IN')}</span>
               </div>
+              {(bookingModalQuote.vendor?.instagramUrl || bookingModalQuote.vendor?.youtubeUrl || bookingModalQuote.vendor?.websiteUrl) && (
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80 text-[10px]">
+                  <span className="text-slate-500 font-bold">Portfolio:</span>
+                  {bookingModalQuote.vendor?.instagramUrl && (
+                    <a
+                      href={bookingModalQuote.vendor.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-pink-600 hover:underline flex items-center gap-0.5"
+                    >
+                      <InstagramIcon className="w-3 h-3" /> Instagram
+                    </a>
+                  )}
+                  {bookingModalQuote.vendor?.youtubeUrl && (
+                    <a
+                      href={bookingModalQuote.vendor.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-red-600 hover:underline flex items-center gap-0.5"
+                    >
+                      <YoutubeIcon className="w-3 h-3" /> YouTube
+                    </a>
+                  )}
+                  {bookingModalQuote.vendor?.websiteUrl && (
+                    <a
+                      href={bookingModalQuote.vendor.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-emerald-600 hover:underline flex items-center gap-0.5"
+                    >
+                      <Globe className="w-3 h-3" /> Site
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Start Date Picker */}

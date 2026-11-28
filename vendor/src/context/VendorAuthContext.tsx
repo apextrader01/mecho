@@ -22,6 +22,10 @@ export interface VendorProfile {
   dayRunnerFee: number;
   nightRunnerFee: number;
   perKmCharge: number;
+  instagramUrl?: string;
+  youtubeUrl?: string;
+  facebookUrl?: string;
+  websiteUrl?: string;
   user?: {
     id: string;
     name: string;
@@ -51,6 +55,10 @@ interface VendorContextType {
     serviceRadiusKm?: number;
     dayRunnerFee?: number;
     nightRunnerFee?: number;
+    instagramUrl?: string;
+    youtubeUrl?: string;
+    facebookUrl?: string;
+    websiteUrl?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   sendOtp: (phone: string) => Promise<{ success: boolean; otp?: string; error?: string }>;
   verifyOtp: (phone: string, otp: string, businessName?: string) => Promise<{ success: boolean; error?: string }>;

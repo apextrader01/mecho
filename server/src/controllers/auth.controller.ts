@@ -22,7 +22,11 @@ export async function register(req: Request, res: Response) {
       longitude,
       serviceRadiusKm,
       dayRunnerFee,
-      nightRunnerFee
+      nightRunnerFee,
+      instagramUrl,
+      youtubeUrl,
+      facebookUrl,
+      websiteUrl
     } = req.body;
 
     if (!name || !phone || !password) {
@@ -76,7 +80,11 @@ export async function register(req: Request, res: Response) {
           serviceRadiusKm: serviceRadiusKm ? parseFloat(serviceRadiusKm) : 10.0,
           kycStatus: KycStatus.PENDING,
           dayRunnerFee: dayRunnerFee ? parseFloat(dayRunnerFee) : 150.0,
-          nightRunnerFee: nightRunnerFee ? parseFloat(nightRunnerFee) : 250.0
+          nightRunnerFee: nightRunnerFee ? parseFloat(nightRunnerFee) : 250.0,
+          instagramUrl: instagramUrl || null,
+          youtubeUrl: youtubeUrl || null,
+          facebookUrl: facebookUrl || null,
+          websiteUrl: websiteUrl || null
         }
       });
     }

@@ -13,8 +13,11 @@ import {
   RefreshCw,
   CheckCircle2,
   XCircle,
-  Sliders
+  Sliders,
+  Globe,
+  ExternalLink
 } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 export default function VendorRosterTab() {
   const [vendors, setVendors] = useState<any[]>([]);
@@ -166,6 +169,53 @@ export default function VendorRosterTab() {
                       <span className="text-[10px] text-slate-500 font-mono block">Day: ₹{v.dayRunnerFee} • Night: ₹{v.nightRunnerFee}</span>
                     </div>
                   </div>
+
+                  {/* Vendor Social Channels */}
+                  {(v.instagramUrl || v.youtubeUrl || v.facebookUrl || v.websiteUrl) && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-[10px] text-slate-400 font-bold mr-0.5">Channels:</span>
+                      {v.instagramUrl && (
+                        <a
+                          href={v.instagramUrl.startsWith('http') ? v.instagramUrl : `https://instagram.com/${v.instagramUrl.replace('@', '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-pink-50 text-pink-700 hover:bg-pink-100"
+                        >
+                          <InstagramIcon className="w-2.5 h-2.5" /> IG
+                        </a>
+                      )}
+                      {v.youtubeUrl && (
+                        <a
+                          href={v.youtubeUrl.startsWith('http') ? v.youtubeUrl : `https://youtube.com/@${v.youtubeUrl.replace('@', '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-700 hover:bg-red-100"
+                        >
+                          <YoutubeIcon className="w-2.5 h-2.5" /> YT
+                        </a>
+                      )}
+                      {v.facebookUrl && (
+                        <a
+                          href={v.facebookUrl.startsWith('http') ? v.facebookUrl : `https://facebook.com/${v.facebookUrl}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100"
+                        >
+                          <FacebookIcon className="w-2.5 h-2.5" /> FB
+                        </a>
+                      )}
+                      {v.websiteUrl && (
+                        <a
+                          href={v.websiteUrl.startsWith('http') ? v.websiteUrl : `https://${v.websiteUrl}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                        >
+                          <Globe className="w-2.5 h-2.5" /> Web
+                        </a>
+                      )}
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center gap-2">

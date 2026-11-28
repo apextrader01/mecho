@@ -189,7 +189,7 @@ export async function submitQuote(req: AuthenticatedRequest, res: Response) {
         status: QuoteStatus.SUBMITTED
       },
       include: {
-        vendor: { select: { businessName: true, rating: true, address: true } }
+        vendor: { select: { businessName: true, rating: true, address: true, instagramUrl: true, youtubeUrl: true, facebookUrl: true, websiteUrl: true } }
       }
     });
 
@@ -240,6 +240,10 @@ export async function getRfqDetails(req: AuthenticatedRequest, res: Response) {
                 rating: true,
                 reviewCount: true,
                 address: true,
+                instagramUrl: true,
+                youtubeUrl: true,
+                facebookUrl: true,
+                websiteUrl: true,
                 user: { select: { phone: true } }
               }
             }
@@ -333,7 +337,7 @@ export async function getCustomerRfqs(req: AuthenticatedRequest, res: Response) 
         category: true,
         quotes: {
           include: {
-            vendor: { select: { businessName: true, rating: true } }
+            vendor: { select: { businessName: true, rating: true, instagramUrl: true, youtubeUrl: true, facebookUrl: true, websiteUrl: true } }
           }
         }
       },
