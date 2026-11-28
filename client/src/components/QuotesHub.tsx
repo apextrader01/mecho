@@ -872,10 +872,32 @@ export default function QuotesHub({
                   onChange={(e) => setCategorySlug(e.target.value)}
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="painting-services">🎨 House Painting & Wall Textures</option>
-                  <option value="furniture-interiors">🪑 Custom Carpentry & Modular Interiors</option>
-                  <option value="vehicle-servicing">🚗 Car Denting, Painting & Bodywork</option>
-                  <option value="ac-appliance-repair">❄️ AC Service & Gas Refill</option>
+                  <optgroup label="🏠 Home & Renovation">
+                    <option value="painting-services">🎨 House Painting & Wall Textures</option>
+                    <option value="furniture-interiors">🪑 Custom Carpentry & Modular Interiors</option>
+                    <option value="vehicle-servicing">🚗 Car Denting, Painting & Bodywork</option>
+                    <option value="ac-appliance-repair">❄️ AC Service & Gas Refill</option>
+                    <option value="cleaning-pest-control">✨ Deep House Cleaning & Pest Control</option>
+                  </optgroup>
+                  <optgroup label="💍 Weddings & Events">
+                    <option value="wedding-photography">📸 Wedding & Pre-Wedding Photography</option>
+                    <option value="bridal-makeup-mehndi">💄 Bridal Makeup & Organic Mehndi Artists</option>
+                    <option value="event-decor-catering">🎉 Birthday, Haldi & Event Decorators</option>
+                  </optgroup>
+                  <optgroup label="🎓 Tutors & Personal Coaches">
+                    <option value="home-tuition-academics">🎓 Home & Online Tutors (Class 1-12)</option>
+                    <option value="music-guitar-piano">🎸 Music, Guitar & Singing Teachers</option>
+                    <option value="home-yoga-fitness">🧘 Personal Yoga & Fitness Trainers</option>
+                  </optgroup>
+                  <optgroup label="💻 Freelancers & Digital Gigs">
+                    <option value="freelance-design-branding">🎨 Graphic Design, Logos & Branding</option>
+                    <option value="freelance-video-editing">🎬 Video Editing & Reels Production</option>
+                    <option value="freelance-web-ecommerce">💻 Website & Shopify Store Development</option>
+                    <option value="tax-gst-bookkeeping">📊 Local CA, GST & Income Tax Filing</option>
+                  </optgroup>
+                  <optgroup label="🍱 Home Bakers & Custom Foods">
+                    <option value="home-bakes-cakes">🎂 Custom Home Bakes & Designer Cakes</option>
+                  </optgroup>
                 </select>
               </div>
 

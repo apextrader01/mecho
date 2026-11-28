@@ -23,12 +23,24 @@ import {
   ChevronRight,
   ShieldAlert,
   Flame,
-  CheckCircle2
+  CheckCircle2,
+  GraduationCap,
+  Camera,
+  PartyPopper,
+  UtensilsCrossed,
+  Cake,
+  Laptop,
+  Palette,
+  Video,
+  Calculator,
+  Music,
+  Dumbbell,
+  HeartHandshake
 } from 'lucide-react';
 
 import { SosModalType } from './SosSection';
 
-// Icon Map for all 15 services
+// Icon Map for all services
 const iconMap: Record<string, any> = {
   Fuel,
   Wrench,
@@ -44,7 +56,19 @@ const iconMap: Record<string, any> = {
   Zap,
   Droplets,
   Wind,
-  Sparkles
+  Sparkles,
+  GraduationCap,
+  Camera,
+  PartyPopper,
+  UtensilsCrossed,
+  Cake,
+  Laptop,
+  Palette,
+  Video,
+  Calculator,
+  Music,
+  Dumbbell,
+  HeartHandshake
 };
 
 // Helper to sanitize legacy "24/7 emergency" names
@@ -57,23 +81,47 @@ const cleanServiceName = (name: string) => {
     .trim();
 };
 
-// Fallback canonical 15 services if network is slow
-const CANONICAL_15_SERVICES = [
-  { id: '1', slug: 'emergency-fuel', name: 'Highway Fuel Assist & Delivery', nameHi: 'पेट्रोल/डीजल डिलीवरी', icon: 'Fuel', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: '2-5 Litres reach-to-pump petrol or diesel runner directly to your vehicle' },
-  { id: '2', slug: 'roadside-puncture', name: 'Roadside Assistance & Tyre Puncture', nameHi: 'पंक्चर व रोडसाइड सहायता', icon: 'Wrench', engineType: 'ENGINE_A_DISPATCH', basePrice: 200, description: 'On-site mobile puncture repair, battery jumpstart, key lockout & mechanic assist' },
-  { id: '3', slug: 'emergency-pharmacy', name: 'Pharmacy & Medicine Delivery', nameHi: 'दवाइयाँ होम डिलीवरी', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines and healthcare supplies delivered in 30 mins' },
-  { id: '4', slug: 'local-genie', name: 'Local Genie (Pickup & Drop Courier)', nameHi: 'लोकल पार्सल पिकअप व ड्राप', icon: 'PackageCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 50, description: 'Point-to-point courier for documents, keys, chargers, lunch tiffins & packages' },
-  { id: '5', slug: 'goods-auto-booking', name: 'Mini-Truck & Goods Auto (Tata Ace)', nameHi: 'छोटा हाथी व लोडिंग ऑटो', icon: 'Truck', engineType: 'ENGINE_A_DISPATCH', basePrice: 350, description: 'Tata Ace (Chota Hathi), Ape Auto 3-Wheeler for house shifting, cargo & furniture' },
-  { id: '6', slug: 'acting-drivers', name: 'Acting Drivers on Call', nameHi: 'ड्राइवर ऑन कॉल (प्रति घंटा)', icon: 'UserCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: 'Verified drivers for personal manual/automatic cars for city, night & outstation' },
-  { id: '7', slug: 'electrician-services', name: 'Electrician & Home Electricals', nameHi: 'इलेक्ट्रीशियन व वायरिंग कार्य', icon: 'Zap', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'MCB tripping, switchboard replacement, fan repair & power line diagnostics' },
-  { id: '8', slug: 'plumbing-services', name: 'Plumbing & Water Leak Repair', nameHi: 'प्लंबर व लीकेज मरम्मत', icon: 'Droplets', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'Burst pipe repair, leaking taps, water pump motor fixing & drain unblocking' },
-  { id: '9', slug: 'ac-appliance-repair', name: 'AC Service, Gas Refill & Appliances', nameHi: 'एसी सर्विसिंग व घरेलू उपकरण', icon: 'Wind', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Split/Window AC deep foam jet cleaning, cooling gas refill & appliance repairs' },
-  { id: '10', slug: 'painting-services', name: 'House Paint & Wall Textures', nameHi: 'घर की पुताई व डिस्टेंपर', icon: 'Paintbrush', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Itemized bidding for 1BHK/2BHK/Villa painting, textures & waterproofing' },
-  { id: '11', slug: 'furniture-interiors', name: 'Custom Carpentry & Modular Interiors', nameHi: 'कस्टम फर्नीचर व बढ़ई कार्य', icon: 'Armchair', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Modular kitchen, wardrobes, wooden tables & customized interior woodcraft' },
-  { id: '12', slug: 'vehicle-servicing', name: 'Car Denting, Painting & Bodywork', nameHi: 'गाड़ी डेंटिंग व पेंटिंग', icon: 'Car', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Upload damage photos to get transparent itemized bids from verified body shops' },
-  { id: '13', slug: 'cleaning-pest-control', name: 'Deep House Cleaning & Pest Control', nameHi: 'घर की डीप क्लीनिंग', icon: 'Sparkles', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Bathroom deep disinfection, kitchen degreasing, sofa shampoo & pest control' },
-  { id: '14', slug: 'kirana-grocery', name: 'Local Kirana & Supermarket Delivery', nameHi: 'नजदीकी किराना दुकान', icon: 'ShoppingBag', engineType: 'ENGINE_C_COMMERCE', basePrice: 30, description: 'Daily provisions, pulses, rice, spices & groceries delivered in 45 mins' },
-  { id: '15', slug: 'daily-subscriptions', name: 'Daily Water (20L Can) & Milk Subscriptions', nameHi: 'दैनिक दूध व 20L पानी कैन', icon: 'CalendarSync', engineType: 'ENGINE_C_SUBSCRIPTION', basePrice: 0, description: 'Automated 6:00 AM – 8:00 AM doorstep delivery of 20L water cans & fresh milk' }
+// Canonical 28 Services across all 6 Pillars
+const CANONICAL_SERVICES = [
+  // --- 1. HOME & REPAIR (🛠️) ---
+  { id: '1', slug: 'electrician-services', name: 'Electrician & Home Electricals', nameHi: 'इलेक्ट्रीशियन व वायरिंग कार्य', icon: 'Zap', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'MCB tripping, switchboard replacement, fan repair & power line diagnostics' },
+  { id: '2', slug: 'plumbing-services', name: 'Plumbing & Water Leak Repair', nameHi: 'प्लंबर व लीकेज मरम्मत', icon: 'Droplets', engineType: 'ENGINE_A_DISPATCH', basePrice: 149, description: 'Burst pipe repair, leaking taps, water pump motor fixing & drain unblocking' },
+  { id: '3', slug: 'ac-appliance-repair', name: 'AC Service, Gas Refill & Appliances', nameHi: 'एसी सर्विसिंग व घरेलू उपकरण', icon: 'Wind', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Split/Window AC deep foam jet cleaning, cooling gas refill & appliance repairs' },
+  { id: '4', slug: 'painting-services', name: 'House Paint & Wall Textures', nameHi: 'घर की पुताई व डिस्टेंपर', icon: 'Paintbrush', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Itemized bidding for 1BHK/2BHK/Villa painting, textures & waterproofing' },
+  { id: '5', slug: 'furniture-interiors', name: 'Custom Carpentry & Modular Interiors', nameHi: 'कस्टम फर्नीचर व बढ़ई कार्य', icon: 'Armchair', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Modular kitchen, wardrobes, wooden tables & customized interior woodcraft' },
+  { id: '6', slug: 'vehicle-servicing', name: 'Car Denting, Painting & Bodywork', nameHi: 'गाड़ी डेंटिंग व पेंटिंग', icon: 'Car', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Upload damage photos to get transparent itemized bids from verified body shops' },
+  { id: '7', slug: 'cleaning-pest-control', name: 'Deep House Cleaning & Pest Control', nameHi: 'घर की डीप क्लीनिंग', icon: 'Sparkles', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Bathroom deep disinfection, kitchen degreasing, sofa shampoo & pest control' },
+  { id: '8', slug: 'roadside-puncture', name: 'Roadside Assistance & Tyre Puncture', nameHi: 'पंक्चर व रोडसाइड सहायता', icon: 'Wrench', engineType: 'ENGINE_A_DISPATCH', basePrice: 200, description: 'On-site mobile puncture repair, battery jumpstart, key lockout & mechanic assist' },
+  { id: '9', slug: 'emergency-fuel', name: 'Highway Fuel Assist & Delivery', nameHi: 'पेट्रोल/डीजल डिलीवरी', icon: 'Fuel', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: '2-5 Litres reach-to-pump petrol or diesel runner directly to your vehicle' },
+  { id: '10', slug: 'local-genie', name: 'Local Genie (Pickup & Drop Courier)', nameHi: 'लोकल पार्सल पिकअप व ड्राप', icon: 'PackageCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 50, description: 'Point-to-point courier for documents, keys, chargers, lunch tiffins & packages' },
+  { id: '11', slug: 'goods-auto-booking', name: 'Mini-Truck & Goods Auto (Tata Ace)', nameHi: 'छोटा हाथी व लोडिंग ऑटो', icon: 'Truck', engineType: 'ENGINE_A_DISPATCH', basePrice: 350, description: 'Tata Ace (Chota Hathi), Ape Auto 3-Wheeler for house shifting, cargo & furniture' },
+  { id: '12', slug: 'acting-drivers', name: 'Acting Drivers on Call', nameHi: 'ड्राइवर ऑन कॉल (प्रति घंटा)', icon: 'UserCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: 'Verified drivers for personal manual/automatic cars for city, night & outstation' },
+  { id: '13', slug: 'emergency-pharmacy', name: 'Pharmacy & Medicine Delivery', nameHi: 'दवाइयाँ होम डिलीवरी', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines and healthcare supplies delivered in 30 mins' },
+
+  // --- 2. MADE FROM HOME & CLOUD KITCHEN (🍱) ---
+  { id: '14', slug: 'home-tiffin-dabba', name: 'Daily Home-Cooked Tiffins & Dabbas', nameHi: 'घर का बना टिफिन व डब्बा', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_SUBSCRIPTION', basePrice: 120, description: 'Pure hygienic vegetarian & home-style meals delivered daily for lunch & dinner' },
+  { id: '15', slug: 'home-bakes-cakes', name: 'Custom Home Bakes & Designer Cakes', nameHi: 'होममेड डिजाइनर केक व पेस्ट्री', icon: 'Cake', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Fresh artisanal birthday cakes, sourdough & celebration pastries from local home bakers' },
+  { id: '16', slug: 'homemade-pickles-snacks', name: 'Traditional Homemade Pickles & Podis', nameHi: 'पारंपरिक घर का बना अचार व पोडी', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_COMMERCE', basePrice: 150, description: 'Authentic small-batch podis, cold-pressed oils, organic ghee & grandmother pickles' },
+
+  // --- 3. WEDDINGS & CELEBRATIONS (💍) ---
+  { id: '17', slug: 'wedding-photography', name: 'Wedding & Pre-Wedding Photography', nameHi: 'वेडिंग व प्री-वेडिंग फोटोग्राफी', icon: 'Camera', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Cinematic 4K films, candid photography, drone shoots & traditional albums' },
+  { id: '18', slug: 'bridal-makeup-mehndi', name: 'Bridal Makeup & Organic Mehndi Artists', nameHi: 'दुल्हन मेकअप व ऑर्गेनिक मेहंदी', icon: 'Sparkles', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'HD bridal makeover, reception hair styling, organic henna artists at your venue' },
+  { id: '19', slug: 'event-decor-catering', name: 'Birthday, Haldi & Event Decorators', nameHi: 'इवेंट, बर्थडे व हल्दी डेकोरेशन', icon: 'PartyPopper', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Theme balloon setups, stage floral decor, live buffet catering biddings' },
+
+  // --- 4. TUTORS & PERSONAL COACHES (🎓) ---
+  { id: '20', slug: 'home-tuition-academics', name: 'Home & Online Academic Tutors (K-12)', nameHi: 'होम ट्यूटर (कक्षा 1-12 गणित, विज्ञान)', icon: 'GraduationCap', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Verified CBSE/ICSE Maths, Physics, Chemistry, Biology & Board tutors with Free Demo' },
+  { id: '21', slug: 'music-guitar-piano', name: 'Music, Guitar & Keyboard Teachers', nameHi: 'गिटार, कीबोर्ड व गायन संगीत शिक्षक', icon: 'Music', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Doorstep or 1-on-1 online guitar, keyboard, Hindustani & Carnatic vocal lessons' },
+  { id: '22', slug: 'home-yoga-fitness', name: 'Personal Yoga & Fitness Trainers', nameHi: 'पर्सनल योग व फिटनेस ट्रेनर', icon: 'Dumbbell', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Weight loss, therapeutic yoga, strength training & certified trainers at your home' },
+
+  // --- 5. FREELANCERS & DIGITAL GIGS (💻) ---
+  { id: '23', slug: 'freelance-design-branding', name: 'Graphic Design, Logos & Branding', nameHi: 'ग्राफिक डिजाइन, लोगो व ब्रांडिंग', icon: 'Palette', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Brand identity, menus, packaging, social media banners & marketing creatives' },
+  { id: '24', slug: 'freelance-video-editing', name: 'Video Editing & Reels Production', nameHi: 'वीडियो एडिटिंग व रील्स क्रिएशन', icon: 'Video', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'High-retention editing for YouTube, podcast shorts, Instagram reels & ads' },
+  { id: '25', slug: 'freelance-web-ecommerce', name: 'Website & Shopify Developers', nameHi: 'वेबसाइट व ऑनलाइन स्टोर डेवलपमेंट', icon: 'Laptop', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Mobile-responsive business websites, Shopify stores & landing pages' },
+  { id: '26', slug: 'tax-gst-bookkeeping', name: 'Local CA, GST & Income Tax Filing', nameHi: 'सीए, जीएसटी व इनकम टैक्स फाइलिंग', icon: 'Calculator', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Small business bookkeeping, ITR filing, GST returns & financial compliance' },
+
+  // --- 6. KIRANA & DAILY SUBS (🛒) ---
+  { id: '27', slug: 'kirana-grocery', name: 'Local Kirana & Supermarket Delivery', nameHi: 'नजदीकी किराना दुकान', icon: 'ShoppingBag', engineType: 'ENGINE_C_COMMERCE', basePrice: 30, description: 'Daily provisions, pulses, rice, spices & groceries delivered in 45 mins' },
+  { id: '28', slug: 'daily-subscriptions', name: 'Daily Water (20L Can) & Milk Subscriptions', nameHi: 'दैनिक दूध व 20L पानी कैन', icon: 'CalendarSync', engineType: 'ENGINE_C_SUBSCRIPTION', basePrice: 0, description: 'Automated 6:00 AM – 8:00 AM doorstep delivery of 20L water cans & fresh milk' }
 ];
 
 interface CategoryGridProps {
@@ -83,7 +131,7 @@ interface CategoryGridProps {
 
 export default function CategoryGrid({ onSelectCategory, openSosModal }: CategoryGridProps) {
   const { lang, t } = useAuth();
-  const [categories, setCategories] = useState<any[]>(CANONICAL_15_SERVICES);
+  const [categories, setCategories] = useState<any[]>(CANONICAL_SERVICES);
   const [activeEngineFilter, setActiveEngineFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -93,22 +141,28 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       try {
         const res = await apiRequest('/categories');
         if (res.success && res.categories && res.categories.length > 0) {
-          // Deduplicate alias slugs (e.g. genie-pickup-drop vs local-genie)
           const seen = new Set<string>();
-          const deduped: any[] = [];
+          const merged: any[] = [];
           for (const c of res.categories) {
             const cleanName = cleanServiceName(c.name);
-            const key = cleanName.toLowerCase().trim();
+            const key = c.slug || cleanName.toLowerCase().trim();
             if (!seen.has(key)) {
               seen.add(key);
-              deduped.push({
+              merged.push({
                 ...c,
                 name: cleanName
               });
             }
           }
-          if (deduped.length >= 10) {
-            setCategories(deduped);
+          // Merge with canonical if some are missing
+          for (const can of CANONICAL_SERVICES) {
+            if (!seen.has(can.slug)) {
+              seen.add(can.slug);
+              merged.push(can);
+            }
+          }
+          if (merged.length >= 10) {
+            setCategories(merged);
           }
         }
       } catch (err) {
@@ -120,10 +174,30 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
 
   // Filter by Engine & Search Query
   const filteredCategories = categories.filter((cat) => {
-    // Engine Filter
-    if (activeEngineFilter === 'INSTANT' && cat.engineType !== 'ENGINE_A_DISPATCH') return false;
-    if (activeEngineFilter === 'RFQ' && cat.engineType !== 'ENGINE_B_QUOTE') return false;
-    if (activeEngineFilter === 'COMMERCE' && !cat.engineType?.startsWith('ENGINE_C')) return false;
+    // 6-Pillar Tab Filtering
+    if (activeEngineFilter === 'HOME') {
+      const homeSlugs = [
+        'electrician-services', 'plumbing-services', 'ac-appliance-repair', 'painting-services',
+        'furniture-interiors', 'vehicle-servicing', 'cleaning-pest-control', 'roadside-puncture',
+        'emergency-fuel', 'local-genie', 'goods-auto-booking', 'acting-drivers', 'emergency-pharmacy'
+      ];
+      if (!homeSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'HOMEMADE') {
+      const homemadeSlugs = ['home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks'];
+      if (!homemadeSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'WEDDING') {
+      const weddingSlugs = ['wedding-photography', 'bridal-makeup-mehndi', 'event-decor-catering'];
+      if (!weddingSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'TUTORS') {
+      const tutorSlugs = ['home-tuition-academics', 'music-guitar-piano', 'home-yoga-fitness'];
+      if (!tutorSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'FREELANCE') {
+      const freelanceSlugs = ['freelance-design-branding', 'freelance-video-editing', 'freelance-web-ecommerce', 'tax-gst-bookkeeping'];
+      if (!freelanceSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'COMMERCE') {
+      const commSlugs = ['kirana-grocery', 'daily-subscriptions'];
+      if (!commSlugs.includes(cat.slug)) return false;
+    }
 
     // Search Query
     if (searchQuery.trim()) {
@@ -138,19 +212,48 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
     return true;
   });
 
-  const getEngineBadge = (engineType: string) => {
-    switch (engineType) {
-      case 'ENGINE_A_DISPATCH':
-        return { label: '⚡ On-Demand', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
-      case 'ENGINE_B_QUOTE':
-        return { label: 'Compare Quotes', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
-      case 'ENGINE_C_COMMERCE':
-      case 'ENGINE_C_SUBSCRIPTION':
-      case 'ENGINE_C_APPOINTMENT':
-        return { label: 'Commerce & Subs', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-      default:
-        return { label: 'Service', bg: 'bg-slate-50 text-slate-700 border-slate-200' };
+  const getEngineBadge = (cat: any) => {
+    const slug = cat.slug || '';
+    if (slug.startsWith('home-tiffin')) {
+      return { label: '🍱 Fresh Dabba', bg: 'bg-orange-50 text-orange-700 border-orange-200' };
     }
+    if (slug.startsWith('home-bakes')) {
+      return { label: '🎂 Home Baker', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
+    }
+    if (slug.startsWith('homemade-')) {
+      return { label: '👵 Home Recipe', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+    }
+    if (slug.startsWith('wedding-')) {
+      return { label: '📸 Portfolio Bids', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
+    }
+    if (slug.startsWith('bridal-')) {
+      return { label: '💄 Artist Quotes', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
+    }
+    if (slug.startsWith('event-')) {
+      return { label: '🎉 Event Package', bg: 'bg-purple-50 text-purple-700 border-purple-200' };
+    }
+    if (slug.startsWith('home-tuition')) {
+      return { label: '🎓 Free Demo', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
+    }
+    if (slug.startsWith('music-')) {
+      return { label: '🎸 1-on-1 Lessons', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+    }
+    if (slug.startsWith('home-yoga')) {
+      return { label: '🧘 Personal Coach', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    }
+    if (slug.startsWith('freelance-') || slug === 'tax-gst-bookkeeping') {
+      return { label: '💻 Freelance Gig', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+    }
+    if (cat.engineType === 'ENGINE_A_DISPATCH') {
+      return { label: '⚡ On-Demand', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
+    }
+    if (cat.engineType === 'ENGINE_B_QUOTE') {
+      return { label: 'Compare Quotes', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+    }
+    if (cat.engineType?.startsWith('ENGINE_C')) {
+      return { label: 'Commerce & Subs', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    }
+    return { label: 'Service', bg: 'bg-slate-50 text-slate-700 border-slate-200' };
   };
 
   const handleCardClick = (cat: any) => {
@@ -183,25 +286,25 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                All 15 Hyperlocal Services
+                All {categories.length} Hyperlocal Services
               </h2>
-              <span className="text-[10px] bg-gradient-to-r from-orange-600 to-amber-600 text-white px-2 py-0.5 rounded-full font-black uppercase tracking-wider shadow-sm">
-                Top 15 Verified
+              <span className="text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">
+                Verified Pros
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tap any service to dispatch instant emergency runners, receive 3+ quotes, or order daily essentials.
+              Instant on-demand pros, multi-vendor bids, tutors, freelancers & home chefs
             </p>
           </div>
 
-          {/* Quick Search Bar */}
+          {/* Search Box */}
           <div className="relative w-full sm:w-72">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search (e.g. AC, Puncture, Electrician, Fuel, Driver...)"
+              placeholder="Search (e.g. Tutor, Wedding, Tiffin, Freelancer, AC...)"
               className="w-full text-xs pl-9 pr-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all placeholder:text-slate-400"
             />
             {searchQuery && (
@@ -215,13 +318,16 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
           </div>
         </div>
 
-        {/* Engine Tabs */}
+        {/* 6-Pillar Categorized Engine Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {[
-            { id: 'ALL', label: `🌟 All Services (${categories.length})` },
-            { id: 'INSTANT', label: '⚡ On-Demand Services (8)' },
-            { id: 'RFQ', label: '📋 Compare Quotes (5)' },
-            { id: 'COMMERCE', label: '🛒 Daily & Subs (2)' }
+            { id: 'ALL', label: `🌟 All (${categories.length})` },
+            { id: 'HOME', label: '🛠️ Home & Repair' },
+            { id: 'HOMEMADE', label: '🍱 Made From Home' },
+            { id: 'WEDDING', label: '💍 Weddings & Events' },
+            { id: 'TUTORS', label: '🎓 Tutors & Coaches' },
+            { id: 'FREELANCE', label: '💻 Freelancers' },
+            { id: 'COMMERCE', label: '🛒 Kirana & Subs' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -242,7 +348,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       <div className="grid grid-cols-3 sm:hidden gap-2">
         {filteredCategories.map((cat, idx) => {
           const IconComponent = iconMap[cat.icon] || Sparkles;
-          const badge = getEngineBadge(cat.engineType);
+          const badge = getEngineBadge(cat);
 
           return (
             <div
@@ -276,10 +382,10 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       </div>
 
       {/* Tablet & Desktop Grid: 3-5 column rich cards */}
-      <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
         {filteredCategories.map((cat, idx) => {
           const IconComponent = iconMap[cat.icon] || Sparkles;
-          const badge = getEngineBadge(cat.engineType);
+          const badge = getEngineBadge(cat);
 
           return (
             <div
@@ -317,7 +423,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
                   {cat.basePrice > 0 ? `₹${cat.basePrice}` : 'Free Bids'}
                 </span>
                 <span className="inline-flex items-center gap-0.5 text-slate-400 group-hover:text-orange-600 font-bold group-hover:translate-x-0.5 transition-all">
-                  <span>Book</span>
+                  <span>Explore</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -333,7 +439,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
             onClick={() => { setSearchQuery(''); setActiveEngineFilter('ALL'); }}
             className="mt-2 text-xs text-orange-600 font-black hover:underline"
           >
-            Clear filters and view all 15 services
+            Clear filters and view all {categories.length} services
           </button>
         </div>
       )}
