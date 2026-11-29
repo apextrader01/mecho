@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { SHORTEDGE_SERVICES, ServiceDefinition } from '../lib/services';
+import { PHASE1_CITIES } from '../lib/cities';
 import {
   X,
   Phone,
@@ -29,9 +30,10 @@ interface VendorAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: 'login' | 'register';
+  onCompleteToKyc?: () => void;
 }
 
-export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' }: VendorAuthModalProps) {
+export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login', onCompleteToKyc }: VendorAuthModalProps) {
   const { login, registerVendor, sendOtp, verifyOtp, loginAsVendor } = useVendorAuth();
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
 
@@ -59,7 +61,8 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
   const [regPhone, setRegPhone] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [regAddress, setRegAddress] = useState('100ft Road, Indiranagar, Bangalore');
+  const [regCity, setRegCity] = useState('Bangalore');
+  const [regAddress, setRegAddress] = useState('Indiranagar, Bangalore');
   const [regRadius, setRegRadius] = useState(15);
 
   // Step 2: Multi-Service Selection
@@ -146,6 +149,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
         password: regPassword,
         businessName: regBusinessName,
         categories: selectedServices.join(','),
+        city: regCity,
         address: regAddress,
         serviceRadiusKm: Number(regRadius),
         dayRunnerFee: Number(regDayFee),
@@ -570,6 +574,45 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Operating City (Phase 1 Hub) *</label>
+                  <select
+                    value={regCity}
+                    onChange={(e) => {
+                      const nextCity = e.target.value;
+                      setRegCity(nextCity);
+                      const cityObj = PHASE1_CITIES.find((c) => c.name === nextCity);
+                      if (cityObj) setRegAddress(`${cityObj.defaultArea}, ${cityObj.name}`);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    {PHASE1_CITIES.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name} ({c.state})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Locality / Area *</label>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) setRegAddress(`${e.target.value}, ${regCity}`);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    <option value="">Pick an area in {regCity}...</option>
+                    {(PHASE1_CITIES.find((c) => c.name === regCity)?.areas || []).map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">Operating Hub / Address *</label>
                 <div className="relative">
@@ -954,19 +997,32 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login' 
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400">Operating City:</span>
-                  <span className="font-bold text-slate-200">Bangalore ({regRadius} km Radius)</span>
+                  <span className="font-bold text-slate-200">{regCity} ({regRadius} km Radius)</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400">Hub Address:</span>
+                  <span className="font-bold text-slate-200 truncate max-w-[200px]">{regAddress}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-sky-950/40 border border-sky-800/60 text-sky-200 text-xs text-left max-w-md mx-auto">
-                💡 <strong>Founder Tip:</strong> Since you have the Admin Command center open at <code>/admin</code>, you can approve your new partner account right now with 1 click!
+                💡 <strong>Next Step:</strong> Upload your category-specific KYC documents (Govt ID, FSSAI / Craft Photos / DL) so Admin can verify your account with the green <strong>✓ Verified Pro</strong> badge!
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+                {onCompleteToKyc && (
+                  <button
+                    type="button"
+                    onClick={onCompleteToKyc}
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl text-xs tracking-wide shadow-md active:scale-95 transition-all"
+                  >
+                    🛡️ Upload KYC Docs Now
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full max-w-md bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-extrabold py-3 rounded-xl text-xs tracking-wide shadow-md active:scale-95 transition-all"
+                  className="flex-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-extrabold py-3 px-4 rounded-xl text-xs tracking-wide shadow-md active:scale-95 transition-all"
                 >
                   Open Partner Console
                 </button>

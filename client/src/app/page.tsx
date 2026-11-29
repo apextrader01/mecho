@@ -12,6 +12,7 @@ import ChatModal from '../components/ChatModal';
 import AuthModal from '../components/AuthModal';
 import ProfileDrawer from '../components/ProfileDrawer';
 import InstallAppBanner from '../components/InstallAppBanner';
+import CityAreaModal from '../components/CityAreaModal';
 import {
   FileText,
   ShoppingBag,
@@ -41,6 +42,7 @@ export default function HomePage() {
   // Customer Account & Profile Modals
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
+  const [cityModalOpen, setCityModalOpen] = useState(false);
 
   // Desktop Mobile Simulator View Toggle
   const [isMobilePreview, setIsMobilePreview] = useState(false);
@@ -127,6 +129,30 @@ export default function HomePage() {
         {/* Dynamic View Switcher */}
         {activeTab === 'explore' && (
           <div className="space-y-4 sm:space-y-6">
+            {/* Active Location Bar with Quick City/Area Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="w-7 h-7 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Showing Services Available In
+                  </span>
+                  <span className="font-extrabold text-slate-900">
+                    {userCoords?.address || 'Indiranagar, Bangalore'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCityModalOpen(true)}
+                className="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-extrabold transition-colors"
+              >
+                Change City / Area
+              </button>
+            </div>
+
             {/* Top Quick SOS Emergency Cards */}
             <SosSection
               onDispatchCreated={handleDispatchCreated}
@@ -377,6 +403,11 @@ export default function HomePage() {
           setProfileDrawerOpen(false);
           setAuthModalOpen(true);
         }}
+      />
+
+      <CityAreaModal
+        isOpen={cityModalOpen}
+        onClose={() => setCityModalOpen(false)}
       />
     </div>
   );

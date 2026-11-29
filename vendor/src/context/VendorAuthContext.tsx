@@ -54,6 +54,7 @@ interface VendorContextType {
     businessName: string;
     businessType?: string;
     categories?: string;
+    city?: string;
     address?: string;
     serviceRadiusKm?: number;
     dayRunnerFee?: number;

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import CustomerOnboardingModal from './CustomerOnboardingModal';
 import {
   X,
   Phone,
@@ -47,8 +48,21 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
-  if (!isOpen) return null;
+  if (!isOpen && !showOnboarding) return null;
+
+  if (showOnboarding) {
+    return (
+      <CustomerOnboardingModal
+        isOpen={true}
+        onComplete={() => {
+          setShowOnboarding(false);
+          onClose();
+        }}
+      />
+    );
+  }
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,7 +147,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
     setLoading(false);
 
     if (res.success) {
-      onClose();
+      setShowOnboarding(true);
     } else {
       setErrorMessage(res.error || 'Registration failed');
     }

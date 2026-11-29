@@ -10,8 +10,10 @@ import VendorChatModal from '../components/VendorChatModal';
 import VendorAuthModal from '../components/VendorAuthModal';
 import VendorProfileDrawer from '../components/VendorProfileDrawer';
 import VendorInstallAppBanner from '../components/VendorInstallAppBanner';
+import { useVendorAuth } from '../context/VendorAuthContext';
 
 export default function VendorHomePage() {
+  const { vendor } = useVendorAuth();
   const [activeTab, setActiveTab] = useState<string>('dispatches');
   const [chatOpen, setChatOpen] = useState(false);
   const [chatContext, setChatContext] = useState<any>(null);
@@ -37,7 +39,37 @@ export default function VendorHomePage() {
       {/* PWA Partner Mobile App Install & Siren Alerts Banner */}
       <VendorInstallAppBanner />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-8 space-y-5">
+        {/* Vendor Profile & Verification Summary Banner */}
+        {vendor && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-black text-base text-slate-900">{vendor.businessName}</h2>
+                <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
+                  vendor.kycStatus === 'APPROVED'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : vendor.kycStatus === 'PENDING'
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-red-100 text-red-800 border-red-300'
+                }`}>
+                  {vendor.kycStatus === 'APPROVED' ? '✓ Verified Pro' : vendor.kycStatus === 'PENDING' ? '⏳ KYC Pending' : 'Action Needed'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                📍 <strong className="text-slate-700">{vendor.city}</strong> • {vendor.address} • Coverage: <strong className="text-slate-700">{vendor.serviceRadiusKm} km</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setProfileDrawerOpen(true)}
+              className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-extrabold shrink-0 transition-all"
+            >
+              {vendor.kycStatus === 'APPROVED' ? '⚙️ Manage Shop & City' : '🛡️ View Details & Upload KYC'}
+            </button>
+          </div>
+        )}
+
         {activeTab === 'dispatches' && (
           <SosDispatchesFeed onOpenChat={handleOpenChat} />
         )}
@@ -110,6 +142,10 @@ export default function VendorHomePage() {
       <VendorAuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
+        onCompleteToKyc={() => {
+          setAuthModalOpen(false);
+          setProfileDrawerOpen(true);
+        }}
       />
 
       {/* Partner Business Settings Drawer */}

@@ -232,22 +232,42 @@ export async function getAdminDashboardStats(req: AuthenticatedRequest, res: Res
 
 export async function getVendorsList(req: AuthenticatedRequest, res: Response) {
   try {
-    const { kycStatus } = req.query;
+    const { kycStatus, city, page = '1', limit = '50' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(200, Math.max(1, parseInt(String(limit), 10) || 50));
+    const skip = (pageNum - 1) * takeNum;
 
     const where: any = {};
     if (kycStatus && typeof kycStatus === 'string') {
       where.kycStatus = kycStatus;
     }
+    if (city && typeof city === 'string' && city !== 'ALL') {
+      where.city = city;
+    }
 
-    const vendors = await prisma.vendorProfile.findMany({
-      where,
-      include: {
-        user: { select: { id: true, name: true, phone: true, email: true, createdAt: true } }
-      },
-      orderBy: { createdAt: 'desc' }
+    const [vendors, total] = await Promise.all([
+      prisma.vendorProfile.findMany({
+        where,
+        include: {
+          user: { select: { id: true, name: true, phone: true, email: true, createdAt: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: takeNum
+      }),
+      prisma.vendorProfile.count({ where })
+    ]);
+
+    return res.json({
+      success: true,
+      vendors,
+      pagination: {
+        page: pageNum,
+        limit: takeNum,
+        total,
+        totalPages: Math.ceil(total / takeNum)
+      }
     });
-
-    return res.json({ success: true, vendors });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }
@@ -300,22 +320,41 @@ export async function getLiveDispatchesMap(req: AuthenticatedRequest, res: Respo
 
 export async function getCustomersList(req: AuthenticatedRequest, res: Response) {
   try {
-    const customers = await prisma.user.findMany({
-      where: { role: 'USER' },
-      include: {
-        _count: {
-          select: {
-            dispatches: true,
-            rfqs: true,
-            subscriptions: true,
-            commerceOrders: true
-          }
-        }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
+    const { page = '1', limit = '50' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(200, Math.max(1, parseInt(String(limit), 10) || 50));
+    const skip = (pageNum - 1) * takeNum;
 
-    return res.json({ success: true, customers });
+    const [customers, total] = await Promise.all([
+      prisma.user.findMany({
+        where: { role: 'USER' },
+        include: {
+          _count: {
+            select: {
+              dispatches: true,
+              rfqs: true,
+              subscriptions: true,
+              commerceOrders: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: takeNum
+      }),
+      prisma.user.count({ where: { role: 'USER' } })
+    ]);
+
+    return res.json({
+      success: true,
+      customers,
+      pagination: {
+        page: pageNum,
+        limit: takeNum,
+        total,
+        totalPages: Math.ceil(total / takeNum)
+      }
+    });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }
