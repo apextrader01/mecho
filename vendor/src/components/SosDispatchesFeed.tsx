@@ -110,8 +110,8 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
     }
   };
 
-  const handleVerifyStartOtp = async (dispatchId: string) => {
-    const otp = startOtpInputs[dispatchId];
+  const handleVerifyStartOtp = async (dispatchId: string, otpOverride?: string) => {
+    const otp = otpOverride || startOtpInputs[dispatchId];
     if (!otp) return alert('Please enter customer 4-digit Start OTP');
 
     try {
@@ -450,12 +450,19 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                         <div className="flex items-center gap-2 max-w-sm">
                           <input
                             type="text"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            pattern="[0-9]*"
                             maxLength={4}
                             placeholder="e.g. 7429"
                             value={startOtpInputs[d.id] || ''}
-                            onChange={(e) =>
-                              setStartOtpInputs({ ...startOtpInputs, [d.id]: e.target.value })
-                            }
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                              setStartOtpInputs({ ...startOtpInputs, [d.id]: val });
+                              if (val.length === 4) {
+                                handleVerifyStartOtp(d.id, val);
+                              }
+                            }}
                             className="w-32 font-mono text-center text-sm font-black tracking-widest px-3 py-2 rounded-xl border border-amber-300 bg-white focus:outline-none"
                           />
                           <button
@@ -505,11 +512,14 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                             </label>
                             <input
                               type="text"
+                              inputMode="numeric"
+                              autoComplete="one-time-code"
+                              pattern="[0-9]*"
                               maxLength={4}
                               placeholder="4-digit OTP"
                               value={endOtpInputs[d.id] || ''}
                               onChange={(e) =>
-                                setEndOtpInputs({ ...endOtpInputs, [d.id]: e.target.value })
+                                setEndOtpInputs({ ...endOtpInputs, [d.id]: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })
                               }
                               className="w-full font-mono text-center text-xs font-black px-3 py-2 rounded-xl border border-slate-200 bg-white"
                             />

@@ -62,7 +62,11 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
         })
         .then((otp: any) => {
           if (otp && otp.code) {
-            setOtpCode(otp.code.slice(0, 4));
+            const cleanCode = otp.code.replace(/[^0-9]/g, '').slice(0, 4);
+            setOtpCode(cleanCode);
+            if (cleanCode.length === 4) {
+              handleVerifyOtp(undefined, cleanCode);
+            }
           }
         })
         .catch(() => {
@@ -72,7 +76,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
         ac.abort();
       };
     }
-  }, [otpSent]);
+  }, [otpSent, phone, otpName]);
 
   if (!isOpen && !showOnboarding) return null;
 
@@ -112,17 +116,18 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
     }
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleVerifyOtp = async (e?: React.FormEvent, codeOverride?: string) => {
+    if (e) e.preventDefault();
     setErrorMessage(null);
 
-    if (!otpCode || otpCode.length < 4) {
+    const codeToVerify = codeOverride || otpCode;
+    if (!codeToVerify || codeToVerify.length < 4) {
       setErrorMessage('Please enter the 4-digit verification OTP');
       return;
     }
 
     setLoading(true);
-    const res = await verifyOtp(phone, otpCode, otpName || undefined);
+    const res = await verifyOtp(phone, codeToVerify, otpName || undefined);
     setLoading(false);
 
     if (res.success) {
@@ -251,10 +256,14 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
               {otpHint && (
                 <button
                   type="button"
-                  onClick={() => setOtpCode(otpHint)}
-                  className="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px] hover:bg-emerald-700"
+                  onClick={() => {
+                    setOtpCode(otpHint);
+                    handleVerifyOtp(undefined, otpHint);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-sm transition-all active:scale-95 flex items-center gap-1"
                 >
-                  Auto-fill
+                  <Sparkles className="w-3 h-3" />
+                  <span>1-Tap Auto-fill ({otpHint})</span>
                 </button>
               )}
             </div>
@@ -323,7 +332,13 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
                       maxLength={4}
                       placeholder="e.g. 1234"
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                        setOtpCode(val);
+                        if (val.length === 4) {
+                          handleVerifyOtp(undefined, val);
+                        }
+                      }}
                       className="w-full text-center text-2xl font-mono tracking-widest font-black py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       required
                       autoFocus

@@ -139,11 +139,14 @@ export default function SubscriptionManager() {
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]*"
                       maxLength={4}
                       placeholder="Delivery OTP"
                       value={deliveryOtps[sub.id] || ''}
                       onChange={(e) =>
-                        setDeliveryOtps({ ...deliveryOtps, [sub.id]: e.target.value })
+                        setDeliveryOtps({ ...deliveryOtps, [sub.id]: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })
                       }
                       className="w-32 font-mono text-center text-xs font-bold px-2 py-2 rounded-xl border border-slate-200"
                     />

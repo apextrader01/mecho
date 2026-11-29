@@ -210,13 +210,19 @@ export async function sendOtp(req: Request, res: Response) {
       expiresAt: Date.now() + 10 * 60 * 1000 // 10 minutes
     };
 
+    const hostHeader = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'shortedge.in';
+    const domain = hostHeader.split(':')[0];
+    const webOtpSmsBody = `Your ShortEdge verification code is: ${generatedOtp}.\n\n@${domain} #${generatedOtp}`;
+
     console.log(`🔑 [AUTH OTP] Mobile verification code for ${normalizedPhone}: ${generatedOtp}`);
+    console.log(`📱 [W3C WebOTP SMS Template]:\n${webOtpSmsBody}`);
 
     return res.json({
       success: true,
       message: `OTP sent successfully to ${normalizedPhone}`,
       otp: generatedOtp,
-      phone: normalizedPhone
+      phone: normalizedPhone,
+      webOtpSms: webOtpSmsBody
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
