@@ -739,7 +739,11 @@ export default function FinancialCommandTab() {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-bold text-slate-300">
-                  {selectedGatewayForKeys.provider === 'RAZORPAY' ? 'Razorpay Key ID' : 'Client / App ID'}
+                  {selectedGatewayForKeys.provider === 'RAZORPAY'
+                    ? 'Razorpay Key ID'
+                    : selectedGatewayForKeys.provider === 'CASHFREE'
+                    ? 'Cashfree App ID (Client ID)'
+                    : 'NPCI Merchant ID (MID) or Corporate VPA'}
                 </label>
                 {selectedGatewayForKeys.maskedApiKey && (
                   <span className="text-[10px] font-mono text-slate-400">
@@ -749,7 +753,13 @@ export default function FinancialCommandTab() {
               </div>
               <input
                 type="text"
-                placeholder={selectedGatewayForKeys.provider === 'RAZORPAY' ? 'e.g. rzp_live_xxxxxxxx or rzp_test_xxxxxxxx' : 'e.g. CF_APP_ID_xxxxx'}
+                placeholder={
+                  selectedGatewayForKeys.provider === 'RAZORPAY'
+                    ? 'e.g. rzp_live_xxxxxxxxxxxxxxxx or rzp_test_xxxxxxxxxxxxxxxx'
+                    : selectedGatewayForKeys.provider === 'CASHFREE'
+                    ? 'e.g. CF_APP_xxxxxxxxxxxxxxxx'
+                    : 'e.g. shortedge@hdfcbank or HDFC_MID_8921'
+                }
                 value={keyForm.apiKey}
                 onChange={(e) => setKeyForm({ ...keyForm, apiKey: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -760,7 +770,11 @@ export default function FinancialCommandTab() {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-bold text-slate-300">
-                  {selectedGatewayForKeys.provider === 'RAZORPAY' ? 'Razorpay Key Secret' : 'Secret Key'}
+                  {selectedGatewayForKeys.provider === 'RAZORPAY'
+                    ? 'Razorpay Key Secret'
+                    : selectedGatewayForKeys.provider === 'CASHFREE'
+                    ? 'Cashfree Secret Key'
+                    : 'Bank Corporate API Secret / Checksum Key'}
                 </label>
                 {selectedGatewayForKeys.maskedSecret && (
                   <span className="text-[10px] font-mono text-slate-400">
@@ -771,7 +785,13 @@ export default function FinancialCommandTab() {
               <div className="relative">
                 <input
                   type={showSecret ? 'text' : 'password'}
-                  placeholder="Paste Key Secret (leave blank to keep current)"
+                  placeholder={
+                    selectedGatewayForKeys.provider === 'RAZORPAY'
+                      ? 'Paste Key Secret from Razorpay Dashboard -> Settings -> API Keys'
+                      : selectedGatewayForKeys.provider === 'CASHFREE'
+                      ? 'Paste Secret Key from Cashfree Dashboard -> Developers -> API Keys'
+                      : 'Paste Sponsor Bank API Secret / Checksum Hash Key'
+                  }
                   value={keyForm.apiSecret}
                   onChange={(e) => setKeyForm({ ...keyForm, apiSecret: e.target.value })}
                   className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -785,6 +805,16 @@ export default function FinancialCommandTab() {
                 </button>
               </div>
             </div>
+
+            {/* Provider Specific Helper Guide */}
+            {selectedGatewayForKeys.provider === 'DIRECT_UPI' && (
+              <div className="p-3 rounded-2xl bg-amber-950/40 border border-amber-600/30 text-[11px] text-amber-200 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Already have Razorpay or Cashfree?</strong> You don't need Direct NPCI. Close this modal and configure the <strong>RAZORPAY</strong> or <strong>CASHFREE</strong> card instead — both handle 100% of NPCI UPI payments (GPay, PhonePe, Paytm, QR) automatically!
+                </span>
+              </div>
+            )}
 
             {/* Security Explanation */}
             <div className="p-3 rounded-2xl bg-slate-850 border border-slate-800 text-[11px] text-slate-400 flex items-start gap-2">
