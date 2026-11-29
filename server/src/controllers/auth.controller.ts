@@ -176,6 +176,7 @@ export async function login(req: Request, res: Response) {
         email: user.email,
         role: user.role,
         preferredLang: user.preferredLang,
+        avatarUrl: user.avatarUrl,
         vendorProfile: user.vendorProfile
       }
     });
@@ -243,7 +244,9 @@ export async function verifyOtp(req: Request, res: Response) {
       where: { phone: normalizedPhone }
     });
 
+    let isNewUser = false;
     if (!user) {
+      isNewUser = true;
       // Auto-register new customer
       const defaultHash = await bcrypt.hash('Password@123', 10);
       user = await prisma.user.create({
@@ -269,6 +272,7 @@ export async function verifyOtp(req: Request, res: Response) {
     return res.json({
       success: true,
       message: 'Mobile login successful',
+      isNewUser,
       token,
       user: {
         id: user.id,
@@ -276,7 +280,8 @@ export async function verifyOtp(req: Request, res: Response) {
         phone: user.phone,
         email: user.email,
         role: user.role,
-        preferredLang: user.preferredLang
+        preferredLang: user.preferredLang,
+        avatarUrl: user.avatarUrl
       }
     });
   } catch (error: any) {
@@ -290,12 +295,18 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response) {
       return res.status(401).json({ success: false, error: 'Unauthorized' });
     }
 
-    const { name, email, preferredLang } = req.body;
+    const { name, email, preferredLang, avatarUrl } = req.body;
 
     const dataToUpdate: any = {};
     if (name) dataToUpdate.name = name;
-    if (email) dataToUpdate.email = email;
+    if (email !== undefined) dataToUpdate.email = email || null;
     if (preferredLang) dataToUpdate.preferredLang = preferredLang;
+    if (avatarUrl !== undefined) {
+      if (typeof avatarUrl === 'string' && avatarUrl.length > 600000) {
+        return res.status(400).json({ success: false, error: 'Profile picture is too large (max ~450KB compressed).' });
+      }
+      dataToUpdate.avatarUrl = avatarUrl || null;
+    }
 
     const updatedUser = await prisma.user.update({
       where: { id: req.user.userId },
@@ -311,7 +322,8 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response) {
         phone: updatedUser.phone,
         email: updatedUser.email,
         role: updatedUser.role,
-        preferredLang: updatedUser.preferredLang
+        preferredLang: updatedUser.preferredLang,
+        avatarUrl: updatedUser.avatarUrl
       }
     });
   } catch (error: any) {
@@ -351,6 +363,7 @@ export async function getCurrentUser(req: AuthenticatedRequest, res: Response) {
         email: user.email,
         role: user.role,
         preferredLang: user.preferredLang,
+        avatarUrl: user.avatarUrl,
         vendorProfile: user.vendorProfile,
         stats: {
           dispatchesCount,

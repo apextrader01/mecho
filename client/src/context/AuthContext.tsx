@@ -17,6 +17,7 @@ export interface User {
   email?: string;
   role: string;
   preferredLang: string;
+  avatarUrl?: string;
   stats?: UserStats;
 }
 
@@ -30,8 +31,8 @@ interface AuthContextType {
   login: (identifier: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (data: { name: string; phone: string; email?: string; password: string }) => Promise<{ success: boolean; error?: string }>;
   sendOtp: (phone: string) => Promise<{ success: boolean; otp?: string; error?: string }>;
-  verifyOtp: (phone: string, otp: string, name?: string) => Promise<{ success: boolean; error?: string }>;
-  updateProfile: (data: { name?: string; email?: string; preferredLang?: string }) => Promise<{ success: boolean; error?: string }>;
+  verifyOtp: (phone: string, otp: string, name?: string) => Promise<{ success: boolean; isNewUser?: boolean; error?: string }>;
+  updateProfile: (data: { name?: string; email?: string; preferredLang?: string; avatarUrl?: string }) => Promise<{ success: boolean; error?: string }>;
   refreshUser: () => Promise<void>;
   loginAsDemoUser: (email: string) => Promise<void>;
   logout: () => void;
@@ -161,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res.success && res.token && res.user) {
         saveAuthSession(res.token, res.user);
         await refreshUser();
-        return { success: true };
+        return { success: true, isNewUser: Boolean(res.isNewUser) };
       }
       return { success: false, error: res.error || 'Invalid OTP' };
     } catch (err: any) {
@@ -169,7 +170,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateProfile = async (data: { name?: string; email?: string; preferredLang?: string }) => {
+  const updateProfile = async (data: { name?: string; email?: string; preferredLang?: string; avatarUrl?: string }) => {
     try {
       const res = await apiRequest('/auth/profile', {
         method: 'PATCH',

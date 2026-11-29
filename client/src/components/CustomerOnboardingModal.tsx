@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { PHASE1_CITIES, CityHub, findCityByName } from '../lib/cities';
+import { compressImageFile } from '../lib/compressImage';
 import {
   MapPin,
   Search,
@@ -11,7 +12,8 @@ import {
   Sparkles,
   ArrowRight,
   UserCheck,
-  Globe
+  Globe,
+  Camera
 } from 'lucide-react';
 
 interface CustomerOnboardingModalProps {
@@ -20,7 +22,7 @@ interface CustomerOnboardingModalProps {
 }
 
 export default function CustomerOnboardingModal({ isOpen, onComplete }: CustomerOnboardingModalProps) {
-  const { user, lang, setLang, userCoords, setUserCoords } = useAuth();
+  const { user, lang, setLang, userCoords, setUserCoords, updateProfile } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedCity, setSelectedCity] = useState<CityHub>(() =>
     findCityByName(userCoords?.city || 'Bangalore')
@@ -129,14 +131,37 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
         <div className="p-6 overflow-y-auto space-y-5">
           {step === 1 ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
-                <UserCheck className="w-6 h-6 text-emerald-600 shrink-0" />
-                <div className="text-xs">
-                  <p className="font-black text-emerald-900">Account Created Successfully!</p>
-                  <p className="text-emerald-700 mt-0.5">
-                    Signed in as <strong>{user?.name || 'Customer'}</strong> ({user?.phone || ''})
-                  </p>
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <label className="relative w-12 h-12 rounded-2xl bg-emerald-600 text-white font-black text-lg flex items-center justify-center overflow-hidden cursor-pointer shrink-0 group" title="Add Profile Photo">
+                    {user?.avatarUrl ? (
+                      <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <UserCheck className="w-6 h-6" />
+                    )}
+                    <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      <Camera className="w-4 h-4 text-white" />
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const compressed = await compressImageFile(file, 320, 0.78);
+                        await updateProfile({ avatarUrl: compressed });
+                      }}
+                    />
+                  </label>
+                  <div className="text-xs">
+                    <p className="font-black text-emerald-900">Account Created Successfully!</p>
+                    <p className="text-emerald-700 mt-0.5">
+                      Signed in as <strong>{user?.name || 'Customer'}</strong> ({user?.phone || ''})
+                    </p>
+                  </div>
                 </div>
+                <span className="text-[10px] font-bold text-emerald-700 hidden sm:inline">Tap icon to add photo</span>
               </div>
 
               <div>

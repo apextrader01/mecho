@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { compressImageFile } from '../lib/compressImage';
 import {
   X,
   User,
@@ -17,7 +18,8 @@ import {
   ShoppingBag,
   FileText,
   Fuel,
-  Edit2
+  Edit2,
+  Camera
 } from 'lucide-react';
 
 interface ProfileDrawerProps {
@@ -97,9 +99,28 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
             <div className="bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100/50 rounded-3xl p-5 border border-orange-200/60 shadow-sm relative overflow-hidden">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-orange-500/20">
-                    {user?.name?.charAt(0) || 'C'}
-                  </div>
+                  <label className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-orange-500/20 overflow-hidden cursor-pointer group shrink-0" title="Upload Profile Photo (Auto-compressed)">
+                    {user?.avatarUrl ? (
+                      <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span>{user?.name?.charAt(0) || 'C'}</span>
+                    )}
+                    <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      <Camera className="w-4 h-4 text-white" />
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const compressed = await compressImageFile(file, 320, 0.78);
+                        const res = await updateProfile({ avatarUrl: compressed });
+                        setStatusMsg(res.success ? 'Profile photo updated (auto-compressed)!' : (res.error || 'Failed to upload photo'));
+                      }}
+                    />
+                  </label>
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="font-black text-lg text-slate-900 tracking-tight">
@@ -140,7 +161,7 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
                 <span className="text-[10px] uppercase font-black tracking-widest text-orange-800 bg-orange-200/80 px-2.5 py-0.5 rounded-full">
                   Verified Local Citizen
                 </span>
-                <span className="text-slate-500 text-[11px] font-medium">Bangalore Hub</span>
+                <span className="text-slate-500 text-[11px] font-medium">{userCoords?.city || 'Bangalore'} Hub</span>
               </div>
             </div>
 

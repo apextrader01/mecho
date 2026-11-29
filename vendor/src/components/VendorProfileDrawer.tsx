@@ -35,6 +35,7 @@ import {
   KycDocEntry
 } from '../lib/kycRequirements';
 import { PHASE1_CITIES } from '../lib/cities';
+import { compressImageFile } from '../lib/compressImage';
 
 interface VendorProfileDrawerProps {
   isOpen: boolean;
@@ -117,26 +118,22 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
     }
   };
 
-  const handleChecklistFileChange = (docKey: string, label: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChecklistFileChange = async (docKey: string, label: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const dataUrl = reader.result as string;
-        setKycDocsMap((prev) => ({
-          ...prev,
-          [docKey]: {
-            ...(prev[docKey] || { key: docKey, label }),
-            key: docKey,
-            label,
-            fileUrl: dataUrl,
-            fileName: file.name
-          }
-        }));
-        if (!kycDocumentUrl) setKycDocumentUrl(dataUrl);
-        setKycMsg(`"${file.name}" attached for ${label}.`);
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await compressImageFile(file, 1000, 0.75);
+      setKycDocsMap((prev) => ({
+        ...prev,
+        [docKey]: {
+          ...(prev[docKey] || { key: docKey, label }),
+          key: docKey,
+          label,
+          fileUrl: dataUrl,
+          fileName: file.name
+        }
+      }));
+      if (!kycDocumentUrl) setKycDocumentUrl(dataUrl);
+      setKycMsg(`"${file.name}" compressed & attached for ${label}.`);
     }
   };
 

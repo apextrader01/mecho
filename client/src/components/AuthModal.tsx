@@ -102,7 +102,11 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
     setLoading(false);
 
     if (res.success) {
-      onClose();
+      if (res.isNewUser) {
+        setShowOnboarding(true);
+      } else {
+        onClose();
+      }
     } else {
       setErrorMessage(res.error || 'Invalid OTP. Please try again.');
     }

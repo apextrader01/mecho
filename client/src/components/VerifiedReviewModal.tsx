@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../lib/api';
+import { compressImageFile } from '../lib/compressImage';
 import {
   X,
   Star,
@@ -43,14 +44,9 @@ export function VerifiedReviewModal({
     const files = e.target.files;
     if (!files) return;
     const remaining = 3 - photoUrls.length;
-    Array.from(files).slice(0, remaining).forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setPhotoUrls((prev) => [...prev.slice(0, 2), reader.result as string]);
-        }
-      };
-      reader.readAsDataURL(file);
+    Array.from(files).slice(0, remaining).forEach(async (file) => {
+      const compressed = await compressImageFile(file, 1000, 0.75);
+      setPhotoUrls((prev) => [...prev.slice(0, 2), compressed]);
     });
   };
 
