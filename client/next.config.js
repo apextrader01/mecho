@@ -1,35 +1,39 @@
 /** @type {import('next').NextConfig} */
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5000';
+const VENDOR_URL = process.env.VENDOR_URL || 'http://localhost:3001';
+const ADMIN_URL = process.env.ADMIN_URL || 'http://localhost:3002';
+
 const nextConfig = {
   reactStrictMode: false,
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:5000/api/:path*'
+        destination: `${BACKEND_URL}/api/:path*`
       },
       {
         source: '/socket.io/:path*',
-        destination: 'http://localhost:5000/socket.io/:path*'
+        destination: `${BACKEND_URL}/socket.io/:path*`
       },
       {
         source: '/uploads/:path*',
-        destination: 'http://localhost:5000/uploads/:path*'
+        destination: `${BACKEND_URL}/uploads/:path*`
       },
       {
         source: '/vendor',
-        destination: 'http://localhost:3001/vendor'
+        destination: `${VENDOR_URL}/vendor`
       },
       {
         source: '/vendor/:path*',
-        destination: 'http://localhost:3001/vendor/:path*'
+        destination: `${VENDOR_URL}/vendor/:path*`
       },
       {
         source: '/admin',
-        destination: 'http://localhost:3002/admin'
+        destination: `${ADMIN_URL}/admin`
       },
       {
         source: '/admin/:path*',
-        destination: 'http://localhost:3002/admin/:path*'
+        destination: `${ADMIN_URL}/admin/:path*`
       }
     ];
   }
