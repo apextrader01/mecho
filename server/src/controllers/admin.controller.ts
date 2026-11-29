@@ -76,8 +76,14 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
       websiteUrl,
       idProofNumber,
       kycDocumentUrl,
+      kycDocuments,
       submitForVerification
     } = req.body;
+
+    const serializedKycDocs =
+      kycDocuments !== undefined
+        ? (typeof kycDocuments === 'string' ? kycDocuments : JSON.stringify(kycDocuments))
+        : undefined;
 
     const updated = await prisma.vendorProfile.update({
       where: { id: req.user.vendorProfileId },
@@ -98,6 +104,7 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
         websiteUrl: websiteUrl !== undefined ? websiteUrl : undefined,
         idProofNumber: idProofNumber !== undefined ? idProofNumber : undefined,
         kycDocumentUrl: kycDocumentUrl !== undefined ? kycDocumentUrl : undefined,
+        kycDocuments: serializedKycDocs,
         kycStatus: submitForVerification ? 'PENDING' : undefined
       }
     });
@@ -114,15 +121,22 @@ export async function submitVendorKycVerification(req: AuthenticatedRequest, res
       return res.status(404).json({ success: false, error: 'Vendor profile not found' });
     }
 
-    const { idProofNumber, kycDocumentUrl, businessName, address } = req.body;
+    const { idProofNumber, kycDocumentUrl, kycDocuments, businessName, address, categories } = req.body;
+
+    const serializedKycDocs =
+      kycDocuments !== undefined
+        ? (typeof kycDocuments === 'string' ? kycDocuments : JSON.stringify(kycDocuments))
+        : undefined;
 
     const updated = await prisma.vendorProfile.update({
       where: { id: req.user.vendorProfileId },
       data: {
         idProofNumber: idProofNumber !== undefined ? idProofNumber : undefined,
         kycDocumentUrl: kycDocumentUrl !== undefined ? kycDocumentUrl : undefined,
+        kycDocuments: serializedKycDocs,
         businessName: businessName !== undefined ? businessName : undefined,
         address: address !== undefined ? address : undefined,
+        categories: categories !== undefined ? categories : undefined,
         kycStatus: 'PENDING'
       }
     });

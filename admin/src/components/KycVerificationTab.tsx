@@ -201,11 +201,45 @@ export default function KycVerificationTab() {
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold text-[11px] border border-sky-200 transition-colors"
                         >
                           <FileText className="w-3.5 h-3.5 text-sky-600" />
-                          <span>View Uploaded Document</span>
+                          <span>View Primary Document</span>
                           <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                         </a>
                       )}
                     </div>
+
+                    {/* Category-Specific Submitted Documents Checklist */}
+                    {v.kycDocuments && (() => {
+                      try {
+                        const docs: Array<{ key: string; label: string; docNumber?: string; fileUrl?: string }> = JSON.parse(v.kycDocuments);
+                        if (!Array.isArray(docs) || docs.length === 0) return null;
+                        return (
+                          <div className="pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {docs.map((doc) => (
+                              <div key={doc.key} className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <span className="text-[10px] font-bold text-slate-700 block truncate">{doc.label}</span>
+                                  {doc.docNumber && (
+                                    <span className="text-[10px] font-mono text-slate-500 block truncate">#{doc.docNumber}</span>
+                                  )}
+                                </div>
+                                {doc.fileUrl && (
+                                  <a
+                                    href={doc.fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-[10px] font-bold border border-sky-200 shrink-0"
+                                  >
+                                    View File
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      } catch {
+                        return null;
+                      }
+                    })()}
 
                     {/* Social Portfolios */}
                     {(v.instagramUrl || v.youtubeUrl || v.facebookUrl || v.websiteUrl) && (

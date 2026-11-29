@@ -455,7 +455,8 @@ export async function getMyDispatches(req: AuthenticatedRequest, res: Response) 
       include: {
         category: true,
         vendor: true,
-        customer: { select: { id: true, name: true, phone: true } }
+        customer: { select: { id: true, name: true, phone: true } },
+        review: true
       },
       orderBy: { createdAt: 'desc' }
     });

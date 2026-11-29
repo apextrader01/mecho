@@ -254,7 +254,8 @@ export async function getRfqDetails(req: AuthenticatedRequest, res: Response) {
         chatMessages: {
           include: { sender: { select: { id: true, name: true } } },
           orderBy: { createdAt: 'asc' }
-        }
+        },
+        review: true
       }
     });
 
@@ -338,9 +339,10 @@ export async function getCustomerRfqs(req: AuthenticatedRequest, res: Response) 
         category: true,
         quotes: {
           include: {
-            vendor: { select: { businessName: true, rating: true, kycStatus: true, instagramUrl: true, youtubeUrl: true, facebookUrl: true, websiteUrl: true } }
+            vendor: { select: { id: true, businessName: true, rating: true, reviewCount: true, kycStatus: true, instagramUrl: true, youtubeUrl: true, facebookUrl: true, websiteUrl: true } }
           }
-        }
+        },
+        review: true
       },
       orderBy: { createdAt: 'desc' }
     });

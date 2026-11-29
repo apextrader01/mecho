@@ -14,8 +14,11 @@ import {
   Receipt,
   User,
   Phone,
-  RefreshCw
+  RefreshCw,
+  Star,
+  Camera
 } from 'lucide-react';
+import { VerifiedReviewModal } from './VerifiedReviewModal';
 
 interface OrdersTrackerProps {
   onOpenChat: (context: { dispatchId: string; receiverId: string; receiverName: string }) => void;
@@ -25,6 +28,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
   const { user, t, lang } = useAuth();
   const [dispatches, setDispatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reviewTarget, setReviewTarget] = useState<any | null>(null);
 
   const loadDispatches = async () => {
     try {
@@ -223,27 +227,56 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
 
                 {/* Proof & Receipt Preview (If Completed) */}
                 {dispatch.status === 'COMPLETED' && (
-                  <div className="mt-4 p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 text-emerald-800 font-semibold">
-                      <Receipt className="w-4 h-4 text-emerald-600" />
-                      <span>
-                        Verified Bill: Runner Fee ₹{dispatch.runnerServiceFee} + Actual Receipt ₹{dispatch.actualFuelReceiptAmount}
-                      </span>
+                  <div className="mt-4 space-y-2.5">
+                    <div className="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                        <Receipt className="w-4 h-4 text-emerald-600" />
+                        <span>
+                          Verified Bill: Runner Fee ₹{dispatch.runnerServiceFee} + Actual Receipt ₹{dispatch.actualFuelReceiptAmount}
+                        </span>
+                      </div>
+                      {dispatch.completionPhotoUrl ? (
+                        <a
+                          href={dispatch.completionPhotoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-emerald-700 hover:text-emerald-900 font-bold underline flex items-center gap-1"
+                        >
+                          <span>View Attached Pump Receipt / Work Photo</span>
+                          <span>&rarr;</span>
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 text-[11px] italic">
+                          Digital Audit Recorded
+                        </span>
+                      )}
                     </div>
-                    {dispatch.completionPhotoUrl ? (
-                      <a
-                        href={dispatch.completionPhotoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-emerald-700 hover:text-emerald-900 font-bold underline flex items-center gap-1"
+
+                    {/* Verified Customer Review Section */}
+                    {dispatch.review ? (
+                      <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-amber-900 flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            Your Verified Review Posted
+                          </span>
+                          <span className="font-black text-amber-600">
+                            {'★'.repeat(dispatch.review.rating)}{'☆'.repeat(5 - dispatch.review.rating)}
+                          </span>
+                        </div>
+                        {dispatch.review.comment && (
+                          <p className="text-slate-700">{dispatch.review.comment}</p>
+                        )}
+                      </div>
+                    ) : dispatch.vendor && (
+                      <button
+                        onClick={() => setReviewTarget(dispatch)}
+                        className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all"
                       >
-                        <span>View Attached Pump Receipt / Work Photo</span>
-                        <span>&rarr;</span>
-                      </a>
-                    ) : (
-                      <span className="text-slate-400 text-[11px] italic">
-                        Digital Audit Recorded
-                      </span>
+                        <Star className="w-4 h-4 fill-white" />
+                        <span>Write a Verified Review (Add Photo)</span>
+                        <Camera className="w-3.5 h-3.5 opacity-90" />
+                      </button>
                     )}
                   </div>
                 )}
@@ -251,6 +284,18 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
             );
           })}
         </div>
+      )}
+
+      {reviewTarget && (
+        <VerifiedReviewModal
+          isOpen={!!reviewTarget}
+          onClose={() => setReviewTarget(null)}
+          targetType="DISPATCH"
+          targetId={reviewTarget.id}
+          serviceName={reviewTarget.category?.name || 'On-Demand Service'}
+          vendorName={reviewTarget.vendor?.businessName || 'ShortEdge Partner'}
+          onSuccess={loadDispatches}
+        />
       )}
     </div>
   );

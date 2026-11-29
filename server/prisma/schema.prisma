@@ -49,6 +49,7 @@ model VendorProfile {
   kycStatus       String      @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED"
   kycDocumentUrl  String?
   idProofNumber   String?
+  kycDocuments    String?     // JSON array of category-specific uploaded documents
 
   rating          Float       @default(4.8)
   reviewCount     Int         @default(0)
@@ -232,6 +233,8 @@ model CommerceOrder {
 
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+
+  review          Review?
 }
 
 model Subscription {
@@ -257,6 +260,7 @@ model Subscription {
 
   createdAt           DateTime             @default(now())
   deliveries          SubscriptionDelivery[]
+  review              Review?
 }
 
 model SubscriptionDelivery {
@@ -295,12 +299,18 @@ model Review {
   vendorId    String
   vendor      VendorProfile     @relation("VendorReviews", fields: [vendorId], references: [id])
 
-  dispatchId  String?           @unique
-  dispatch    DispatchBooking?  @relation(fields: [dispatchId], references: [id])
-  rfqId       String?           @unique
-  rfq         QuotationRequest? @relation(fields: [rfqId], references: [id])
+  dispatchId     String?           @unique
+  dispatch       DispatchBooking?  @relation(fields: [dispatchId], references: [id])
+  rfqId          String?           @unique
+  rfq            QuotationRequest? @relation(fields: [rfqId], references: [id])
+  orderId        String?           @unique
+  order          CommerceOrder?    @relation(fields: [orderId], references: [id])
+  subscriptionId String?           @unique
+  subscription   Subscription?     @relation(fields: [subscriptionId], references: [id])
 
-  rating      Int
-  comment     String?
-  createdAt   DateTime          @default(now())
+  serviceName    String?
+  rating         Int
+  comment        String?
+  photoUrls      String?           // JSON array of verified customer review photos
+  createdAt      DateTime          @default(now())
 }

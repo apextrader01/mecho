@@ -102,6 +102,7 @@ const CANONICAL_SERVICES = [
   { id: '14', slug: 'home-tiffin-dabba', name: 'Daily Home-Cooked Tiffins & Dabbas', nameHi: 'घर का बना टिफिन व डब्बा', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_SUBSCRIPTION', basePrice: 120, description: 'Pure hygienic vegetarian & home-style meals delivered daily for lunch & dinner' },
   { id: '15', slug: 'home-bakes-cakes', name: 'Custom Home Bakes & Designer Cakes', nameHi: 'होममेड डिजाइनर केक व पेस्ट्री', icon: 'Cake', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Fresh artisanal birthday cakes, sourdough & celebration pastries from local home bakers' },
   { id: '16', slug: 'homemade-pickles-snacks', name: 'Traditional Homemade Pickles & Podis', nameHi: 'पारंपरिक घर का बना अचार व पोडी', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_COMMERCE', basePrice: 150, description: 'Authentic small-batch podis, cold-pressed oils, organic ghee & grandmother pickles' },
+  { id: '29', slug: 'handmade-home-products', name: 'Handmade Crafts, Pots & Home Products', nameHi: 'हस्तनिर्मित उत्पाद, मिट्टी के बर्तन व छाते', icon: 'Palette', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Handmade umbrellas, clay pots, candles, tailoring & artisanal home products (No FSSAI needed)' },
 
   // --- 3. WEDDINGS & CELEBRATIONS (💍) ---
   { id: '17', slug: 'wedding-photography', name: 'Wedding & Pre-Wedding Photography', nameHi: 'वेडिंग व प्री-वेडिंग फोटोग्राफी', icon: 'Camera', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Cinematic 4K films, candid photography, drone shoots & traditional albums' },
@@ -188,7 +189,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       ];
       if (!homeSlugs.includes(cat.slug)) return false;
     } else if (activeEngineFilter === 'HOMEMADE') {
-      const homemadeSlugs = ['home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks'];
+      const homemadeSlugs = ['home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks', 'handmade-home-products'];
       if (!homemadeSlugs.includes(cat.slug)) return false;
     } else if (activeEngineFilter === 'WEDDING') {
       const weddingSlugs = ['wedding-photography', 'bridal-makeup-mehndi', 'event-decor-catering'];
@@ -227,6 +228,9 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
     }
     if (slug.startsWith('homemade-')) {
       return { label: '👵 Home Recipe', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+    }
+    if (slug === 'handmade-home-products') {
+      return { label: '🎨 Handmade Craft', bg: 'bg-teal-50 text-teal-700 border-teal-200' };
     }
     if (slug.startsWith('wedding-')) {
       return { label: '📸 Portfolio Bids', bg: 'bg-rose-50 text-rose-700 border-rose-200' };

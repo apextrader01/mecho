@@ -28,6 +28,7 @@ export interface VendorProfile {
   websiteUrl?: string;
   idProofNumber?: string;
   kycDocumentUrl?: string;
+  kycDocuments?: string;
   user?: {
     id: string;
     name: string;
@@ -65,7 +66,7 @@ interface VendorContextType {
   sendOtp: (phone: string) => Promise<{ success: boolean; otp?: string; error?: string }>;
   verifyOtp: (phone: string, otp: string, businessName?: string) => Promise<{ success: boolean; error?: string }>;
   updateSettings: (data: Partial<VendorProfile>) => Promise<{ success: boolean; error?: string }>;
-  submitVerification: (data: { idProofNumber: string; kycDocumentUrl?: string; businessName?: string; address?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  submitVerification: (data: { idProofNumber: string; kycDocumentUrl?: string; kycDocuments?: string; businessName?: string; address?: string; categories?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
   loginAsVendor: (email: string) => Promise<void>;
   logout: () => void;
   toggleOnline: (isOnline: boolean) => Promise<void>;

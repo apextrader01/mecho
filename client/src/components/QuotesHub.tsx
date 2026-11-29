@@ -34,6 +34,7 @@ import {
   Share2
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
+import { VerifiedReviewModal, VendorReviewsModal } from './VerifiedReviewModal';
 
 interface QuotesHubProps {
   onOpenChat: (context: { rfqId: string; receiverId: string; receiverName: string }) => void;
@@ -59,6 +60,10 @@ export default function QuotesHub({
   const [startDateChoice, setStartDateChoice] = useState<'tomorrow' | 'weekend' | 'custom'>('tomorrow');
   const [bookingProcessing, setBookingProcessing] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+
+  // Verified Review & Vendor Reviews Viewer State
+  const [reviewRfq, setReviewRfq] = useState<{ rfqId: string; serviceName: string; vendorName: string } | null>(null);
+  const [viewingVendorReviews, setViewingVendorReviews] = useState<{ vendorId: string; vendorName: string } | null>(null);
 
   // New RFQ Form
   const [categorySlug, setCategorySlug] = useState('painting-services');
@@ -511,11 +516,25 @@ export default function QuotesHub({
                                     )}
                                   </h5>
                                   <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
-                                    <span className="flex items-center text-amber-500 font-black">
-                                      <Star className="w-3.5 h-3.5 fill-amber-500 mr-0.5" />
-                                      {quote.vendor.rating || 4.8}
-                                    </span>
-                                    <span>({quote.vendor.reviewCount || 42} reviews)</span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setViewingVendorReviews({
+                                          vendorId: quote.vendor.id,
+                                          vendorName: quote.vendor.businessName
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-1 hover:underline text-slate-700 font-bold"
+                                      title="View verified customer reviews & photos"
+                                    >
+                                      <span className="flex items-center text-amber-500 font-black">
+                                        <Star className="w-3.5 h-3.5 fill-amber-500 mr-0.5" />
+                                        {quote.vendor.rating || 4.8}
+                                      </span>
+                                      <span className="text-sky-700 underline">
+                                        ({quote.vendor.reviewCount || 0} verified reviews)
+                                      </span>
+                                    </button>
                                     <span>•</span>
                                     <span className="truncate max-w-[140px]">{quote.vendor.address}</span>
                                   </div>
@@ -739,9 +758,31 @@ export default function QuotesHub({
                             </div>
 
                             {isAwarded && (
-                              <div className="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-900 text-xs font-bold text-center flex items-center justify-center gap-1.5">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                <span>Contract Awarded! Partner contacting you for site prep.</span>
+                              <div className="space-y-2">
+                                <div className="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-900 text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                                  <span>Contract Awarded! Partner contacting you for site prep.</span>
+                                </div>
+                                {selectedRfq.review ? (
+                                  <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold text-center">
+                                    ✓ Verified Review Posted ({selectedRfq.review.rating}/5 ★)
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setReviewRfq({
+                                        rfqId: selectedRfq.id,
+                                        serviceName: selectedRfq.category?.name || selectedRfq.title,
+                                        vendorName: quote.vendor.businessName
+                                      })
+                                    }
+                                    className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm"
+                                  >
+                                    <Star className="w-3.5 h-3.5 fill-white" />
+                                    <span>Write a Verified Review (Add Photo)</span>
+                                  </button>
+                                )}
                               </div>
                             )}
                           </div>
@@ -1118,6 +1159,30 @@ export default function QuotesHub({
             </form>
           </div>
         </div>
+      )}
+
+      {reviewRfq && (
+        <VerifiedReviewModal
+          isOpen={!!reviewRfq}
+          onClose={() => setReviewRfq(null)}
+          targetType="RFQ"
+          targetId={reviewRfq.rfqId}
+          serviceName={reviewRfq.serviceName}
+          vendorName={reviewRfq.vendorName}
+          onSuccess={() => {
+            if (selectedRfq) loadRfqDetails(selectedRfq.id);
+            loadRfqs();
+          }}
+        />
+      )}
+
+      {viewingVendorReviews && (
+        <VendorReviewsModal
+          isOpen={!!viewingVendorReviews}
+          onClose={() => setViewingVendorReviews(null)}
+          vendorId={viewingVendorReviews.vendorId}
+          vendorName={viewingVendorReviews.vendorName}
+        />
       )}
     </div>
   );

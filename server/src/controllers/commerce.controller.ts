@@ -283,7 +283,8 @@ export async function getMySubscriptions(req: AuthenticatedRequest, res: Respons
         deliveries: {
           orderBy: { deliveryDate: 'desc' },
           take: 7 // Last 7 delivery logs
-        }
+        },
+        review: true
       },
       orderBy: { createdAt: 'desc' }
     });

@@ -28,6 +28,12 @@ import {
   FileText
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
+import {
+  VENDOR_SPECIALTY_OPTIONS,
+  detectSpecialtyKey,
+  getRequirementsForSpecialty,
+  KycDocEntry
+} from '../lib/kycRequirements';
 
 interface VendorProfileDrawerProps {
   isOpen: boolean;
@@ -58,6 +64,10 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   const [websiteUrl, setWebsiteUrl] = useState(vendor?.websiteUrl || '');
   const [idProofNumber, setIdProofNumber] = useState(vendor?.idProofNumber || '');
   const [kycDocumentUrl, setKycDocumentUrl] = useState(vendor?.kycDocumentUrl || '');
+  const [specialtyKey, setSpecialtyKey] = useState<string>(() =>
+    detectSpecialtyKey(vendor?.categories, vendor?.businessType)
+  );
+  const [kycDocsMap, setKycDocsMap] = useState<Record<string, KycDocEntry>>({});
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [submittingKyc, setSubmittingKyc] = useState(false);
@@ -76,6 +86,17 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
       setWebsiteUrl(vendor.websiteUrl || '');
       setIdProofNumber(vendor.idProofNumber || '');
       setKycDocumentUrl(vendor.kycDocumentUrl || '');
+      setSpecialtyKey(detectSpecialtyKey(vendor.categories, vendor.businessType));
+      if (vendor.kycDocuments) {
+        try {
+          const parsed: KycDocEntry[] = JSON.parse(vendor.kycDocuments);
+          const map: Record<string, KycDocEntry> = {};
+          for (const entry of parsed) {
+            map[entry.key] = entry;
+          }
+          setKycDocsMap(map);
+        } catch {}
+      }
     }
   }, [vendor]);
 
@@ -93,24 +114,65 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
     }
   };
 
+  const handleChecklistFileChange = (docKey: string, label: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        setKycDocsMap((prev) => ({
+          ...prev,
+          [docKey]: {
+            ...(prev[docKey] || { key: docKey, label }),
+            key: docKey,
+            label,
+            fileUrl: dataUrl,
+            fileName: file.name
+          }
+        }));
+        if (!kycDocumentUrl) setKycDocumentUrl(dataUrl);
+        setKycMsg(`"${file.name}" attached for ${label}.`);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmitKyc = async () => {
-    if (!idProofNumber.trim()) {
-      alert('Please enter your Government ID, GST or Trade License Number first.');
+    const govtIdVal = kycDocsMap['govt_id']?.docNumber?.trim() || idProofNumber.trim();
+    if (!govtIdVal) {
+      alert('Please enter your Government ID / PAN / Aadhaar number first.');
       return;
     }
     setSubmittingKyc(true);
     setKycMsg(null);
 
+    const reqs = getRequirementsForSpecialty(specialtyKey);
+    const entries: KycDocEntry[] = reqs.map((r) => ({
+      key: r.key,
+      label: r.label,
+      docNumber: r.key === 'govt_id' ? govtIdVal : (kycDocsMap[r.key]?.docNumber || ''),
+      fileUrl: kycDocsMap[r.key]?.fileUrl || (r.key === 'govt_id' ? kycDocumentUrl : ''),
+      fileName: kycDocsMap[r.key]?.fileName
+    })).filter((entry) => entry.docNumber || entry.fileUrl);
+
+    const primaryFileUrl =
+      kycDocsMap['govt_id']?.fileUrl ||
+      entries.find((e) => e.fileUrl)?.fileUrl ||
+      kycDocumentUrl ||
+      undefined;
+
     const res = await submitVerification({
-      idProofNumber: idProofNumber.trim(),
-      kycDocumentUrl: kycDocumentUrl || undefined,
+      idProofNumber: govtIdVal,
+      kycDocumentUrl: primaryFileUrl,
+      kycDocuments: JSON.stringify(entries),
       businessName,
       address
     });
 
     setSubmittingKyc(false);
     if (res.success) {
-      setKycMsg('✓ Details submitted for Admin Verification! ShortEdge Admin will audit and approve your account.');
+      setIdProofNumber(govtIdVal);
+      setKycMsg('✓ Category documents submitted for Admin Verification!');
     } else {
       setKycMsg(res.error || 'Failed to submit verification request.');
     }
@@ -364,51 +426,99 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                      Government ID / GST / Trade License Number *
+                      Select Your Service / Product Category for Document Checklist
                     </label>
-                    <input
-                      type="text"
-                      value={idProofNumber}
-                      onChange={(e) => setIdProofNumber(e.target.value)}
-                      placeholder="e.g. GSTIN29ABCDE1234F1Z5 or Trade License #..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-slate-600"
-                    />
+                    <select
+                      value={specialtyKey}
+                      onChange={(e) => setSpecialtyKey(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {VENDOR_SPECIALTY_OPTIONS.map((opt) => (
+                        <option key={opt.key} value={opt.key}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                      Shop Certificate / Document Attachment or URL
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={kycDocumentUrl}
-                        onChange={(e) => setKycDocumentUrl(e.target.value)}
-                        placeholder="Paste document link or choose file..."
-                        className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-slate-600"
-                      />
-                      <label className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold cursor-pointer shrink-0 transition-colors flex items-center gap-1.5">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Choose File</span>
-                        <input
-                          type="file"
-                          accept="image/*,application/pdf"
-                          className="hidden"
-                          onChange={handleFileChange}
-                        />
-                      </label>
-                    </div>
-                    {kycDocumentUrl && (
-                      <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
-                        <Check className="w-3 h-3" />
-                        <span>Document attached (Ready for Admin verification)</span>
-                      </p>
-                    )}
+                  {/* Dynamic Category-Specific Document Checklist */}
+                  <div className="space-y-2.5">
+                    {getRequirementsForSpecialty(specialtyKey).map((req) => {
+                      const currentEntry = kycDocsMap[req.key];
+                      const currentNum =
+                        req.key === 'govt_id'
+                          ? currentEntry?.docNumber ?? idProofNumber
+                          : currentEntry?.docNumber || '';
+                      const hasFile = Boolean(currentEntry?.fileUrl || (req.key === 'govt_id' && kycDocumentUrl));
+
+                      return (
+                        <div
+                          key={req.key}
+                          className="p-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="text-[11px] font-bold text-white block">
+                                {req.label}{' '}
+                                {req.required ? (
+                                  <span className="text-orange-400">*</span>
+                                ) : (
+                                  <span className="text-slate-400 font-normal">(Optional)</span>
+                                )}
+                              </span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5">
+                                {req.hint}
+                              </span>
+                            </div>
+                            {hasFile && (
+                              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 shrink-0 flex items-center gap-1">
+                                <Check className="w-3 h-3" />
+                                Attached
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            {req.needsNumber && (
+                              <input
+                                type="text"
+                                value={currentNum}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  if (req.key === 'govt_id') setIdProofNumber(val);
+                                  setKycDocsMap((prev) => ({
+                                    ...prev,
+                                    [req.key]: {
+                                      ...(prev[req.key] || { key: req.key, label: req.label }),
+                                      key: req.key,
+                                      label: req.label,
+                                      docNumber: val
+                                    }
+                                  }));
+                                }}
+                                placeholder={req.numberPlaceholder || 'Enter document number...'}
+                                className="flex-1 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-slate-500"
+                              />
+                            )}
+                            <label className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-[11px] font-bold cursor-pointer shrink-0 transition-colors flex items-center justify-center gap-1.5">
+                              <Upload className="w-3.5 h-3.5 text-orange-400" />
+                              <span>{hasFile ? 'Replace File' : 'Upload Photo / PDF'}</span>
+                              <input
+                                type="file"
+                                accept="image/*,application/pdf"
+                                className="hidden"
+                                onChange={(e) => handleChecklistFileChange(req.key, req.label, e)}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <button
                     type="button"
-                    disabled={submittingKyc || !idProofNumber.trim()}
+                    disabled={submittingKyc || !(kycDocsMap['govt_id']?.docNumber?.trim() || idProofNumber.trim())}
                     onClick={handleSubmitKyc}
                     className="w-full bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 hover:from-orange-700 hover:to-amber-700 disabled:opacity-50 text-white font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-600/20 active:scale-95 transition-all"
                   >
