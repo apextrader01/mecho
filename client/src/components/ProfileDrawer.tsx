@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { compressImageFile } from '../lib/compressImage';
+import WalletDrawer from './WalletDrawer';
 import {
   X,
   User,
@@ -19,7 +20,10 @@ import {
   FileText,
   Fuel,
   Edit2,
-  Camera
+  Camera,
+  Wallet,
+  Zap,
+  ChevronRight
 } from 'lucide-react';
 
 interface ProfileDrawerProps {
@@ -36,6 +40,7 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
   const [address, setAddress] = useState(userCoords.address);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [showWallet, setShowWallet] = useState(false);
 
   if (!isOpen) return null;
 
@@ -71,6 +76,7 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
   };
 
   return (
+    <>
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col">
@@ -179,6 +185,37 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
                 </div>
                 <span className="text-slate-500 text-[11px] font-medium">{userCoords?.city || 'Bangalore'} Hub</span>
               </div>
+            </div>
+
+            {/* ShortEdge Wallet & AutoPay Quick Card */}
+            <div className="bg-gradient-to-br from-slate-900 to-orange-950 text-white rounded-3xl p-5 border border-slate-800 shadow-md">
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 text-white flex items-center justify-center font-bold shadow-md shadow-orange-600/30">
+                    <Wallet className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h5 className="font-extrabold text-xs text-white flex items-center gap-1.5">
+                      <span>ShortEdge Wallet</span>
+                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        1-Tap
+                      </span>
+                    </h5>
+                    <p className="text-[10px] text-slate-400">Zero drop-off checkout &amp; AutoPay</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowWallet(true)}
+                  className="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-black transition-all active:scale-95 shadow-sm flex items-center gap-1"
+                >
+                  <span>Open Wallet</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-300">
+                Preloaded funds pay instantly in 0.2s for breakdown SOS dispatches, fuel runs &amp; morning water subscriptions.
+              </p>
             </div>
 
             {/* Status Alert */}
@@ -395,5 +432,7 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
         </div>
       </div>
     </div>
+    <WalletDrawer isOpen={showWallet} onClose={() => setShowWallet(false)} />
+    </>
   );
 }

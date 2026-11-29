@@ -3,6 +3,7 @@ import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { calculateDistanceKm } from '../services/haversine';
 import { generate4DigitOtp } from '../services/otp';
+import { PayoutService } from '../services/payout.service';
 import { WhatsAppService } from '../services/whatsapp';
 import { getGeoBoundingBox } from '../utils/geo';
 import { emitRealtimeEvent } from '../lib/socket';
@@ -410,9 +411,25 @@ export async function completeDispatch(req: AuthenticatedRequest, res: Response)
       include: { category: true, customer: true, vendor: true }
     });
 
+    // Real-Time Instant Split Settlement (10% platform fee, 90% vendor payout)
+    let settlementResult: any = null;
+    if (dispatch.vendorId) {
+      try {
+        settlementResult = await PayoutService.executeInstantSplitPayout({
+          dispatchId: id,
+          grossAmount: totalAmount || dispatch.runnerServiceFee,
+          vendorId: dispatch.vendorId,
+          paymentMode: dispatch.paymentMode
+        });
+      } catch (payoutErr: any) {
+        console.error('Failed to trigger instant split payout:', payoutErr.message);
+      }
+    }
+
     return res.json({
       success: true,
       message: 'Dispatch successfully completed with photo verification and bill audit.',
+      settlement: settlementResult,
       dispatch: {
         ...updated,
         requestDetails: JSON.parse(updated.requestDetails)

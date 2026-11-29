@@ -1,0 +1,31 @@
+import { Router } from 'express';
+import { requireAuth, requireRole } from '../middleware/auth';
+import { Role } from '../types';
+import {
+  getCustomerWallet,
+  topupWallet,
+  payWithWallet,
+  setupAutoPayMandate,
+  getVendorWallet,
+  withdrawVendorWallet,
+  getAdminFinancials,
+  updateAdminGatewaySwitch
+} from '../controllers/wallet.controller';
+
+const router = Router();
+
+// Customer Wallet & AutoPay
+router.get('/', requireAuth, getCustomerWallet);
+router.post('/topup', requireAuth, topupWallet);
+router.post('/pay', requireAuth, payWithWallet);
+router.post('/autopay-setup', requireAuth, setupAutoPayMandate);
+
+// Vendor Earnings & Payout Wallet
+router.get('/vendor', requireAuth, requireRole(Role.VENDOR), getVendorWallet);
+router.post('/vendor-withdraw', requireAuth, requireRole(Role.VENDOR), withdrawVendorWallet);
+
+// Admin Financial Command, Gateway Router & Reconciliation Audit
+router.get('/admin/financials', requireAuth, requireRole(Role.ADMIN), getAdminFinancials);
+router.post('/admin/gateway-switch', requireAuth, requireRole(Role.ADMIN), updateAdminGatewaySwitch);
+
+export default router;

@@ -96,6 +96,7 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
           { id: 'customers', label: 'Customer Database', icon: '👥' },
           { id: 'vendors', label: 'Vendor Roster & Fleet', icon: '🏪' },
           { id: 'categories', label: 'Dynamic Category & Fees Manager', icon: '⚙️' },
+          { id: 'financials', label: 'Financials & Multi-Gateway', icon: '💳', badge: 'LEDGER' },
           { id: 'core', label: 'System Core', icon: '🖥️', badge: 'LIVE' }
         ].map((tab) => (
           <button

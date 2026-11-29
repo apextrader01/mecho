@@ -20,6 +20,7 @@ model User {
   updatedAt     DateTime  @updatedAt
 
   vendorProfile      VendorProfile?
+  wallet             Wallet?
   dispatches         DispatchBooking[]    @relation("CustomerDispatches")
   rfqs               QuotationRequest[]   @relation("CustomerRfqs")
   commerceOrders     CommerceOrder[]      @relation("CustomerOrders")
@@ -333,4 +334,174 @@ model Review {
 
   @@index([vendorId, createdAt])
   @@index([customerId])
+}
+
+// =========================================================================
+// ENTERPRISE HIGH-SCALE FINANCIAL LEDGER, MULTI-GATEWAY & AUTOPAY MODELS
+// =========================================================================
+
+model Wallet {
+  id                  String             @id @default(uuid())
+  userId              String             @unique
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  accountType         String             @default("CUSTOMER") // "CUSTOMER" | "VENDOR" | "PLATFORM_REVENUE" | "PLATFORM_ESCROW"
+  
+  balance             Float              @default(0.0)
+  lockedBalance       Float              @default(0.0)
+  currency            String             @default("INR")
+  version             Int                @default(1) // Optimistic Concurrency Control
+  
+  autoReloadEnabled   Boolean            @default(false)
+  lowBalanceThreshold Float              @default(150.0)
+  autoReloadAmount    Float              @default(500.0)
+  activeMandateId     String?
+  
+  status              String             @default("ACTIVE") // "ACTIVE" | "FROZEN" | "SUSPENDED"
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  ledgerEntries       LedgerEntry[]
+  transactions        WalletTransaction[]
+
+  @@index([accountType, status])
+}
+
+model WalletTransaction {
+  id                  String             @id @default(uuid())
+  transactionRef      String             @unique
+  idempotencyKey      String             @unique
+  
+  walletId            String
+  wallet              Wallet             @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  
+  type                String             // "DEPOSIT" | "PAYMENT" | "REFUND" | "PAYOUT" | "CASHBACK" | "COMMISSION" | "COD_SETTLEMENT"
+  amount              Float
+  balanceBefore       Float
+  balanceAfter        Float
+  
+  status              String             @default("SUCCESS") // "PENDING" | "SUCCESS" | "FAILED" | "REVERSED"
+  description         String
+  
+  orderId             String?
+  dispatchId          String?
+  payoutId            String?
+  gatewayPaymentId    String?
+  
+  createdAt           DateTime           @default(now())
+
+  ledgerEntries       LedgerEntry[]
+
+  @@index([walletId, createdAt])
+  @@index([type, status])
+}
+
+model LedgerEntry {
+  id                  String             @id @default(uuid())
+  entryRef            String             @unique
+  transactionId       String
+  transaction         WalletTransaction  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  
+  walletId            String
+  wallet              Wallet             @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  
+  entryType           String             // "DEBIT" or "CREDIT"
+  accountName         String             // "USER_WALLET" | "VENDOR_WALLET" | "PLATFORM_ESCROW" | "PLATFORM_REVENUE" | "BANK_CLEARING"
+  amount              Float
+  
+  narration           String
+  createdAt           DateTime           @default(now())
+
+  @@index([walletId, entryType])
+  @@index([accountName, createdAt])
+}
+
+model PaymentGatewayConfig {
+  id                  String             @id @default(uuid())
+  provider            String             @unique // "RAZORPAY" | "CASHFREE" | "PAYU" | "DIRECT_UPI"
+  displayName         String
+  isActive            Boolean            @default(true)
+  isDefault           Boolean            @default(false)
+  priorityWeight      Int                @default(50)
+  
+  healthStatus        String             @default("HEALTHY") // "HEALTHY" | "DEGRADED" | "DOWN"
+  successRate24h      Float              @default(99.2)
+  avgLatencyMs        Int                @default(320)
+  
+  supportedModes      String             @default("UPI,AUTOPAY,CARDS,NETBANKING")
+  
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model RecurringMandate {
+  id                  String             @id @default(uuid())
+  mandateNumber       String             @unique
+  userId              String
+  provider            String             // "RAZORPAY" | "CASHFREE"
+  gatewayMandateId    String?
+  umrn                String?
+  
+  vpa                 String?
+  maxAmount           Float              @default(5000.0)
+  frequency           String             @default("AS_PRESENTED") // "DAILY" | "WEEKLY" | "MONTHLY" | "AS_PRESENTED"
+  
+  status              String             @default("ACTIVE") // "ACTIVE" | "PENDING_AUTH" | "PAUSED" | "REVOKED" | "EXPIRED"
+  purpose             String             @default("SUBSCRIPTION_AND_AUTOPAY")
+  
+  authorizedAt        DateTime?
+  expiresAt           DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([userId, status])
+}
+
+model VendorPayout {
+  id                  String             @id @default(uuid())
+  payoutRef           String             @unique
+  vendorId            String
+  
+  amount              Float
+  platformDeduction   Float              @default(0.0)
+  netAmount           Float
+  
+  payoutMode          String             @default("INSTANT_UPI") // "INSTANT_UPI" | "IMPS" | "NEFT"
+  destinationVpa      String?
+  destinationBank     String?
+  
+  status              String             @default("COMPLETED") // "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED"
+  utrNumber           String?
+  
+  triggeredBy         String             @default("OTP_VERIFICATION")
+  dispatchId          String?
+  orderId             String?
+  
+  createdAt           DateTime           @default(now())
+  completedAt         DateTime?
+
+  @@index([vendorId, status])
+  @@index([createdAt])
+}
+
+model ReconciliationAudit {
+  id                  String             @id @default(uuid())
+  auditDate           DateTime           @default(now())
+  gateway             String
+  
+  totalGatewayRecords Int
+  totalInternalRecords Int
+  
+  totalGatewayVolume  Float
+  totalInternalVolume Float
+  
+  discrepancyCount    Int                @default(0)
+  discrepancyVolume   Float              @default(0.0)
+  
+  status              String             @default("BALANCED") // "BALANCED" | "MISMATCH_FLAGGED" | "RESOLVED"
+  auditNotes          String?
+  
+  createdAt           DateTime           @default(now())
+
+  @@index([status, auditDate])
 }

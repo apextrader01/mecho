@@ -19,6 +19,7 @@ import chatRoutes from './routes/chat.routes';
 import vendorRoutes from './routes/vendor.routes';
 import adminRoutes from './routes/admin.routes';
 import reviewRoutes from './routes/review.routes';
+import walletRoutes from './routes/wallet.routes';
 
 dotenv.config();
 
@@ -73,6 +74,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/vendor', vendorRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/wallet', walletRoutes);
 
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

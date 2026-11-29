@@ -14,9 +14,11 @@ import {
   PhoneCall,
   Sparkles,
   Smartphone,
-  Monitor
+  Monitor,
+  Wallet
 } from 'lucide-react';
 import CityAreaModal from './CityAreaModal';
+import WalletDrawer from './WalletDrawer';
 
 interface HeaderProps {
   activeTab: string;
@@ -40,6 +42,7 @@ export default function Header({
   const { user, lang, setLang, t, userCoords, loginAsDemoUser } = useAuth();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
 
   const currentLang = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
 
@@ -176,6 +179,20 @@ export default function Header({
             )}
           </div>
 
+          {/* 1-Tap ShortEdge Wallet Button */}
+          {user && (
+            <button
+              onClick={() => setWalletOpen(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200/80 text-orange-950 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-sm"
+              title="ShortEdge Wallet & AutoPay"
+            >
+              <div className="w-5 h-5 rounded-lg bg-orange-600 text-white flex items-center justify-center">
+                <Wallet className="w-3 h-3" />
+              </div>
+              <span className="font-mono text-orange-800 font-extrabold hidden xs:inline">Wallet</span>
+            </button>
+          )}
+
           {/* User Account Button */}
           {user ? (
             <button
@@ -200,6 +217,7 @@ export default function Header({
       </div>
     </header>
     <CityAreaModal isOpen={cityModalOpen} onClose={() => setCityModalOpen(false)} />
+    <WalletDrawer isOpen={walletOpen} onClose={() => setWalletOpen(false)} />
     </>
   );
 }
