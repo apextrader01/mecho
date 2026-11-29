@@ -13,6 +13,7 @@ import AuthModal from '../components/AuthModal';
 import ProfileDrawer from '../components/ProfileDrawer';
 import InstallAppBanner from '../components/InstallAppBanner';
 import CityAreaModal from '../components/CityAreaModal';
+import PermissionsPromptModal from '../components/PermissionsPromptModal';
 import {
   FileText,
   ShoppingBag,
@@ -409,6 +410,8 @@ export default function HomePage() {
         isOpen={cityModalOpen}
         onClose={() => setCityModalOpen(false)}
       />
+
+      <PermissionsPromptModal />
     </div>
   );
 }

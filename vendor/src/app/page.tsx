@@ -10,6 +10,7 @@ import VendorChatModal from '../components/VendorChatModal';
 import VendorAuthModal from '../components/VendorAuthModal';
 import VendorProfileDrawer from '../components/VendorProfileDrawer';
 import VendorInstallAppBanner from '../components/VendorInstallAppBanner';
+import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
 
 export default function VendorHomePage() {
@@ -161,6 +162,8 @@ export default function VendorHomePage() {
         onClose={() => setChatOpen(false)}
         context={chatContext}
       />
+
+      <VendorPermissionsModal />
     </div>
   );
 }

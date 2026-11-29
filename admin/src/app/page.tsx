@@ -7,6 +7,7 @@ import LiveDispatchesTab from '../components/LiveDispatchesTab';
 import CategoryManagerTab from '../components/CategoryManagerTab';
 import CustomerDirectoryTab from '../components/CustomerDirectoryTab';
 import VendorRosterTab from '../components/VendorRosterTab';
+import AdminPermissionsModal from '../components/AdminPermissionsModal';
 
 export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<string>('kyc');
@@ -22,6 +23,8 @@ export default function AdminHomePage() {
         {activeTab === 'vendors' && <VendorRosterTab />}
         {activeTab === 'categories' && <CategoryManagerTab />}
       </main>
+
+      <AdminPermissionsModal />
 
       {/* Real Mobile App Admin Bottom Navigation Bar */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1 shadow-2xl flex items-center justify-around safe-bottom">
