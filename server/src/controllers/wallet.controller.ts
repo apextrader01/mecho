@@ -15,7 +15,7 @@ export async function getCustomerWallet(req: AuthenticatedRequest, res: Response
     const recentTransactions = await prisma.walletTransaction.findMany({
       where: { walletId: wallet.id },
       orderBy: { createdAt: 'desc' },
-      take: 10
+      take: 50
     });
 
     const activeMandate = wallet.activeMandateId
@@ -316,5 +316,261 @@ export async function updateAdminGatewaySwitch(req: AuthenticatedRequest, res: R
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+/**
+ * Admin: List All Customer Wallets & Search by Phone/Name/ID
+ */
+export async function getAdminCustomerLedgers(req: AuthenticatedRequest, res: Response) {
+  try {
+    const search = (req.query.search as string || '').trim();
+    const page = parseInt(req.query.page as string || '1');
+    const limit = parseInt(req.query.limit as string || '30');
+    const skip = (page - 1) * limit;
+
+    const whereClause: any = {
+      role: 'USER'
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { id: { contains: search } },
+        { phone: { contains: search } },
+        { name: { contains: search } },
+        { email: { contains: search } }
+      ];
+    }
+
+    const [totalUsers, users] = await Promise.all([
+      prisma.user.count({ where: whereClause }),
+      prisma.user.findMany({
+        where: whereClause,
+        include: {
+          wallet: {
+            include: {
+              _count: {
+                select: {
+                  transactions: true,
+                  ledgerEntries: true
+                }
+              }
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit
+      })
+    ]);
+
+    const customerLedgers = await Promise.all(
+      users.map(async (u) => {
+        let wallet: any = u.wallet;
+        if (!wallet) {
+          wallet = await LedgerService.getOrCreateWallet(u.id, 'CUSTOMER');
+        }
+
+        const walletId = wallet.id;
+        const lastTxn = await prisma.walletTransaction.findFirst({
+          where: { walletId },
+          orderBy: { createdAt: 'desc' }
+        });
+
+        const stats = await prisma.walletTransaction.groupBy({
+          by: ['type'],
+          where: { walletId },
+          _sum: { amount: true },
+          _count: true
+        });
+
+        const totalDeposits = stats
+          .filter(s => s.type === 'DEPOSIT' || s.type === 'CASHBACK' || s.type === 'REFUND')
+          .reduce((acc, curr) => acc + (curr._sum.amount || 0), 0);
+
+        const totalSpends = stats
+          .filter(s => s.type === 'PAYMENT')
+          .reduce((acc, curr) => acc + (curr._sum.amount || 0), 0);
+
+        return {
+          userId: u.id,
+          name: u.name,
+          phone: u.phone,
+          email: u.email,
+          createdAt: u.createdAt,
+          wallet: {
+            id: wallet.id,
+            balance: wallet.balance,
+            lockedBalance: wallet.lockedBalance,
+            currency: wallet.currency,
+            status: wallet.status,
+            totalTransactions: (wallet as any)._count?.transactions || 0,
+            totalDeposits,
+            totalSpends,
+            lastTransaction: lastTxn ? {
+              ref: lastTxn.transactionRef,
+              type: lastTxn.type,
+              amount: lastTxn.amount,
+              description: lastTxn.description,
+              createdAt: lastTxn.createdAt
+            } : null
+          }
+        };
+      })
+    );
+
+    return res.json({
+      success: true,
+      total: totalUsers,
+      page,
+      limit,
+      totalPages: Math.ceil(totalUsers / limit),
+      customers: customerLedgers
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+/**
+ * Admin: Get Complete Immutable Ledger for Specific Customer ID
+ */
+export async function getAdminCustomerLedgerDetail(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { userId } = req.params;
+    if (!userId) {
+      return res.status(400).json({ success: false, error: 'Customer User ID is required' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Customer not found' });
+    }
+
+    const wallet = await LedgerService.getOrCreateWallet(userId, 'CUSTOMER');
+
+    // Fetch all transactions for this customer's wallet
+    const transactions = await prisma.walletTransaction.findMany({
+      where: { walletId: wallet.id },
+      orderBy: { createdAt: 'desc' },
+      take: 100
+    });
+
+    // Fetch raw double-entry ledger entries for mathematical audit
+    const ledgerEntries = await prisma.ledgerEntry.findMany({
+      where: { walletId: wallet.id },
+      orderBy: { createdAt: 'desc' },
+      take: 200
+    });
+
+    // Calculate customer-specific balance audit
+    const userWalletCredits = await prisma.ledgerEntry.aggregate({
+      where: {
+        walletId: wallet.id,
+        accountName: 'USER_WALLET',
+        entryType: 'CREDIT'
+      },
+      _sum: { amount: true }
+    });
+
+    const userWalletDebits = await prisma.ledgerEntry.aggregate({
+      where: {
+        walletId: wallet.id,
+        accountName: 'USER_WALLET',
+        entryType: 'DEBIT'
+      },
+      _sum: { amount: true }
+    });
+
+    const totalCredits = userWalletCredits._sum.amount || 0;
+    const totalDebits = userWalletDebits._sum.amount || 0;
+    const mathematicalBalance = Number((totalCredits - totalDebits).toFixed(2));
+    const isBalanced = Math.abs(mathematicalBalance - wallet.balance) < 0.01;
+
+    return res.json({
+      success: true,
+      customer: {
+        id: user.id,
+        name: user.name,
+        phone: user.phone,
+        email: user.email,
+        createdAt: user.createdAt
+      },
+      wallet: {
+        id: wallet.id,
+        balance: wallet.balance,
+        currency: wallet.currency,
+        status: wallet.status,
+        version: wallet.version,
+        updatedAt: wallet.updatedAt
+      },
+      audit: {
+        totalCredits,
+        totalDebits,
+        mathematicalBalance,
+        currentBalance: wallet.balance,
+        status: isBalanced ? 'VERIFIED_BALANCED' : 'DISCREPANCY_FLAGGED',
+        totalTransactions: transactions.length,
+        totalLedgerEntries: ledgerEntries.length
+      },
+      transactions,
+      ledgerEntries
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+/**
+ * Admin: Issue Manual Adjustment / Refund to Customer Wallet
+ */
+export async function adminAdjustCustomerWallet(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { userId, type, amount, reason } = req.body;
+    const adminUser = req.user!;
+
+    if (!userId || !amount || !reason) {
+      return res.status(400).json({ success: false, error: 'User ID, amount, and reason are required' });
+    }
+
+    const numAmount = parseFloat(amount);
+    if (isNaN(numAmount) || numAmount <= 0) {
+      return res.status(400).json({ success: false, error: 'Amount must be greater than zero' });
+    }
+
+    const wallet = await LedgerService.getOrCreateWallet(userId, 'CUSTOMER');
+    let result: any;
+
+    if (type === 'CREDIT') {
+      result = await LedgerService.creditWallet({
+        walletId: wallet.id,
+        amount: numAmount,
+        type: 'CASHBACK',
+        description: `Admin Credit: ${reason} (Authorized by ${adminUser.phone || adminUser.userId})`,
+        idempotencyKey: `ADMIN-CREDIT-${userId}-${Date.now()}`
+      });
+    } else if (type === 'DEBIT') {
+      result = await LedgerService.debitWallet({
+        walletId: wallet.id,
+        amount: numAmount,
+        type: 'PAYMENT',
+        description: `Admin Debit Adjustment: ${reason} (Authorized by ${adminUser.phone || adminUser.userId})`,
+        idempotencyKey: `ADMIN-DEBIT-${userId}-${Date.now()}`
+      });
+    } else {
+      return res.status(400).json({ success: false, error: 'Type must be CREDIT or DEBIT' });
+    }
+
+    return res.json({
+      success: true,
+      message: `Customer wallet successfully ${type === 'CREDIT' ? 'credited' : 'debited'} with ₹${numAmount}`,
+      wallet: result.wallet,
+      transaction: result.transaction
+    });
+  } catch (error: any) {
+    return res.status(400).json({ success: false, error: error.message });
   }
 }

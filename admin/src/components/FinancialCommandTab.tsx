@@ -21,7 +21,13 @@ import {
   Eye,
   EyeOff,
   X,
-  Server
+  Server,
+  Search,
+  Users,
+  FileText,
+  Copy,
+  ChevronRight,
+  Plus
 } from 'lucide-react';
 
 export default function FinancialCommandTab() {
@@ -33,6 +39,18 @@ export default function FinancialCommandTab() {
   const [keyForm, setKeyForm] = useState({ apiKey: '', apiSecret: '', environment: 'TEST' });
   const [showSecret, setShowSecret] = useState(false);
   const [savingKeys, setSavingKeys] = useState(false);
+
+  // Customer Ledger Directory & Inspector State
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [customerLoading, setCustomerLoading] = useState<boolean>(false);
+  const [customerSearch, setCustomerSearch] = useState<string>('');
+  const [selectedCustomerDetail, setSelectedCustomerDetail] = useState<any | null>(null);
+  const [loadingCustomerDetail, setLoadingCustomerDetail] = useState<boolean>(false);
+  const [customerLedgerTab, setCustomerLedgerTab] = useState<'PASSBOOK' | 'JOURNAL'>('PASSBOOK');
+  const [showAdjustmentModal, setShowAdjustmentModal] = useState<boolean>(false);
+  const [adjustmentForm, setAdjustmentForm] = useState({ amount: '', type: 'CREDIT', reason: '' });
+  const [adjusting, setAdjusting] = useState<boolean>(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchFinancials = async () => {
     try {
@@ -52,8 +70,90 @@ export default function FinancialCommandTab() {
     }
   };
 
+  const fetchCustomers = async (searchQuery: string = '') => {
+    try {
+      setCustomerLoading(true);
+      const token = localStorage.getItem('shortedge_admin_token');
+      const query = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
+      const res = await fetch(`/api/wallet/admin/customer-ledgers${query}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      const json = await res.json();
+      if (json.success) {
+        setCustomers(json.customers || []);
+      }
+    } catch (err: any) {
+      console.error('Failed to load customer ledgers:', err);
+    } finally {
+      setCustomerLoading(false);
+    }
+  };
+
+  const fetchCustomerDetail = async (userId: string) => {
+    try {
+      setLoadingCustomerDetail(true);
+      const token = localStorage.getItem('shortedge_admin_token');
+      const res = await fetch(`/api/wallet/admin/customer-ledger/${userId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSelectedCustomerDetail(json);
+      }
+    } catch (err: any) {
+      console.error('Failed to load customer ledger detail:', err);
+    } finally {
+      setLoadingCustomerDetail(false);
+    }
+  };
+
+  const handleCustomerAdjustment = async () => {
+    if (!selectedCustomerDetail || !adjustmentForm.amount || !adjustmentForm.reason) return;
+    try {
+      setAdjusting(true);
+      const token = localStorage.getItem('shortedge_admin_token');
+      const res = await fetch('/api/wallet/admin/customer-ledger/adjust', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          userId: selectedCustomerDetail.customer.id,
+          type: adjustmentForm.type,
+          amount: parseFloat(adjustmentForm.amount),
+          reason: adjustmentForm.reason
+        })
+      });
+      const json = await res.json();
+      if (json.success) {
+        setStatusMsg(json.message);
+        setShowAdjustmentModal(false);
+        setAdjustmentForm({ amount: '', type: 'CREDIT', reason: '' });
+        fetchCustomerDetail(selectedCustomerDetail.customer.id);
+        fetchCustomers(customerSearch);
+        fetchFinancials();
+      } else {
+        setStatusMsg(`Adjustment failed: ${json.error || 'Server error'}`);
+      }
+    } catch (err: any) {
+      setStatusMsg(`Adjustment error: ${err.message}`);
+    } finally {
+      setAdjusting(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, id: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }
+  };
+
   useEffect(() => {
     fetchFinancials();
+    fetchCustomers();
   }, []);
 
   const handleToggleGateway = async (provider: string, currentActive: boolean) => {
@@ -367,6 +467,130 @@ export default function FinancialCommandTab() {
         </div>
       </div>
 
+      {/* Customer Wallet & Immutable Ledger Directory */}
+      <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h4 className="font-black text-sm text-white flex items-center gap-2">
+              <Users className="w-4 h-4 text-orange-400" />
+              <span>Customer Wallet &amp; Immutable Ledger Directory</span>
+            </h4>
+            <p className="text-[11px] text-slate-400">
+              Inspect any customer's real-time float, complete passbook history, and mathematical double-entry balance.
+            </p>
+          </div>
+
+          {/* Search bar */}
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search phone, name, or User ID..."
+                value={customerSearch}
+                onChange={(e) => setCustomerSearch(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && fetchCustomers(customerSearch)}
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:ring-1 focus:ring-orange-500 w-56 sm:w-64"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchCustomers(customerSearch)}
+              className="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-sm"
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomerSearch('');
+                fetchCustomers('');
+              }}
+              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+              title="Reset Search"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Customer Directory List */}
+        {customerLoading ? (
+          <div className="p-8 text-center text-slate-400 text-xs animate-pulse">
+            Querying customer ledger journals...
+          </div>
+        ) : customers.length === 0 ? (
+          <div className="p-8 text-center text-slate-500 text-xs rounded-2xl border border-dashed border-slate-800">
+            No customer accounts found matching your query.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {customers.map((c) => (
+              <div
+                key={c.userId}
+                className="p-4 rounded-2xl bg-slate-850 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between gap-3 shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-black text-white text-sm shadow-sm">
+                      {c.name ? c.name[0].toUpperCase() : 'U'}
+                    </div>
+                    <div>
+                      <h5 className="font-extrabold text-sm text-white flex items-center gap-1.5">
+                        <span>{c.name || 'Customer'}</span>
+                        <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
+                          {c.wallet.status}
+                        </span>
+                      </h5>
+                      <p className="text-[11px] text-slate-400 font-mono">{c.phone}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-[10px] text-slate-400 block font-mono">Current Float</span>
+                    <span className="text-base font-black text-emerald-400 font-mono">
+                      ₹{c.wallet.balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80 text-[11px] flex items-center justify-between font-mono">
+                  <div className="flex items-center gap-1 text-slate-400">
+                    <span>User ID:</span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(c.userId, c.userId)}
+                      className="text-orange-400 hover:text-orange-300 flex items-center gap-0.5"
+                    >
+                      <span>{c.userId.slice(0, 8)}...</span>
+                      {copiedId === c.userId ? <Check className="w-2.5 h-2.5 text-emerald-400" /> : <Copy className="w-2.5 h-2.5" />}
+                    </button>
+                  </div>
+
+                  <div className="text-slate-400">
+                    Txns: <strong className="text-white">{c.wallet.totalTransactions}</strong>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[10px] text-slate-400 truncate max-w-[200px]">
+                    Last: {c.wallet.lastTransaction ? c.wallet.lastTransaction.description : 'Account Initialized'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => fetchCustomerDetail(c.userId)}
+                    className="px-3 py-1.5 rounded-xl bg-orange-600/20 hover:bg-orange-600 text-orange-400 hover:text-white text-xs font-bold transition-all flex items-center gap-1 border border-orange-500/30"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Inspect Ledger</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Double-Entry Ledger Mathematical Reconciliation Audit Log */}
       <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-4">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -561,6 +785,299 @@ export default function FinancialCommandTab() {
                     <span>Save &amp; Activate Gateway</span>
                   </>
                 )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Detailed Customer Ledger & Double-Entry Journal Modal */}
+      {selectedCustomerDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="w-full max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl flex flex-col text-white overflow-hidden">
+            {/* Modal Header */}
+            <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 sticky top-0 z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-orange-600/20 text-orange-400 border border-orange-500/30 flex items-center justify-center font-black text-lg">
+                  {selectedCustomerDetail.customer.name ? selectedCustomerDetail.customer.name[0].toUpperCase() : 'U'}
+                </div>
+                <div>
+                  <h4 className="font-black text-base text-white flex items-center gap-2">
+                    <span>{selectedCustomerDetail.customer.name || 'Customer'}</span>
+                    <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                      {selectedCustomerDetail.wallet.status}
+                    </span>
+                  </h4>
+                  <div className="flex items-center gap-3 text-xs text-slate-400 font-mono mt-0.5">
+                    <span>{selectedCustomerDetail.customer.phone}</span>
+                    <span>•</span>
+                    <span>UID: {selectedCustomerDetail.customer.id.slice(0, 8)}...</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAdjustmentModal(true)}
+                  className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Manual Adjustment / Refund</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCustomerDetail(null)}
+                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Body (Scrollable) */}
+            <div className="p-6 space-y-5 overflow-y-auto flex-1">
+              {/* Mathematical Integrity Audit Card */}
+              <div className="p-4 rounded-2xl bg-slate-850 border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Current Wallet Balance</span>
+                  <span className="text-lg font-black text-emerald-400 font-mono">
+                    ₹{selectedCustomerDetail.wallet.balance.toFixed(2)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">USER_WALLET Credits</span>
+                  <span className="text-sm font-bold text-white font-mono">
+                    +₹{selectedCustomerDetail.audit.totalCredits.toFixed(2)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">USER_WALLET Debits</span>
+                  <span className="text-sm font-bold text-white font-mono">
+                    -₹{selectedCustomerDetail.audit.totalDebits.toFixed(2)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Mathematical Audit</span>
+                  <span className="text-xs font-bold text-emerald-400 flex items-center gap-1 mt-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{selectedCustomerDetail.audit.status === 'VERIFIED_BALANCED' ? '100% BALANCED' : 'DISCREPANCY'}</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Sub-Tabs: Passbook vs Double-Entry Journal */}
+              <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+                <button
+                  type="button"
+                  onClick={() => setCustomerLedgerTab('PASSBOOK')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    customerLedgerTab === 'PASSBOOK'
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Customer Passbook ({selectedCustomerDetail.transactions.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCustomerLedgerTab('JOURNAL')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    customerLedgerTab === 'JOURNAL'
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  }`}
+                >
+                  <Scale className="w-3.5 h-3.5" />
+                  <span>Double-Entry Journal Lines ({selectedCustomerDetail.ledgerEntries.length})</span>
+                </button>
+              </div>
+
+              {/* Content of Tab 1: Passbook */}
+              {customerLedgerTab === 'PASSBOOK' && (
+                <div className="space-y-2">
+                  {selectedCustomerDetail.transactions.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500 text-xs rounded-2xl border border-dashed border-slate-800">
+                      No transactions recorded for this customer yet.
+                    </div>
+                  ) : (
+                    selectedCustomerDetail.transactions.map((txn: any) => {
+                      const isCredit = txn.type === 'DEPOSIT' || txn.type === 'CASHBACK' || txn.type === 'REFUND';
+                      return (
+                        <div
+                          key={txn.id}
+                          className="p-3.5 rounded-2xl bg-slate-850 border border-slate-800/80 flex items-center justify-between text-xs"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold ${
+                                isCredit ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700/50 text-slate-300'
+                              }`}
+                            >
+                              {isCredit ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                            </div>
+                            <div>
+                              <p className="font-bold text-white">{txn.description}</p>
+                              <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 font-mono">
+                                <span>{new Date(txn.createdAt).toLocaleString('en-IN')}</span>
+                                <span>•</span>
+                                <span>Ref: {txn.transactionRef}</span>
+                                {txn.gatewayPaymentId && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="text-orange-400">GW: {txn.gatewayPaymentId}</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-right font-mono">
+                            <span className={`text-sm font-black ${isCredit ? 'text-emerald-400' : 'text-slate-200'}`}>
+                              {isCredit ? `+₹${txn.amount.toFixed(2)}` : `-₹${txn.amount.toFixed(2)}`}
+                            </span>
+                            <div className="text-[10px] text-slate-400">
+                              <span>Bal: ₹{(txn.balanceBefore || 0).toFixed(2)} → </span>
+                              <strong className="text-emerald-400">₹{(txn.balanceAfter || 0).toFixed(2)}</strong>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {/* Content of Tab 2: Raw Double-Entry Journal Lines */}
+              {customerLedgerTab === 'JOURNAL' && (
+                <div className="space-y-2 font-mono text-xs">
+                  {selectedCustomerDetail.ledgerEntries.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500 text-xs rounded-2xl border border-dashed border-slate-800">
+                      No raw double-entry lines recorded.
+                    </div>
+                  ) : (
+                    selectedCustomerDetail.ledgerEntries.map((entry: any) => (
+                      <div
+                        key={entry.id}
+                        className="p-3 rounded-2xl bg-slate-850 border border-slate-800 flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              entry.entryType === 'CREDIT'
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                            }`}
+                          >
+                            {entry.entryType}
+                          </span>
+                          <div>
+                            <span className="font-bold text-white">{entry.accountName}</span>
+                            <p className="text-[10px] text-slate-400">{entry.narration}</p>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <span
+                            className={`font-black ${
+                              entry.entryType === 'CREDIT' ? 'text-emerald-400' : 'text-rose-400'
+                            }`}
+                          >
+                            ₹{entry.amount.toFixed(2)}
+                          </span>
+                          <span className="text-[9px] text-slate-500 block">{entry.entryRef}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Customer Manual Adjustment Modal */}
+      {showAdjustmentModal && selectedCustomerDetail && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-white space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h5 className="font-black text-sm text-white">Issue Manual Adjustment to Ledger</h5>
+              <button
+                type="button"
+                onClick={() => setShowAdjustmentModal(false)}
+                className="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300 mb-1">Adjustment Type</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAdjustmentForm({ ...adjustmentForm, type: 'CREDIT' })}
+                  className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                    adjustmentForm.type === 'CREDIT'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  + Credit (Promotional / Refund)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdjustmentForm({ ...adjustmentForm, type: 'DEBIT' })}
+                  className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                    adjustmentForm.type === 'DEBIT'
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  - Debit (Correction)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300 mb-1">Amount (₹)</label>
+              <input
+                type="number"
+                placeholder="e.g. 250"
+                value={adjustmentForm.amount}
+                onChange={(e) => setAdjustmentForm({ ...adjustmentForm, amount: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:ring-1 focus:ring-orange-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300 mb-1">Audit Reason (Mandatory)</label>
+              <textarea
+                placeholder="e.g. Goodwill credit for highway breakdown assistance delay"
+                value={adjustmentForm.reason}
+                onChange={(e) => setAdjustmentForm({ ...adjustmentForm, reason: e.target.value })}
+                rows={2}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:ring-1 focus:ring-orange-500"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAdjustmentModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={adjusting || !adjustmentForm.amount || !adjustmentForm.reason}
+                onClick={handleCustomerAdjustment}
+                className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md"
+              >
+                {adjusting ? 'Posting to Ledger...' : 'Post to Immutable Ledger'}
               </button>
             </div>
           </div>

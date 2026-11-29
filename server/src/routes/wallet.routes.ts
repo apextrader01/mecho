@@ -11,7 +11,10 @@ import {
   getVendorWallet,
   withdrawVendorWallet,
   getAdminFinancials,
-  updateAdminGatewaySwitch
+  updateAdminGatewaySwitch,
+  getAdminCustomerLedgers,
+  getAdminCustomerLedgerDetail,
+  adminAdjustCustomerWallet
 } from '../controllers/wallet.controller';
 
 const router = Router();
@@ -31,5 +34,10 @@ router.post('/vendor-withdraw', requireAuth, requireRole(Role.VENDOR), withdrawV
 // Admin Financial Command, Gateway Router & Reconciliation Audit
 router.get('/admin/financials', requireAuth, requireRole(Role.ADMIN), getAdminFinancials);
 router.post('/admin/gateway-switch', requireAuth, requireRole(Role.ADMIN), updateAdminGatewaySwitch);
+
+// Admin Customer Immutable Ledger Directory & Audit Inspection
+router.get('/admin/customer-ledgers', requireAuth, requireRole(Role.ADMIN), getAdminCustomerLedgers);
+router.get('/admin/customer-ledger/:userId', requireAuth, requireRole(Role.ADMIN), getAdminCustomerLedgerDetail);
+router.post('/admin/customer-ledger/adjust', requireAuth, requireRole(Role.ADMIN), adminAdjustCustomerWallet);
 
 export default router;

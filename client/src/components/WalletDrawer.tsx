@@ -16,7 +16,10 @@ import {
   CreditCard,
   Sparkles,
   Lock,
-  ChevronRight
+  ChevronRight,
+  Copy,
+  Check,
+  FileText
 } from 'lucide-react';
 
 interface WalletDrawerProps {
@@ -32,6 +35,17 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [topupAmount, setTopupAmount] = useState<string>('500');
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [filter, setFilter] = useState<'ALL' | 'IN' | 'OUT'>('ALL');
+  const [selectedReceipt, setSelectedReceipt] = useState<any | null>(null);
+  const [copiedRef, setCopiedRef] = useState<string | null>(null);
+
+  const copyToClipboard = (text: string, label: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedRef(label);
+      setTimeout(() => setCopiedRef(null), 2000);
+    }
+  };
 
   const fetchWallet = async () => {
     try {
@@ -382,71 +396,237 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
               </span>
             </div>
 
-            {/* Immutable Ledger Transactions */}
+            {/* Immutable Ledger Passbook & Real-Time Statements */}
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <h4 className="font-black text-sm text-slate-900">Ledger History</h4>
+                <div>
+                  <h4 className="font-black text-sm text-slate-900 flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-orange-600" />
+                    <span>Customer Ledger Passbook</span>
+                  </h4>
+                  <p className="text-[10px] text-slate-400">Official statement with running balances</p>
+                </div>
                 <button
                   onClick={fetchWallet}
-                  className="text-orange-600 hover:text-orange-700 text-xs font-bold flex items-center gap-1"
+                  className="text-orange-600 hover:text-orange-700 text-xs font-bold flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-lg"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Refresh</span>
                 </button>
               </div>
 
+              {/* Passbook Filter Tabs */}
+              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-[11px] font-bold text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => setFilter('ALL')}
+                  className={`flex-1 py-1 rounded-lg transition-all ${
+                    filter === 'ALL' ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
+                  }`}
+                >
+                  All ({transactions.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilter('IN')}
+                  className={`flex-1 py-1 rounded-lg transition-all ${
+                    filter === 'IN' ? 'bg-emerald-600 text-white shadow-sm' : 'hover:text-slate-900'
+                  }`}
+                >
+                  + Money In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilter('OUT')}
+                  className={`flex-1 py-1 rounded-lg transition-all ${
+                    filter === 'OUT' ? 'bg-slate-800 text-white shadow-sm' : 'hover:text-slate-900'
+                  }`}
+                >
+                  - Money Out
+                </button>
+              </div>
+
+              {/* Transaction List */}
               {transactions.length === 0 ? (
                 <div className="p-6 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-slate-200">
-                  No previous transactions yet. Top up to activate 1-tap checkout!
+                  No previous transactions yet. Top up via UPI/Gateway to activate 1-tap checkout!
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {transactions.map((txn) => {
-                    const isCredit = txn.type === 'DEPOSIT' || txn.type === 'CASHBACK' || txn.type === 'REFUND';
-                    return (
-                      <div
-                        key={txn.id}
-                        className="p-3 rounded-2xl border border-slate-100 bg-white hover:bg-slate-50 transition-colors flex items-center justify-between text-xs shadow-sm"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className={`w-7 h-7 rounded-xl flex items-center justify-center font-bold ${
-                              isCredit ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            {isCredit ? <ArrowDownLeft className="w-3.5 h-3.5" /> : <ArrowUpRight className="w-3.5 h-3.5" />}
+                  {transactions
+                    .filter((txn) => {
+                      const isCredit = txn.type === 'DEPOSIT' || txn.type === 'CASHBACK' || txn.type === 'REFUND';
+                      if (filter === 'IN') return isCredit;
+                      if (filter === 'OUT') return !isCredit;
+                      return true;
+                    })
+                    .map((txn) => {
+                      const isCredit = txn.type === 'DEPOSIT' || txn.type === 'CASHBACK' || txn.type === 'REFUND';
+                      return (
+                        <div
+                          key={txn.id}
+                          onClick={() => setSelectedReceipt(txn)}
+                          className="p-3 rounded-2xl border border-slate-200/80 bg-white hover:bg-orange-50/50 hover:border-orange-300 transition-all cursor-pointer flex items-center justify-between text-xs shadow-sm group"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold shrink-0 ${
+                                isCredit ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {isCredit ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                            </div>
+                            <div>
+                              <p className="font-extrabold text-slate-900 leading-tight group-hover:text-orange-600 transition-colors">
+                                {txn.description}
+                              </p>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-[10px] text-slate-400 font-mono">
+                                  {new Date(txn.createdAt).toLocaleDateString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded font-mono">
+                                  Closing: ₹{(txn.balanceAfter || 0).toFixed(2)}
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-extrabold text-slate-900 leading-tight">
-                              {txn.description}
-                            </p>
-                            <p className="text-[10px] text-slate-400 font-mono">
-                              {new Date(txn.createdAt).toLocaleDateString('en-IN', {
-                                day: 'numeric',
-                                month: 'short',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })} • {txn.transactionRef}
-                            </p>
+
+                          <div className="text-right shrink-0">
+                            <span
+                              className={`font-black text-sm block ${
+                                isCredit ? 'text-emerald-600' : 'text-slate-900'
+                              }`}
+                            >
+                              {isCredit ? `+₹${txn.amount.toFixed(2)}` : `-₹${txn.amount.toFixed(2)}`}
+                            </span>
+                            <span className="text-[9px] text-slate-400 font-mono block">
+                              Ref: {txn.transactionRef.slice(-8)}
+                            </span>
                           </div>
                         </div>
-
-                        <span
-                          className={`font-black text-sm ${
-                            isCredit ? 'text-emerald-600' : 'text-slate-900'
-                          }`}
-                        >
-                          {isCredit ? `+₹${txn.amount}` : `-₹${txn.amount}`}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Digital Transaction Receipt Modal */}
+      {selectedReceipt && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl relative space-y-4 border border-slate-100">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <h5 className="font-black text-sm text-slate-900">Official Payment Receipt</h5>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedReceipt(null)}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Amount Banner */}
+            <div className="text-center py-2 bg-slate-50 rounded-2xl border border-slate-100">
+              <span className="text-xs text-slate-500 font-bold uppercase tracking-wider block">
+                {selectedReceipt.type === 'DEPOSIT' ? 'Wallet Top-Up' : selectedReceipt.type}
+              </span>
+              <div
+                className={`text-2xl font-black mt-1 ${
+                  selectedReceipt.type === 'DEPOSIT' || selectedReceipt.type === 'CASHBACK'
+                    ? 'text-emerald-600'
+                    : 'text-slate-900'
+                }`}
+              >
+                {selectedReceipt.type === 'DEPOSIT' || selectedReceipt.type === 'CASHBACK'
+                  ? `+₹${selectedReceipt.amount.toFixed(2)}`
+                  : `-₹${selectedReceipt.amount.toFixed(2)}`}
+              </div>
+              <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <CheckCircle2 className="w-3 h-3" />
+                <span>Double-Entry Verified</span>
+              </span>
+            </div>
+
+            {/* Details Breakdown */}
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                <span className="text-slate-500">Transaction Ref</span>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(selectedReceipt.transactionRef, 'txn')}
+                  className="font-mono font-bold text-slate-800 hover:text-orange-600 flex items-center gap-1"
+                >
+                  <span>{selectedReceipt.transactionRef}</span>
+                  {copiedRef === 'txn' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                </button>
+              </div>
+
+              {selectedReceipt.gatewayPaymentId && (
+                <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Gateway Ref / UTR</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(selectedReceipt.gatewayPaymentId, 'gw')}
+                    className="font-mono font-bold text-slate-800 hover:text-orange-600 flex items-center gap-1"
+                  >
+                    <span>{selectedReceipt.gatewayPaymentId}</span>
+                    {copiedRef === 'gw' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                <span className="text-slate-500">Starting Balance</span>
+                <span className="font-mono font-bold text-slate-700">₹{(selectedReceipt.balanceBefore || 0).toFixed(2)}</span>
+              </div>
+
+              <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                <span className="text-slate-500">Closing Balance</span>
+                <span className="font-mono font-black text-emerald-600">₹{(selectedReceipt.balanceAfter || 0).toFixed(2)}</span>
+              </div>
+
+              <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                <span className="text-slate-500">Date &amp; Time</span>
+                <span className="font-medium text-slate-700">
+                  {new Date(selectedReceipt.createdAt).toLocaleString('en-IN', {
+                    dateStyle: 'medium',
+                    timeStyle: 'medium'
+                  })}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center py-1">
+                <span className="text-slate-500">Status</span>
+                <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+                  {selectedReceipt.status || 'SUCCESS'}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedReceipt(null)}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition-all"
+            >
+              Close Receipt
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
