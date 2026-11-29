@@ -35,8 +35,8 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   loginAsDemoUser: (email: string) => Promise<void>;
   logout: () => void;
-  userCoords: { lat: number; lng: number; address: string };
-  setUserCoords: (coords: { lat: number; lng: number; address: string }) => void;
+  userCoords: { lat: number; lng: number; address: string; city?: string; area?: string };
+  setUserCoords: (coords: { lat: number; lng: number; address: string; city?: string; area?: string }) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -45,11 +45,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [lang, setLangState] = useState<Language>('en'); // STRICTLY DEFAULT TO ENGLISH
-  const [userCoords, setUserCoords] = useState({
+  const [userCoords, setUserCoordsState] = useState<{ lat: number; lng: number; address: string; city?: string; area?: string }>({
     lat: 12.9784,
     lng: 77.6408,
-    address: '100ft Road, Indiranagar, Bangalore'
+    address: 'Indiranagar, Bangalore',
+    city: 'Bangalore',
+    area: 'Indiranagar'
   });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedLoc = localStorage.getItem('shortedge_location_v1');
+      if (savedLoc) {
+        try {
+          setUserCoordsState(JSON.parse(savedLoc));
+        } catch {}
+      }
+    }
+  }, []);
+
+  const setUserCoords = (coords: { lat: number; lng: number; address: string; city?: string; area?: string }) => {
+    setUserCoordsState(coords);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('shortedge_location_v1', JSON.stringify(coords));
+    }
+  };
 
   const setLang = (newLang: Language) => {
     setLangState(newLang);

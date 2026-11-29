@@ -34,6 +34,7 @@ import {
   getRequirementsForSpecialty,
   KycDocEntry
 } from '../lib/kycRequirements';
+import { PHASE1_CITIES } from '../lib/cities';
 
 interface VendorProfileDrawerProps {
   isOpen: boolean;
@@ -54,6 +55,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   } = useVendorAuth();
 
   const [businessName, setBusinessName] = useState(vendor?.businessName || '');
+  const [city, setCity] = useState(vendor?.city || 'Bangalore');
   const [address, setAddress] = useState(vendor?.address || '');
   const [serviceRadiusKm, setServiceRadiusKm] = useState(vendor?.serviceRadiusKm || 15);
   const [dayRunnerFee, setDayRunnerFee] = useState(vendor?.dayRunnerFee || 150);
@@ -76,6 +78,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   useEffect(() => {
     if (vendor) {
       setBusinessName(vendor.businessName || '');
+      setCity(vendor.city || 'Bangalore');
       setAddress(vendor.address || '');
       setServiceRadiusKm(vendor.serviceRadiusKm || 15);
       setDayRunnerFee(vendor.dayRunnerFee || 150);
@@ -183,9 +186,13 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
     setSaving(true);
     setStatusMsg(null);
 
+    const selectedCityObj = PHASE1_CITIES.find((c) => c.name === city);
     const res = await updateSettings({
       businessName,
+      city,
       address,
+      latitude: selectedCityObj?.lat,
+      longitude: selectedCityObj?.lng,
       serviceRadiusKm,
       dayRunnerFee,
       nightRunnerFee,
@@ -595,8 +602,49 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                 />
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Operating City (Phase 1 Hub)</label>
+                  <select
+                    value={city}
+                    onChange={(e) => {
+                      const nextCity = e.target.value;
+                      setCity(nextCity);
+                      const cityObj = PHASE1_CITIES.find((c) => c.name === nextCity);
+                      if (cityObj && (!address || PHASE1_CITIES.some((c) => address.includes(c.name)))) {
+                        setAddress(`${cityObj.defaultArea}, ${cityObj.name}`);
+                      }
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    {PHASE1_CITIES.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name} ({c.state})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Quick Area / Locality</label>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) setAddress(`${e.target.value}, ${city}`);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    <option value="">Pick an area in {city}...</option>
+                    {(PHASE1_CITIES.find((c) => c.name === city)?.areas || []).map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">Shop Address</label>
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">Shop / Workspace Address</label>
                 <input
                   type="text"
                   value={address}

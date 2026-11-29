@@ -16,6 +16,7 @@ import {
   Smartphone,
   Monitor
 } from 'lucide-react';
+import CityAreaModal from './CityAreaModal';
 
 interface HeaderProps {
   activeTab: string;
@@ -38,32 +39,43 @@ export default function Header({
 }: HeaderProps) {
   const { user, lang, setLang, t, userCoords, loginAsDemoUser } = useAuth();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [cityModalOpen, setCityModalOpen] = useState(false);
 
   const currentLang = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
 
   return (
-    <header className="sticky top-0 md:top-8 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <>
+      <header className="sticky top-0 md:top-8 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
         {/* Left: Brand & Address Pin */}
         <div className="flex items-center gap-3">
-          <div
-            onClick={() => setActiveTab('explore')}
-            className="flex items-center gap-2 cursor-pointer group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-black text-white text-base shadow-md group-hover:scale-105 transition-transform">
+          <div className="flex items-center gap-2 group">
+            <div
+              onClick={() => setActiveTab('explore')}
+              className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-black text-white text-base shadow-md group-hover:scale-105 transition-transform cursor-pointer"
+            >
               SE
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
+              <div
+                onClick={() => setActiveTab('explore')}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
                 <span className="font-black text-slate-900 text-lg tracking-tight">ShortEdge</span>
                 <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">
                   Super-App
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 flex items-center gap-1 font-medium truncate max-w-[200px] sm:max-w-xs">
+              <button
+                type="button"
+                onClick={() => setCityModalOpen(true)}
+                className="text-[11px] text-slate-600 hover:text-orange-600 flex items-center gap-1 font-semibold truncate max-w-[210px] sm:max-w-xs transition-colors"
+                title="Change City & Locality"
+              >
                 <MapPin className="w-3 h-3 text-orange-500 shrink-0" />
-                <span className="truncate">{userCoords?.address || '100ft Road, Indiranagar, Bangalore'}</span>
-              </p>
+                <span className="truncate">{userCoords?.address || 'Indiranagar, Bangalore'}</span>
+                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+              </button>
             </div>
           </div>
         </div>
@@ -187,5 +199,7 @@ export default function Header({
         </div>
       </div>
     </header>
+    <CityAreaModal isOpen={cityModalOpen} onClose={() => setCityModalOpen(false)} />
+    </>
   );
 }

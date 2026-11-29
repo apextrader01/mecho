@@ -18,11 +18,13 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
+import { PHASE1_CITY_NAMES } from '../lib/cities';
 
 export default function VendorRosterTab() {
   const [vendors, setVendors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [cityFilter, setCityFilter] = useState('ALL');
 
   const loadVendors = async () => {
     try {
@@ -57,12 +59,16 @@ export default function VendorRosterTab() {
   };
 
   const filteredVendors = vendors.filter((v) => {
+    if (cityFilter !== 'ALL' && (v.city || 'Bangalore').toLowerCase() !== cityFilter.toLowerCase()) {
+      return false;
+    }
     const term = searchTerm.toLowerCase();
     return (
       v.businessName?.toLowerCase().includes(term) ||
       v.user?.name?.toLowerCase().includes(term) ||
       v.user?.phone?.toLowerCase().includes(term) ||
-      v.categories?.toLowerCase().includes(term)
+      v.categories?.toLowerCase().includes(term) ||
+      v.city?.toLowerCase().includes(term)
     );
   });
 
@@ -87,7 +93,18 @@ export default function VendorRosterTab() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            {PHASE1_CITY_NAMES.map((city) => (
+              <option key={city} value={city}>
+                {city === 'ALL' ? 'All 10 City Hubs' : city}
+              </option>
+            ))}
+          </select>
           <div className="relative flex-1 sm:flex-initial">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input

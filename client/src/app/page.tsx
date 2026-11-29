@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import SosSection, { SosModalType } from '../components/SosSection';
 import CategoryGrid from '../components/CategoryGrid';
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 
 export default function HomePage() {
+  const { userCoords } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('explore');
   const [sosModal, setSosModal] = useState<SosModalType>(null);
 
@@ -199,14 +201,14 @@ export default function HomePage() {
                 <div>
                   <h3 className="font-black text-sm sm:text-base text-slate-900 tracking-tight flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Why 15,000+ Bangalore Residents Rely on ShortEdge</span>
+                    <span>Why 15,000+ {userCoords?.city || 'Bangalore'} Residents Rely on ShortEdge</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Hyperlocal operations backed by police-verified partners, 4-digit start OTPs, and escrow guarantees.
                   </p>
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-                  Bangalore Hub
+                  {userCoords?.city || 'Bangalore'} Hub
                 </span>
               </div>
 
@@ -242,7 +244,7 @@ export default function HomePage() {
               <div className="flex items-center justify-between">
                 <h4 className="font-black text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Real Customer Stories from Indiranagar & Koramangala</span>
+                  <span>Real Customer Stories from {userCoords?.area || 'Indiranagar'} &amp; {userCoords?.city || 'Bangalore'}</span>
                 </h4>
                 <span className="text-xs text-amber-600 font-black">⭐ 4.9/5 Rating</span>
               </div>
