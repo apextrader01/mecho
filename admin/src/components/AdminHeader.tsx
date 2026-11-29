@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import { ShieldCheck, Activity, Users, ShoppingBag, FileText, Settings, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Activity, Users, ShoppingBag, FileText, Settings, RefreshCw, Cpu } from 'lucide-react';
 
 interface AdminHeaderProps {
   activeTab: string;
@@ -31,7 +31,7 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Hyperlocal Operations & City Dispatch Control
+                Hyperlocal Operations &amp; City Dispatch Control
               </p>
             </div>
           </div>
@@ -46,7 +46,7 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
           </button>
         </div>
 
-        {/* Live Counters */}
+        {/* Live Counters + Quick System Core Pill */}
         <div className="flex items-center justify-between sm:justify-start gap-2 text-xs overflow-x-auto scrollbar-none">
           <div className="bg-slate-900 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-slate-800 flex-1 sm:flex-initial text-center sm:text-left">
             <span className="text-slate-400 block text-[9px] sm:text-[10px]">Active Dispatches</span>
@@ -63,6 +63,21 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
             <span className="font-black text-amber-400 text-xs sm:text-sm">{stats?.pendingKyc || 0} Pending</span>
           </div>
 
+          {/* Direct System Core Live Pill */}
+          <button
+            onClick={() => setActiveTab('core')}
+            className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-all text-xs font-bold ${
+              activeTab === 'core'
+                ? 'bg-violet-600 border-violet-500 text-white shadow-md shadow-violet-600/30'
+                : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+            }`}
+            title="System Core Telemetry (CPU, GPU, DB, Redis, Clicks)"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="hidden sm:inline">System Core</span>
+            <span className="sm:hidden">Core</span>
+          </button>
+
           <button
             onClick={refreshStats}
             className="hidden md:block p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
@@ -74,26 +89,31 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
       </div>
 
       {/* Desktop Tabs Header (Hidden on Mobile, handled by Bottom Nav) */}
-      <div className="hidden md:flex max-w-7xl mx-auto px-4 sm:px-6 items-center gap-2 overflow-x-auto text-xs font-extrabold pb-0">
+      <div className="hidden md:flex max-w-7xl mx-auto px-4 sm:px-6 items-center gap-1.5 overflow-x-auto text-xs font-extrabold pb-0">
         {[
           { id: 'kyc', label: 'Vendor KYC Approvals', icon: '🛡️' },
           { id: 'dispatches', label: 'Live Operations & Map', icon: '🗺️' },
           { id: 'customers', label: 'Customer Database', icon: '👥' },
           { id: 'vendors', label: 'Vendor Roster & Fleet', icon: '🏪' },
           { id: 'categories', label: 'Dynamic Category & Fees Manager', icon: '⚙️' },
-          { id: 'core', label: 'System Core', icon: '🖥️' }
+          { id: 'core', label: 'System Core', icon: '🖥️', badge: 'LIVE' }
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`py-2.5 px-4 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            className={`py-2.5 px-3.5 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeTab === tab.id
-                ? 'border-violet-500 text-violet-400 bg-slate-900/60 rounded-t-lg'
+                ? 'border-violet-500 text-violet-300 bg-slate-900/80 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
             <span>{tab.icon}</span>
             <span>{tab.label}</span>
+            {tab.badge && (
+              <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                {tab.badge}
+              </span>
+            )}
           </button>
         ))}
       </div>
