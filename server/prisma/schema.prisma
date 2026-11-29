@@ -430,6 +430,11 @@ model PaymentGatewayConfig {
   
   supportedModes      String             @default("UPI,AUTOPAY,CARDS,NETBANKING")
   
+  apiKey              String?
+  apiSecret           String?
+  webhookSecret       String?
+  environment         String             @default("TEST") // "TEST" | "PRODUCTION"
+
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 }

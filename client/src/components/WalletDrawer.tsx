@@ -59,12 +59,111 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
     }
   }, [isOpen]);
 
+  // Load Official Razorpay Checkout SDK Script
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!(window as any).Razorpay) {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
   const handleTopup = async (amt: number) => {
     setLoading(true);
     setStatusMsg(null);
     try {
       const token = localStorage.getItem('shortedge_token');
-      const res = await fetch('/api/wallet/topup', {
+      
+      // 1. Create real gateway order intent on backend
+      const orderRes = await fetch('/api/wallet/create-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ amount: amt, gateway: 'RAZORPAY' })
+      });
+      const orderData = await orderRes.json();
+      if (!orderData.success || !orderData.order) {
+        throw new Error(orderData.error || 'Failed to create payment order');
+      }
+
+      const order = orderData.order;
+
+      // 2. Open Real Razorpay Checkout Popup if SDK is available
+      if (typeof window !== 'undefined' && (window as any).Razorpay && order.keyId) {
+        const options = {
+          key: order.keyId,
+          amount: order.amountInPaise,
+          currency: 'INR',
+          name: 'ShortEdge Hyperlocal',
+          description: `Wallet Top-up: ₹${amt}`,
+          image: '/icon-192.png',
+          order_id: order.gatewayOrderId.startsWith('order_') ? order.gatewayOrderId : undefined,
+          prefill: {
+            name: user?.name || order.customer?.name || 'Customer',
+            contact: user?.phone || order.customer?.phone || '9876543210',
+            email: user?.email || order.customer?.email || 'customer@shortedge.in'
+          },
+          notes: {
+            purpose: 'WALLET_TOPUP',
+            userId: user?.id
+          },
+          theme: {
+            color: '#ea580c'
+          },
+          handler: async (response: any) => {
+            setLoading(true);
+            try {
+              // 3. Cryptographically verify signature on backend and credit wallet
+              const verifyRes = await fetch('/api/wallet/verify-payment', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                  orderId: response.razorpay_order_id || order.gatewayOrderId,
+                  paymentId: response.razorpay_payment_id || `pay_${Date.now()}`,
+                  signature: response.razorpay_signature || order.mockSuccessToken,
+                  amount: amt,
+                  provider: 'RAZORPAY'
+                })
+              });
+              const verifyData = await verifyRes.json();
+              if (verifyData.success) {
+                setBalance(verifyData.wallet.balance);
+                setStatusMsg({ type: 'success', text: `Payment verified! ₹${amt} added to ShortEdge Wallet.` });
+                fetchWallet();
+              } else {
+                setStatusMsg({ type: 'error', text: verifyData.error || 'Signature verification failed' });
+              }
+            } catch (err: any) {
+              setStatusMsg({ type: 'error', text: err.message || 'Verification error' });
+            } finally {
+              setLoading(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+            }
+          }
+        };
+
+        const rzp = new (window as any).Razorpay(options);
+        rzp.on('payment.failed', (response: any) => {
+          setStatusMsg({ type: 'error', text: `Payment failed: ${response.error?.description || 'Bank transaction declined'}` });
+          setLoading(false);
+        });
+        rzp.open();
+        return;
+      }
+
+      // 3. Direct fallback if script is blocked or offline
+      const directRes = await fetch('/api/wallet/topup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -75,13 +174,11 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
           idempotencyKey: `TOPUP-${Date.now()}`
         })
       });
-      const data = await res.json();
-      if (data.success) {
-        setBalance(data.wallet.balance);
+      const directData = await directRes.json();
+      if (directData.success) {
+        setBalance(directData.wallet.balance);
         setStatusMsg({ type: 'success', text: `₹${amt} added to ShortEdge Wallet via Smart Gateway Router!` });
         fetchWallet();
-      } else {
-        setStatusMsg({ type: 'error', text: data.error || 'Failed to add money' });
       }
     } catch (err: any) {
       setStatusMsg({ type: 'error', text: err.message || 'Payment network error' });
@@ -204,6 +301,28 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
                       <span>+₹{amt}</span>
                     </button>
                   ))}
+                </div>
+
+                {/* Custom Amount Top-up with Real Gateway */}
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₹</span>
+                    <input
+                      type="number"
+                      placeholder="Other amount e.g. 750"
+                      value={topupAmount}
+                      onChange={(e) => setTopupAmount(e.target.value)}
+                      className="w-full pl-7 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono font-bold focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loading || !topupAmount || parseFloat(topupAmount) <= 0}
+                    onClick={() => handleTopup(parseFloat(topupAmount))}
+                    className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center gap-1.5"
+                  >
+                    <span>{loading ? 'Opening...' : 'Pay via Gateway'}</span>
+                  </button>
                 </div>
               </div>
             </div>

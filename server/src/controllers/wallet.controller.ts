@@ -44,6 +44,78 @@ export async function getCustomerWallet(req: AuthenticatedRequest, res: Response
   }
 }
 
+export async function createTopupOrder(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user!.userId;
+    const { amount, gateway } = req.body;
+
+    const numAmount = parseFloat(amount);
+    if (!numAmount || numAmount <= 0) {
+      return res.status(400).json({ success: false, error: 'Valid top-up amount is required' });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const wallet = await LedgerService.getOrCreateWallet(userId, 'CUSTOMER');
+
+    const intent = await GatewayRouterService.createPaymentIntent({
+      orderId: `TOPUP-${wallet.id.slice(0, 8)}`,
+      amount: numAmount,
+      customerId: userId,
+      customerName: user?.name,
+      customerPhone: user?.phone,
+      customerEmail: user?.email || undefined,
+      preferredGateway: gateway
+    });
+
+    return res.json({
+      success: true,
+      order: intent
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function verifyTopupPayment(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user!.userId;
+    const { orderId, paymentId, signature, amount, provider = 'RAZORPAY', idempotencyKey } = req.body;
+
+    const numAmount = parseFloat(amount);
+    if (!numAmount || numAmount <= 0) {
+      return res.status(400).json({ success: false, error: 'Invalid payment amount' });
+    }
+
+    // 1. Verify Cryptographic HMAC Signature
+    await GatewayRouterService.verifyPaymentSignature({
+      provider,
+      orderId,
+      paymentId,
+      signature
+    });
+
+    // 2. Credit Customer Wallet via Double-Entry Ledger
+    const wallet = await LedgerService.getOrCreateWallet(userId, 'CUSTOMER');
+    const result = await LedgerService.creditWallet({
+      walletId: wallet.id,
+      amount: numAmount,
+      type: 'DEPOSIT',
+      description: `Loaded money via ${provider} (Payment ID: ${paymentId})`,
+      idempotencyKey: idempotencyKey || `PAY-${paymentId}`,
+      gatewayPaymentId: paymentId
+    });
+
+    return res.json({
+      success: true,
+      message: `₹${numAmount} successfully added to ShortEdge Wallet!`,
+      wallet: result.wallet,
+      transaction: result.transaction
+    });
+  } catch (error: any) {
+    return res.status(400).json({ success: false, error: error.message });
+  }
+}
+
 export async function topupWallet(req: AuthenticatedRequest, res: Response) {
   try {
     const userId = req.user!.userId;
@@ -225,13 +297,16 @@ export async function getAdminFinancials(req: AuthenticatedRequest, res: Respons
 
 export async function updateAdminGatewaySwitch(req: AuthenticatedRequest, res: Response) {
   try {
-    const { provider, isActive, priorityWeight, healthStatus } = req.body;
+    const { provider, isActive, priorityWeight, healthStatus, apiKey, apiSecret, environment } = req.body;
     if (!provider) return res.status(400).json({ success: false, error: 'Gateway provider is required' });
 
     const updated = await GatewayRouterService.updateGatewayConfig(provider, {
       isActive,
       priorityWeight: priorityWeight !== undefined ? parseInt(priorityWeight) : undefined,
-      healthStatus
+      healthStatus,
+      apiKey: apiKey !== undefined ? apiKey.trim() : undefined,
+      apiSecret: apiSecret !== undefined ? apiSecret.trim() : undefined,
+      environment
     });
 
     return res.json({

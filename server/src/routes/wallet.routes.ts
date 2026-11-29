@@ -4,6 +4,8 @@ import { Role } from '../types';
 import {
   getCustomerWallet,
   topupWallet,
+  createTopupOrder,
+  verifyTopupPayment,
   payWithWallet,
   setupAutoPayMandate,
   getVendorWallet,
@@ -17,6 +19,8 @@ const router = Router();
 // Customer Wallet & AutoPay
 router.get('/', requireAuth, getCustomerWallet);
 router.post('/topup', requireAuth, topupWallet);
+router.post('/create-order', requireAuth, createTopupOrder);
+router.post('/verify-payment', requireAuth, verifyTopupPayment);
 router.post('/pay', requireAuth, payWithWallet);
 router.post('/autopay-setup', requireAuth, setupAutoPayMandate);
 
