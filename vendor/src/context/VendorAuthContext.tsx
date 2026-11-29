@@ -26,6 +26,8 @@ export interface VendorProfile {
   youtubeUrl?: string;
   facebookUrl?: string;
   websiteUrl?: string;
+  idProofNumber?: string;
+  kycDocumentUrl?: string;
   user?: {
     id: string;
     name: string;
@@ -63,6 +65,7 @@ interface VendorContextType {
   sendOtp: (phone: string) => Promise<{ success: boolean; otp?: string; error?: string }>;
   verifyOtp: (phone: string, otp: string, businessName?: string) => Promise<{ success: boolean; error?: string }>;
   updateSettings: (data: Partial<VendorProfile>) => Promise<{ success: boolean; error?: string }>;
+  submitVerification: (data: { idProofNumber: string; kycDocumentUrl?: string; businessName?: string; address?: string }) => Promise<{ success: boolean; message?: string; error?: string }>;
   loginAsVendor: (email: string) => Promise<void>;
   logout: () => void;
   toggleOnline: (isOnline: boolean) => Promise<void>;
@@ -190,6 +193,22 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
     }
   };
 
+  const submitVerification = async (data: { idProofNumber: string; kycDocumentUrl?: string; businessName?: string; address?: string }) => {
+    try {
+      const res = await vendorApiRequest('/vendor/submit-verification', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+      if (res.success && res.vendor) {
+        setVendor(prev => prev ? { ...prev, ...res.vendor } : res.vendor);
+        return { success: true, message: res.message };
+      }
+      return { success: false, error: res.error || 'Failed to submit verification' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Failed to submit verification' };
+    }
+  };
+
   const loginAsVendor = async (email: string) => {
     try {
       const res = await vendorApiRequest('/auth/login', {
@@ -279,6 +298,7 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
         sendOtp,
         verifyOtp,
         updateSettings,
+        submitVerification,
         loginAsVendor,
         logout,
         toggleOnline,

@@ -233,15 +233,26 @@ export default function VendorRosterTab() {
                           Express
                         </span>
                       )}
+                      {v.idProofNumber && (
+                        <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded">
+                          ID: {v.idProofNumber}
+                        </span>
+                      )}
                     </div>
 
-                    {v.kycStatus !== 'APPROVED' && (
+                    {v.kycStatus !== 'APPROVED' ? (
                       <button
                         onClick={() => handleUpdateKyc(v.id, 'APPROVED')}
-                        className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition-colors"
+                        className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition-colors flex items-center gap-1 shadow-xs"
                       >
-                        Approve Partner
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>Verify & Approve</span>
                       </button>
+                    ) : (
+                      <span className="text-emerald-700 font-bold text-[10px] flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                        <span>Verified</span>
+                      </span>
                     )}
                   </div>
                 </div>

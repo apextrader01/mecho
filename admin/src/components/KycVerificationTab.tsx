@@ -14,8 +14,12 @@ import {
   Building,
   Sparkles,
   AlertCircle,
-  Check
+  Check,
+  ExternalLink,
+  FileText,
+  Globe
 } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 export default function KycVerificationTab() {
   const { refreshStats } = useAdminAuth();
@@ -175,6 +179,82 @@ export default function KycVerificationTab() {
                     </p>
                   </div>
 
+                  {/* Verification Credentials & Uploaded Docs */}
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-slate-500">Government ID / Trade License:</span>
+                        {v.idProofNumber ? (
+                          <span className="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">
+                            {v.idProofNumber}
+                          </span>
+                        ) : (
+                          <span className="text-amber-600 font-medium text-[11px]">ID Number pending submission</span>
+                        )}
+                      </div>
+
+                      {v.kycDocumentUrl && (
+                        <a
+                          href={v.kycDocumentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold text-[11px] border border-sky-200 transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-sky-600" />
+                          <span>View Uploaded Document</span>
+                          <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Social Portfolios */}
+                    {(v.instagramUrl || v.youtubeUrl || v.facebookUrl || v.websiteUrl) && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-200/80">
+                        <span className="text-[10px] font-bold text-slate-400">Portfolios:</span>
+                        {v.instagramUrl && (
+                          <a
+                            href={v.instagramUrl.startsWith('http') ? v.instagramUrl : `https://instagram.com/${v.instagramUrl.replace('@', '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-2 py-0.5 rounded border border-pink-200"
+                          >
+                            <InstagramIcon className="w-2.5 h-2.5" /> Instagram
+                          </a>
+                        )}
+                        {v.youtubeUrl && (
+                          <a
+                            href={v.youtubeUrl.startsWith('http') ? v.youtubeUrl : `https://youtube.com/@${v.youtubeUrl.replace('@', '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2 py-0.5 rounded border border-red-200"
+                          >
+                            <YoutubeIcon className="w-2.5 h-2.5" /> YouTube
+                          </a>
+                        )}
+                        {v.facebookUrl && (
+                          <a
+                            href={v.facebookUrl.startsWith('http') ? v.facebookUrl : `https://facebook.com/${v.facebookUrl}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-200"
+                          >
+                            <FacebookIcon className="w-2.5 h-2.5" /> Facebook
+                          </a>
+                        )}
+                        {v.websiteUrl && (
+                          <a
+                            href={v.websiteUrl.startsWith('http') ? v.websiteUrl : `https://${v.websiteUrl}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200"
+                          >
+                            <Globe className="w-2.5 h-2.5" /> Website
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Registered Services Badges */}
                   <div>
                     <span className="text-[11px] font-extrabold text-slate-500 block mb-1">
@@ -198,33 +278,42 @@ export default function KycVerificationTab() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
+                <div className="w-full md:w-auto flex flex-wrap items-center justify-between md:justify-end gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
                   {v.kycStatus !== 'APPROVED' ? (
-                    <button
-                      onClick={() => handleUpdateKyc(v.id, 'APPROVED')}
-                      className="flex-1 md:flex-initial py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Approve Partner</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handleUpdateKyc(v.id, 'REJECTED')}
-                      className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 text-xs font-bold border border-slate-200 active:scale-95 transition-all flex items-center gap-1.5"
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      <span>Revoke</span>
-                    </button>
-                  )}
+                    <div className="flex items-center gap-2 w-full md:w-auto">
+                      <button
+                        onClick={() => handleUpdateKyc(v.id, 'APPROVED')}
+                        className="flex-1 md:flex-initial py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black shadow-md shadow-emerald-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>✓ Verify & Approve Partner</span>
+                      </button>
 
-                  {v.kycStatus === 'PENDING' && (
-                    <button
-                      onClick={() => handleUpdateKyc(v.id, 'REJECTED')}
-                      className="py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 active:scale-95 transition-all flex items-center gap-1.5"
-                    >
-                      <XCircle className="w-4 h-4" />
-                      <span>Reject</span>
-                    </button>
+                      {v.kycStatus === 'PENDING' && (
+                        <button
+                          onClick={() => handleUpdateKyc(v.id, 'REJECTED')}
+                          className="py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 active:scale-95 transition-all flex items-center gap-1.5"
+                        >
+                          <XCircle className="w-4 h-4" />
+                          <span>Reject / Re-upload</span>
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="text-emerald-700 font-bold text-xs flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <span>Verified & Approved Pro</span>
+                      </span>
+                      <button
+                        onClick={() => handleUpdateKyc(v.id, 'REJECTED')}
+                        className="py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-700 text-[11px] font-bold border border-slate-200 active:scale-95 transition-all flex items-center gap-1"
+                        title="Revoke Verification"
+                      >
+                        <XCircle className="w-3 h-3" />
+                        <span>Revoke</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

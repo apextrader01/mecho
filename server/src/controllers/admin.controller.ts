@@ -73,7 +73,10 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
       instagramUrl,
       youtubeUrl,
       facebookUrl,
-      websiteUrl
+      websiteUrl,
+      idProofNumber,
+      kycDocumentUrl,
+      submitForVerification
     } = req.body;
 
     const updated = await prisma.vendorProfile.update({
@@ -92,11 +95,43 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
         instagramUrl: instagramUrl !== undefined ? instagramUrl : undefined,
         youtubeUrl: youtubeUrl !== undefined ? youtubeUrl : undefined,
         facebookUrl: facebookUrl !== undefined ? facebookUrl : undefined,
-        websiteUrl: websiteUrl !== undefined ? websiteUrl : undefined
+        websiteUrl: websiteUrl !== undefined ? websiteUrl : undefined,
+        idProofNumber: idProofNumber !== undefined ? idProofNumber : undefined,
+        kycDocumentUrl: kycDocumentUrl !== undefined ? kycDocumentUrl : undefined,
+        kycStatus: submitForVerification ? 'PENDING' : undefined
       }
     });
 
     return res.json({ success: true, vendor: updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function submitVendorKycVerification(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || !req.user.vendorProfileId) {
+      return res.status(404).json({ success: false, error: 'Vendor profile not found' });
+    }
+
+    const { idProofNumber, kycDocumentUrl, businessName, address } = req.body;
+
+    const updated = await prisma.vendorProfile.update({
+      where: { id: req.user.vendorProfileId },
+      data: {
+        idProofNumber: idProofNumber !== undefined ? idProofNumber : undefined,
+        kycDocumentUrl: kycDocumentUrl !== undefined ? kycDocumentUrl : undefined,
+        businessName: businessName !== undefined ? businessName : undefined,
+        address: address !== undefined ? address : undefined,
+        kycStatus: 'PENDING'
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: 'Details submitted for admin verification! ShortEdge Admin will review and verify your account.',
+      vendor: updated
+    });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }

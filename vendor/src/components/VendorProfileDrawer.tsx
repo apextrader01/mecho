@@ -22,7 +22,10 @@ import {
   AlertTriangle,
   Globe,
   Share2,
-  ExternalLink
+  ExternalLink,
+  Upload,
+  Check,
+  FileText
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
@@ -37,6 +40,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
     vendor,
     logout,
     updateSettings,
+    submitVerification,
     toggleOnline,
     toggleEmergency247,
     loginAsVendor,
@@ -52,8 +56,12 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   const [youtubeUrl, setYoutubeUrl] = useState(vendor?.youtubeUrl || '');
   const [facebookUrl, setFacebookUrl] = useState(vendor?.facebookUrl || '');
   const [websiteUrl, setWebsiteUrl] = useState(vendor?.websiteUrl || '');
+  const [idProofNumber, setIdProofNumber] = useState(vendor?.idProofNumber || '');
+  const [kycDocumentUrl, setKycDocumentUrl] = useState(vendor?.kycDocumentUrl || '');
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [submittingKyc, setSubmittingKyc] = useState(false);
+  const [kycMsg, setKycMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (vendor) {
@@ -66,10 +74,47 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
       setYoutubeUrl(vendor.youtubeUrl || '');
       setFacebookUrl(vendor.facebookUrl || '');
       setWebsiteUrl(vendor.websiteUrl || '');
+      setIdProofNumber(vendor.idProofNumber || '');
+      setKycDocumentUrl(vendor.kycDocumentUrl || '');
     }
   }, [vendor]);
 
   if (!isOpen) return null;
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setKycDocumentUrl(reader.result as string);
+        setKycMsg(`Document "${file.name}" attached. Click submit to send for verification.`);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmitKyc = async () => {
+    if (!idProofNumber.trim()) {
+      alert('Please enter your Government ID, GST or Trade License Number first.');
+      return;
+    }
+    setSubmittingKyc(true);
+    setKycMsg(null);
+
+    const res = await submitVerification({
+      idProofNumber: idProofNumber.trim(),
+      kycDocumentUrl: kycDocumentUrl || undefined,
+      businessName,
+      address
+    });
+
+    setSubmittingKyc(false);
+    if (res.success) {
+      setKycMsg('✓ Details submitted for Admin Verification! ShortEdge Admin will audit and approve your account.');
+    } else {
+      setKycMsg(res.error || 'Failed to submit verification request.');
+    }
+  };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +130,9 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
       instagramUrl,
       youtubeUrl,
       facebookUrl,
-      websiteUrl
+      websiteUrl,
+      idProofNumber,
+      kycDocumentUrl
     });
 
     setSaving(false);
@@ -218,6 +265,156 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                       </a>
                     )}
                   </div>
+                </div>
+              )}
+            </div>
+
+            {/* Business Verification Card & Submit for Verification */}
+            <div className={`rounded-3xl p-5 border shadow-sm space-y-3.5 transition-all ${
+              vendor?.kycStatus === 'APPROVED'
+                ? 'bg-emerald-950/40 border-emerald-500/50'
+                : vendor?.kycStatus === 'PENDING'
+                ? 'bg-amber-950/30 border-amber-500/50'
+                : 'bg-slate-800/80 border-slate-700'
+            }`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black ${
+                    vendor?.kycStatus === 'APPROVED'
+                      ? 'bg-emerald-500/20 text-emerald-400'
+                      : vendor?.kycStatus === 'PENDING'
+                      ? 'bg-amber-500/20 text-amber-400'
+                      : 'bg-orange-500/20 text-orange-400'
+                  }`}>
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h5 className="font-extrabold text-xs uppercase tracking-wider text-white">
+                      Partner Verification & KYC Audit
+                    </h5>
+                    <p className="text-[11px] text-slate-400">
+                      {vendor?.kycStatus === 'APPROVED'
+                        ? 'Government ID & Trade Verified by Admin'
+                        : vendor?.kycStatus === 'PENDING'
+                        ? 'Details submitted — Waiting for Admin Review'
+                        : 'Upload shop/trade license details for Admin verification'}
+                    </p>
+                  </div>
+                </div>
+
+                <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                  vendor?.kycStatus === 'APPROVED'
+                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                    : vendor?.kycStatus === 'PENDING'
+                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 animate-pulse'
+                    : 'bg-red-500/20 text-red-400 border-red-500/40'
+                }`}>
+                  {vendor?.kycStatus === 'APPROVED'
+                    ? '✓ VERIFIED'
+                    : vendor?.kycStatus === 'PENDING'
+                    ? '⏳ UNDER REVIEW'
+                    : 'ACTION NEEDED'}
+                </span>
+              </div>
+
+              {/* If Approved, show badge & verified credentials */}
+              {vendor?.kycStatus === 'APPROVED' ? (
+                <div className="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-800/60 text-xs space-y-1.5 text-emerald-200">
+                  <div className="flex items-center gap-1.5 font-black text-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>Your account is officially verified!</span>
+                  </div>
+                  <p className="text-[11px] text-emerald-300/80">
+                    Customers see your verified green checkmark badge on all bids and quotes.
+                  </p>
+                  {vendor?.idProofNumber && (
+                    <div className="pt-2 border-t border-emerald-800/40 flex items-center justify-between text-[11px]">
+                      <span className="text-emerald-400 font-bold">Document ID on file:</span>
+                      <span className="font-mono font-bold text-white bg-emerald-900/40 px-2 py-0.5 rounded border border-emerald-700/50">
+                        {vendor.idProofNumber}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Verification Submission Form */
+                <div className="space-y-3 pt-2 border-t border-slate-700/60">
+                  {vendor?.kycStatus === 'PENDING' ? (
+                    <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-amber-300">
+                        <Clock className="w-4 h-4 text-amber-400" />
+                        <span>Verification Details Under Review by Admin</span>
+                      </div>
+                      <p className="text-[11px] text-amber-300/80">
+                        ShortEdge Admin has received your details (ID: <strong className="text-white">{vendor?.idProofNumber || idProofNumber}</strong>). You will be approved shortly!
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-300">
+                      Submit your trade license or government ID to get the verified pro checkmark badge. Admin will review within 24 hours.
+                    </p>
+                  )}
+
+                  {kycMsg && (
+                    <div className="p-2.5 rounded-xl bg-orange-500/20 border border-orange-500/30 text-orange-200 text-xs flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-orange-400 shrink-0" />
+                      <span>{kycMsg}</span>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      Government ID / GST / Trade License Number *
+                    </label>
+                    <input
+                      type="text"
+                      value={idProofNumber}
+                      onChange={(e) => setIdProofNumber(e.target.value)}
+                      placeholder="e.g. GSTIN29ABCDE1234F1Z5 or Trade License #..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-slate-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      Shop Certificate / Document Attachment or URL
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={kycDocumentUrl}
+                        onChange={(e) => setKycDocumentUrl(e.target.value)}
+                        placeholder="Paste document link or choose file..."
+                        className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-slate-600"
+                      />
+                      <label className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold cursor-pointer shrink-0 transition-colors flex items-center gap-1.5">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Choose File</span>
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="hidden"
+                          onChange={handleFileChange}
+                        />
+                      </label>
+                    </div>
+                    {kycDocumentUrl && (
+                      <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                        <Check className="w-3 h-3" />
+                        <span>Document attached (Ready for Admin verification)</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={submittingKyc || !idProofNumber.trim()}
+                    onClick={handleSubmitKyc}
+                    className="w-full bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 hover:from-orange-700 hover:to-amber-700 disabled:opacity-50 text-white font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-600/20 active:scale-95 transition-all"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>{submittingKyc ? 'Submitting to Admin...' : '🛡️ Submit Details for Admin Verification'}</span>
+                  </button>
                 </div>
               )}
             </div>

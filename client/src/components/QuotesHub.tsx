@@ -497,9 +497,18 @@ export default function QuotesHub({
                             <div>
                               <div className="flex items-start justify-between gap-2">
                                 <div>
-                                  <h5 className="font-black text-base text-slate-900 flex items-center gap-1.5">
+                                  <h5 className="font-black text-base text-slate-900 flex items-center gap-1.5 flex-wrap">
                                     <span>{quote.vendor.businessName}</span>
-                                    <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                                    {quote.vendor?.kycStatus === 'APPROVED' ? (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md shadow-2xs" title="Admin Audited & Approved">
+                                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                        <span>✓ Verified Pro</span>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                                        <span>⏳ Reviewing</span>
+                                      </span>
+                                    )}
                                   </h5>
                                   <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
                                     <span className="flex items-center text-amber-500 font-black">
@@ -530,6 +539,17 @@ export default function QuotesHub({
 
                               {/* Contractor Credential Tags */}
                               <div className="flex flex-wrap gap-1.5 mt-2">
+                                {quote.vendor?.kycStatus === 'APPROVED' ? (
+                                  <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1 shadow-2xs">
+                                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                                    <span>Verified Pro (Admin Approved)</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    <Clock className="w-2.5 h-2.5 text-amber-500" />
+                                    <span>Verification Pending Review</span>
+                                  </span>
+                                )}
                                 <span className="text-[9px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
                                   GST Registered
                                 </span>
@@ -809,7 +829,14 @@ export default function QuotesHub({
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Selected Contractor:</span>
-                <span className="font-black text-slate-900">{bookingModalQuote.vendor.businessName}</span>
+                <span className="font-black text-slate-900 flex items-center gap-1.5">
+                  <span>{bookingModalQuote.vendor.businessName}</span>
+                  {bookingModalQuote.vendor?.kycStatus === 'APPROVED' && (
+                    <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 rounded-md">
+                      ✓ Verified
+                    </span>
+                  )}
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Total Project Amount:</span>
