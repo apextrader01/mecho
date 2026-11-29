@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import { PHASE1_CITIES, CityHub, findCityByName } from '../lib/cities';
 import { useAuth } from '../context/AuthContext';
 import { X, MapPin, Search, Navigation, CheckCircle2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+
+const LiveMap = dynamic(() => import('./LiveMap'), { ssr: false });
 
 interface CityAreaModalProps {
   isOpen: boolean;
@@ -17,6 +20,11 @@ export default function CityAreaModal({ isOpen, onClose }: CityAreaModalProps) {
   const [areaSearch, setAreaSearch] = useState('');
   const [customArea, setCustomArea] = useState('');
   const [locating, setLocating] = useState(false);
+  const [showMapPin, setShowMapPin] = useState(false);
+  const [pinCoords, setPinCoords] = useState<{ lat: number; lng: number }>({
+    lat: initialCity.lat,
+    lng: initialCity.lng
+  });
 
   if (!isOpen) return null;
 
@@ -189,6 +197,50 @@ export default function CityAreaModal({ isOpen, onClose }: CityAreaModalProps) {
               Set Area
             </button>
           </form>
+
+          {/* Interactive Free Live Map Pin-Drop */}
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  setPinCoords({ lat: selectedCity.lat, lng: selectedCity.lng });
+                  setShowMapPin(!showMapPin);
+                }}
+                className="text-xs font-extrabold text-sky-700 hover:text-sky-800 flex items-center gap-1.5"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>{showMapPin ? 'Hide Interactive Map' : '📍 Drop Exact Pin on Free Live Map'}</span>
+              </button>
+              {showMapPin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserCoords({
+                      lat: pinCoords.lat,
+                      lng: pinCoords.lng,
+                      address: `Pinned Location, ${selectedCity.name}`,
+                      city: selectedCity.name,
+                      area: selectedCity.defaultArea
+                    });
+                    onClose();
+                  }}
+                  className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black"
+                >
+                  Confirm Pin ({pinCoords.lat.toFixed(3)}, {pinCoords.lng.toFixed(3)})
+                </button>
+              )}
+            </div>
+            {showMapPin && (
+              <LiveMap
+                centerLat={pinCoords.lat}
+                centerLng={pinCoords.lng}
+                interactivePin={true}
+                onPinChange={(lat, lng) => setPinCoords({ lat, lng })}
+                heightClass="h-44"
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

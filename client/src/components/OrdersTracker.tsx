@@ -20,6 +20,9 @@ import {
 } from 'lucide-react';
 import { VerifiedReviewModal } from './VerifiedReviewModal';
 import { io } from 'socket.io-client';
+import dynamic from 'next/dynamic';
+
+const LiveMap = dynamic(() => import('./LiveMap'), { ssr: false });
 
 interface OrdersTrackerProps {
   onOpenChat: (context: { dispatchId: string; receiverId: string; receiverName: string }) => void;
@@ -30,6 +33,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
   const [dispatches, setDispatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [reviewTarget, setReviewTarget] = useState<any | null>(null);
+  const [partnerLocations, setPartnerLocations] = useState<Record<string, { lat: number; lng: number }>>({});
 
   const loadDispatches = async () => {
     try {
@@ -54,6 +58,14 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
     }
     socket.on('dispatch:updated', () => loadDispatches());
     socket.on('quote:new', () => loadDispatches());
+    socket.on('dispatch:location', (data: { dispatchId: string; lat: number; lng: number }) => {
+      if (data?.dispatchId) {
+        setPartnerLocations((prev) => ({
+          ...prev,
+          [data.dispatchId]: { lat: data.lat, lng: data.lng }
+        }));
+      }
+    });
     return () => {
       clearInterval(interval);
       socket.disconnect();
@@ -146,6 +158,26 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                     {badge.label}
                   </span>
                 </div>
+
+                {/* Live Free Map Tracking (Accepted / On The Way / In Progress) */}
+                {['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'].includes(dispatch.status) && dispatch.vendor && (
+                  <div className="my-3 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold text-emerald-700">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        🛵 Live Partner Tracking (OpenStreetMap Free)
+                      </span>
+                      <span className="text-slate-400 font-semibold">Real-Time GPS</span>
+                    </div>
+                    <LiveMap
+                      centerLat={dispatch.pickupLatitude || 12.9716}
+                      centerLng={dispatch.pickupLongitude || 77.5946}
+                      partnerLat={partnerLocations[dispatch.id]?.lat ?? dispatch.vendor.latitude}
+                      partnerLng={partnerLocations[dispatch.id]?.lng ?? dispatch.vendor.longitude}
+                      heightClass="h-44"
+                    />
+                  </div>
+                )}
 
                 {/* OTP & Verification Showcase Box */}
                 <div className="my-4 grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -66,11 +66,35 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
     }
     socket.on('dispatch:new', () => loadDispatches());
     socket.on('dispatch:updated', () => loadDispatches());
+
+    let watchId: number | null = null;
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          myDispatches
+            .filter((d) => ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'].includes(d.status))
+            .forEach((d) => {
+              socket.emit('vendor:location', {
+                dispatchId: d.id,
+                customerId: d.customerId,
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude
+              });
+            });
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
     return () => {
       clearInterval(interval);
+      if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+      }
       socket.disconnect();
     };
-  }, [vendor]);
+  }, [vendor, myDispatches.length]);
 
   const handleAccept = async (dispatchId: string) => {
     try {

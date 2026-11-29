@@ -61,9 +61,25 @@ services:
       - "80:80"
     volumes:
       - ./nginx.scale.conf:/etc/nginx/conf.d/default.conf:ro
+      - tilecache:/var/cache/nginx/tiles
     depends_on:
       - api
+      - osm-tiles
+    restart: always
+
+  # 100% Free Self-Hosted OpenStreetMap Tile Server for 25 Lakh+ Users ($0 per map load)
+  osm-tiles:
+    image: overv/openstreetmap-tile-server:latest
+    container_name: shortedge-osm-tiles
+    environment:
+      THREADS: 4
+    volumes:
+      - osm_data:/data/database
+      - osm_tiles:/data/tiles
     restart: always
 
 volumes:
   pgdata:
+  tilecache:
+  osm_data:
+  osm_tiles:

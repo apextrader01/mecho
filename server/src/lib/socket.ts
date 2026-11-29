@@ -46,6 +46,16 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
     socket.on('join:vendors_broadcast', () => {
       socket.join('vendors:online');
     });
+    socket.on('vendor:location', (data: { dispatchId: string; customerId: string; lat: number; lng: number }) => {
+      if (data?.customerId && typeof data.lat === 'number' && typeof data.lng === 'number') {
+        io?.to(`user:${data.customerId}`).emit('dispatch:location', {
+          dispatchId: data.dispatchId,
+          lat: data.lat,
+          lng: data.lng,
+          ts: Date.now()
+        });
+      }
+    });
   });
 
   return io;
