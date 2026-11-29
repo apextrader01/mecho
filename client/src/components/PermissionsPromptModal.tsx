@@ -116,14 +116,14 @@ export default function PermissionsPromptModal() {
             </div>
           </div>
 
-          {/* Camera & Photos */}
+          {/* Camera, Photos & Videos */}
           <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
             <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
               <Camera className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-extrabold text-slate-900">Camera &amp; Photo Storage</p>
-              <p className="text-slate-500 text-[11px] leading-tight">Capture photos for Verified Reviews, vehicle breakdown quotes &amp; profile avatar.</p>
+              <p className="font-extrabold text-slate-900">Camera, Photos &amp; Videos</p>
+              <p className="text-slate-500 text-[11px] leading-tight">Upload damage photos/breakdown videos for instant quotes, download invoices, &amp; post verified reviews.</p>
             </div>
           </div>
 

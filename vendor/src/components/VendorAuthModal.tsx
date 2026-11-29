@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { SHORTEDGE_SERVICES, ServiceDefinition } from '../lib/services';
 import { PHASE1_CITIES } from '../lib/cities';
@@ -84,6 +84,30 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // WebOTP API: Auto-listen for incoming SMS OTP without asking for dangerous READ_SMS permission
+  useEffect(() => {
+    if (!otpSent) return;
+    if (typeof window !== 'undefined' && 'OTPCredential' in window) {
+      const ac = new AbortController();
+      (navigator.credentials as any)
+        ?.get({
+          otp: { transport: ['sms'] },
+          signal: ac.signal,
+        })
+        .then((otp: any) => {
+          if (otp && otp.code) {
+            setOtpCode(otp.code.slice(0, 4));
+          }
+        })
+        .catch(() => {
+          // Gracefully ignore user dismissal/abort
+        });
+      return () => {
+        ac.abort();
+      };
+    }
+  }, [otpSent]);
 
   if (!isOpen) return null;
 
@@ -387,10 +411,13 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                       </div>
                       <input
                         type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]*"
                         maxLength={4}
                         placeholder="e.g. 1234"
                         value={otpCode}
-                        onChange={(e) => setOtpCode(e.target.value)}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
                         className="w-full text-center text-2xl font-mono tracking-widest font-black py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
                         required
                         autoFocus

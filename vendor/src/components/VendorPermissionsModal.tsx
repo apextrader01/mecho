@@ -110,8 +110,8 @@ export default function VendorPermissionsModal() {
               <Camera className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-extrabold text-white">Camera &amp; Document Upload</p>
-              <p className="text-slate-400 text-[11px] leading-tight">Upload KYC certificates, shop front, driving license, and job completion proof photos.</p>
+              <p className="font-extrabold text-white">Camera, Photos &amp; Video Media</p>
+              <p className="text-slate-400 text-[11px] leading-tight">Upload KYC certificates, shop front, driving license, and job inspection photos/videos.</p>
             </div>
           </div>
 

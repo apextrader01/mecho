@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import CustomerOnboardingModal from './CustomerOnboardingModal';
 import {
@@ -49,6 +49,30 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // WebOTP API: Auto-listen for incoming SMS OTP without asking for dangerous READ_SMS permission
+  useEffect(() => {
+    if (!otpSent) return;
+    if (typeof window !== 'undefined' && 'OTPCredential' in window) {
+      const ac = new AbortController();
+      (navigator.credentials as any)
+        ?.get({
+          otp: { transport: ['sms'] },
+          signal: ac.signal,
+        })
+        .then((otp: any) => {
+          if (otp && otp.code) {
+            setOtpCode(otp.code.slice(0, 4));
+          }
+        })
+        .catch(() => {
+          // Gracefully ignore user dismissal/abort
+        });
+      return () => {
+        ac.abort();
+      };
+    }
+  }, [otpSent]);
 
   if (!isOpen && !showOnboarding) return null;
 
@@ -293,10 +317,13 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
                     </div>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]*"
                       maxLength={4}
                       placeholder="e.g. 1234"
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
                       className="w-full text-center text-2xl font-mono tracking-widest font-black py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       required
                       autoFocus
