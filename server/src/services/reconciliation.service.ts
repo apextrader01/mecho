@@ -18,12 +18,13 @@ export class ReconciliationService {
     let discrepancyVolume = 0;
 
     for (const w of wallets) {
+      const targetAccount = w.accountType === 'VENDOR' ? 'VENDOR_WALLET' : 'USER_WALLET';
       const credits = await prisma.ledgerEntry.aggregate({
-        where: { walletId: w.id, entryType: 'CREDIT' },
+        where: { walletId: w.id, accountName: targetAccount, entryType: 'CREDIT' },
         _sum: { amount: true }
       });
       const debits = await prisma.ledgerEntry.aggregate({
-        where: { walletId: w.id, entryType: 'DEBIT' },
+        where: { walletId: w.id, accountName: targetAccount, entryType: 'DEBIT' },
         _sum: { amount: true }
       });
 
