@@ -8,6 +8,7 @@ import path from 'path';
 import fs from 'fs';
 import { initSocketServer, getSocketMode } from './lib/socket';
 import { getCacheMode } from './lib/cache';
+import { telemetryMiddleware } from './lib/telemetry';
 
 import authRoutes from './routes/auth.routes';
 import categoryRoutes from './routes/category.routes';
@@ -32,6 +33,7 @@ if (!fs.existsSync(uploadsDir)) {
 
 // Global Middleware
 app.use(compression());
+app.use(telemetryMiddleware);
 app.use(cors({
   origin: '*',
   credentials: true

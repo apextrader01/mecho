@@ -1,7 +1,12 @@
 import { Request, Response } from 'express';
+import os from 'os';
+import { execSync } from 'child_process';
 import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { KycStatus } from '../types';
+import { getCacheMode, getRedisStats } from '../lib/cache';
+import { getSocketMode, getConnectedSocketCount } from '../lib/socket';
+import { getTelemetrySnapshot } from '../lib/telemetry';
 
 // =============================================================================
 // VENDOR PORTAL CONTROLLER METHODS
@@ -353,6 +358,128 @@ export async function getCustomersList(req: AuthenticatedRequest, res: Response)
         limit: takeNum,
         total,
         totalPages: Math.ceil(total / takeNum)
+      }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getSystemCoreTelemetry(req: AuthenticatedRequest, res: Response) {
+  try {
+    const telemetry = getTelemetrySnapshot();
+    const cpus = os.cpus();
+    const loadAvg = os.loadavg();
+    const totalMemBytes = os.totalmem();
+    const freeMemBytes = os.freemem();
+    const usedMemBytes = totalMemBytes - freeMemBytes;
+    const procMem = process.memoryUsage();
+
+    const dbStart = performance.now();
+    await prisma.$queryRaw`SELECT 1`;
+    const dbLatencyMs = Number((performance.now() - dbStart).toFixed(2));
+
+    let dbSizeMb = 0;
+    let dbEngine = 'PostgreSQL';
+    try {
+      const sizeRes: any = await prisma.$queryRaw`SELECT pg_database_size(current_database())::bigint AS size`;
+      if (Array.isArray(sizeRes) && sizeRes[0]?.size) {
+        dbSizeMb = Number((Number(sizeRes[0].size) / (1024 * 1024)).toFixed(2));
+      }
+    } catch {
+      dbEngine = 'SQLite';
+    }
+
+    const [
+      usersCount,
+      vendorsCount,
+      dispatchesCount,
+      rfqsCount,
+      quotesCount,
+      ordersCount,
+      reviewsCount,
+      categoriesCount
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.vendorProfile.count(),
+      prisma.dispatchBooking.count(),
+      prisma.quotationRequest.count(),
+      prisma.vendorQuote.count(),
+      prisma.commerceOrder.count(),
+      prisma.review.count(),
+      prisma.serviceCategory.count()
+    ]);
+
+    const redisStats = await getRedisStats();
+
+    let disk = { totalGb: 0, usedGb: 0, freeGb: 0, usedPct: 0 };
+    try {
+      if (process.platform !== 'win32') {
+        const out = execSync('df -k / | tail -n 1', { encoding: 'utf8' }).trim().split(/\s+/);
+        const totalKb = parseInt(out[1], 10) || 0;
+        const usedKb = parseInt(out[2], 10) || 0;
+        const availKb = parseInt(out[3], 10) || 0;
+        disk = {
+          totalGb: Number((totalKb / (1024 * 1024)).toFixed(1)),
+          usedGb: Number((usedKb / (1024 * 1024)).toFixed(1)),
+          freeGb: Number((availKb / (1024 * 1024)).toFixed(1)),
+          usedPct: totalKb > 0 ? Math.round((usedKb / totalKb) * 100) : 0
+        };
+      }
+    } catch {}
+
+    return res.json({
+      success: true,
+      core: {
+        status: 'HEALTHY',
+        cpu: {
+          cores: cpus.length,
+          model: cpus[0]?.model || 'Oracle Ampere ARM64',
+          load1m: Number(loadAvg[0].toFixed(2)),
+          loadPct: Math.min(100, Math.round((loadAvg[0] / Math.max(1, cpus.length)) * 100)),
+          eventLoopLagMs: telemetry.eventLoopLagMs
+        },
+        memory: {
+          totalGb: Number((totalMemBytes / (1024 ** 3)).toFixed(2)),
+          usedGb: Number((usedMemBytes / (1024 ** 3)).toFixed(2)),
+          freeGb: Number((freeMemBytes / (1024 ** 3)).toFixed(2)),
+          usedPct: Math.round((usedMemBytes / totalMemBytes) * 100),
+          v8HeapMb: Number((procMem.heapUsed / (1024 * 1024)).toFixed(1)),
+          rssMb: Number((procMem.rss / (1024 * 1024)).toFixed(1))
+        },
+        database: {
+          engine: dbEngine,
+          latencyMs: dbLatencyMs,
+          sizeMb: dbSizeMb,
+          tables: {
+            users: usersCount,
+            vendors: vendorsCount,
+            dispatches: dispatchesCount,
+            rfqs: rfqsCount,
+            quotes: quotesCount,
+            orders: ordersCount,
+            reviews: reviewsCount,
+            categories: categoriesCount
+          }
+        },
+        redis: {
+          cacheMode: getCacheMode(),
+          socketMode: getSocketMode(),
+          connected: redisStats.connected,
+          latencyMs: redisStats.latencyMs,
+          keysCount: redisStats.keysCount,
+          socketClients: getConnectedSocketCount()
+        },
+        disk,
+        traffic: {
+          totalRequests: telemetry.totalRequests,
+          requestsLastMinute: telemetry.requestsLastMinute,
+          uptimeSeconds: telemetry.uptimeSeconds,
+          pid: process.pid,
+          nodeVersion: process.version,
+          arch: process.arch,
+          platform: process.platform
+        }
       }
     });
   } catch (error: any) {

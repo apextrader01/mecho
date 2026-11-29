@@ -8,6 +8,7 @@ import CategoryManagerTab from '../components/CategoryManagerTab';
 import CustomerDirectoryTab from '../components/CustomerDirectoryTab';
 import VendorRosterTab from '../components/VendorRosterTab';
 import AdminPermissionsModal from '../components/AdminPermissionsModal';
+import AdminCoreTab from '../components/AdminCoreTab';
 
 export default function AdminHomePage() {
   const [activeTab, setActiveTab] = useState<string>('kyc');
@@ -22,6 +23,7 @@ export default function AdminHomePage() {
         {activeTab === 'customers' && <CustomerDirectoryTab />}
         {activeTab === 'vendors' && <VendorRosterTab />}
         {activeTab === 'categories' && <CategoryManagerTab />}
+        {activeTab === 'core' && <AdminCoreTab />}
       </main>
 
       <AdminPermissionsModal />
@@ -76,6 +78,16 @@ export default function AdminHomePage() {
         >
           <span className="text-lg">⚙️</span>
           <span className="text-[10px]">Fees</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('core')}
+          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+            activeTab === 'core' ? 'text-violet-400 font-black scale-105' : 'text-slate-400 font-medium'
+          }`}
+        >
+          <span className="text-lg">🖥️</span>
+          <span className="text-[10px]">Core</span>
         </button>
       </nav>
     </div>

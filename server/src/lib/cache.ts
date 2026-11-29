@@ -35,6 +35,19 @@ export function getCacheMode(): 'redis' | 'memory-lru' {
   return redisClient && redisReady ? 'redis' : 'memory-lru';
 }
 
+export async function getRedisStats(): Promise<{ connected: boolean; latencyMs: number; keysCount: number }> {
+  if (redisClient && redisReady) {
+    try {
+      const start = performance.now();
+      await redisClient.ping();
+      const latencyMs = Number((performance.now() - start).toFixed(2));
+      const keysCount = await redisClient.dbsize();
+      return { connected: true, latencyMs, keysCount };
+    } catch {}
+  }
+  return { connected: false, latencyMs: 0, keysCount: memoryStore.size };
+}
+
 export async function cacheGet<T = any>(key: string): Promise<T | null> {
   if (redisClient && redisReady) {
     try {

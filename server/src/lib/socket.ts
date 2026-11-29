@@ -65,6 +65,10 @@ export function getSocketMode() {
   return adapterMode;
 }
 
+export function getConnectedSocketCount(): number {
+  return io?.engine?.clientsCount || 0;
+}
+
 export function emitRealtimeEvent(room: string, event: string, payload: any) {
   if (!io) return;
   io.to(room).emit(event, payload);
