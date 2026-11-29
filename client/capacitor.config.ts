@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'ShortEdge',
   webDir: 'public',
   server: {
-    url: 'https://opposed-moderate-automation-motorola.trycloudflare.com',
+    url: 'https://forum-olympic-thesaurus-delivered.trycloudflare.com',
     cleartext: true
   }
 };

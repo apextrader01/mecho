@@ -382,6 +382,16 @@ export default function HomePage() {
           <span className="text-lg">📦</span>
           <span className="text-[10px]">Orders</span>
         </button>
+
+        <button
+          onClick={() => setProfileDrawerOpen(true)}
+          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+            profileDrawerOpen ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
+          }`}
+        >
+          <span className="text-lg">👤</span>
+          <span className="text-[10px]">Account</span>
+        </button>
       </nav>
       </div>
 

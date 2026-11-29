@@ -8,6 +8,15 @@
   --background-end-rgb: 255, 255, 255;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background: linear-gradient(
@@ -17,6 +26,16 @@ body {
     )
     rgb(var(--background-start-rgb));
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Safe area insets for mobile gesture bars & notches */
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0.5rem), 0.5rem);
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top, 0rem), 0rem);
 }
 
 /* Pulse animation for SOS active dispatches */

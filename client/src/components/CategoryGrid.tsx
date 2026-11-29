@@ -35,7 +35,9 @@ import {
   Calculator,
   Music,
   Dumbbell,
-  HeartHandshake
+  HeartHandshake,
+  Mic,
+  MicOff
 } from 'lucide-react';
 
 import { SosModalType } from './SosSection';
@@ -136,6 +138,37 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
   const [activeEngineFilter, setActiveEngineFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+
+  const startVoiceSearch = () => {
+    if (typeof window === 'undefined') return;
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert('Voice search is supported on Chrome, Edge & Android browsers. Please type your search.');
+      return;
+    }
+    try {
+      const recognition = new SpeechRec();
+      recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
+      recognition.onerror = () => setIsListening(false);
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results?.[0]?.[0]?.transcript;
+        if (transcript) {
+          setSearchQuery(transcript);
+        }
+      };
+
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
 
   useEffect(() => {
     async function loadCategories() {
@@ -306,24 +339,40 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
             </p>
           </div>
 
-          {/* Search Box */}
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          {/* Search Box with Live Voice Mic */}
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search (e.g. Tutor, Wedding, Tiffin, Freelancer, AC...)"
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all placeholder:text-slate-400"
+              placeholder="Search services or tap mic..."
+              className="w-full text-xs pl-9 pr-16 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all placeholder:text-slate-400"
             />
-            {searchQuery && (
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="p-1 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                  title="Clear search"
+                >
+                  ✕
+                </button>
+              )}
               <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                type="button"
+                onClick={startVoiceSearch}
+                className={`p-1.5 rounded-xl transition-all ${
+                  isListening
+                    ? 'bg-red-500 text-white animate-pulse shadow-md shadow-red-500/40 ring-2 ring-red-300'
+                    : 'text-slate-500 hover:text-orange-600 hover:bg-orange-50'
+                }`}
+                title={isListening ? 'Listening... Speak now' : 'Voice Search with Mic'}
               >
-                ✕
+                <Mic className="w-4 h-4" />
               </button>
-            )}
+            </div>
           </div>
         </div>
 
