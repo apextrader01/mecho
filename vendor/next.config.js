@@ -18,15 +18,18 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${BACKEND_URL}/api/:path*`
+        destination: `${BACKEND_URL}/api/:path*`,
+        basePath: false
       },
       {
         source: '/socket.io/:path*',
-        destination: `${BACKEND_URL}/socket.io/:path*`
+        destination: `${BACKEND_URL}/socket.io/:path*`,
+        basePath: false
       },
       {
         source: '/uploads/:path*',
-        destination: `${BACKEND_URL}/uploads/:path*`
+        destination: `${BACKEND_URL}/uploads/:path*`,
+        basePath: false
       }
     ];
   }
