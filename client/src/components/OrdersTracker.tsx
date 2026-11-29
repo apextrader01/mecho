@@ -19,6 +19,7 @@ import {
   Camera
 } from 'lucide-react';
 import { VerifiedReviewModal } from './VerifiedReviewModal';
+import { io } from 'socket.io-client';
 
 interface OrdersTrackerProps {
   onOpenChat: (context: { dispatchId: string; receiverId: string; receiverName: string }) => void;
@@ -46,9 +47,18 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
 
   useEffect(() => {
     loadDispatches();
-    const interval = setInterval(loadDispatches, 5000); // Poll status updates every 5s
-    return () => clearInterval(interval);
-  }, []);
+    const interval = setInterval(loadDispatches, 25000); // Fallback sync every 25s
+    const socket = io('/', { transports: ['websocket', 'polling'] });
+    if (user?.id) {
+      socket.emit('join:user', user.id);
+    }
+    socket.on('dispatch:updated', () => loadDispatches());
+    socket.on('quote:new', () => loadDispatches());
+    return () => {
+      clearInterval(interval);
+      socket.disconnect();
+    };
+  }, [user?.id]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {

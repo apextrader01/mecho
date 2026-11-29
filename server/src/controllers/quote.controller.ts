@@ -3,6 +3,7 @@ import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { calculateDistanceKm } from '../services/haversine';
 import { WhatsAppService } from '../services/whatsapp';
+import { emitRealtimeEvent } from '../lib/socket';
 import { RfqStatus, QuoteStatus, Role } from '../types';
 
 export async function createRfq(req: AuthenticatedRequest, res: Response) {
@@ -197,6 +198,14 @@ export async function submitQuote(req: AuthenticatedRequest, res: Response) {
     await prisma.quotationRequest.update({
       where: { id: rfqId },
       data: { status: RfqStatus.QUOTES_RECEIVED }
+    });
+
+    // Real-time notification to customer
+    emitRealtimeEvent(`user:${rfq.customerId}`, 'quote:new', {
+      rfqId,
+      quoteId: quote.id,
+      vendorName: vendor.businessName,
+      totalAmount: quote.totalAmount
     });
 
     // Send WhatsApp notification to customer

@@ -1,9 +1,15 @@
 import { Request, Response } from 'express';
 import prisma from '../config/prisma';
+import { cacheGet, cacheSet, cacheDel } from '../lib/cache';
 
 export async function getAllCategories(req: Request, res: Response) {
   try {
     const { engineType } = req.query;
+    const cacheKey = `categories:${engineType || 'ALL'}`;
+    const cached = await cacheGet<any[]>(cacheKey);
+    if (cached) {
+      return res.json({ success: true, cached: true, categories: cached });
+    }
 
     const where: any = { isActive: true };
     if (engineType && typeof engineType === 'string') {
@@ -15,12 +21,17 @@ export async function getAllCategories(req: Request, res: Response) {
       orderBy: { sortOrder: 'asc' }
     });
 
+    const formatted = categories.map(cat => ({
+      ...cat,
+      metadata: JSON.parse(cat.metadata || '{}')
+    }));
+
+    await cacheSet(cacheKey, formatted, 300);
+
     return res.json({
       success: true,
-      categories: categories.map(cat => ({
-        ...cat,
-        metadata: JSON.parse(cat.metadata || '{}')
-      }))
+      cached: false,
+      categories: formatted
     });
   } catch (error: any) {
     console.error('Error fetching categories:', error);

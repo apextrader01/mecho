@@ -1,8 +1,12 @@
 import express from 'express';
+import http from 'http';
 import cors from 'cors';
+import compression from 'compression';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
+import { initSocketServer, getSocketMode } from './lib/socket';
+import { getCacheMode } from './lib/cache';
 
 import authRoutes from './routes/auth.routes';
 import categoryRoutes from './routes/category.routes';
@@ -26,6 +30,7 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // Global Middleware
+app.use(compression());
 app.use(cors({
   origin: '*',
   credentials: true
@@ -40,6 +45,12 @@ app.get('/api/health', (req, res) => {
     status: 'online',
     app: 'ShortEdge Hyperlocal Super-App Unified Backend',
     version: '1.0.0',
+    scaleInfrastructure: {
+      cacheMode: getCacheMode(),
+      socketMode: getSocketMode(),
+      geoBoundingIndex: true,
+      compressionEnabled: true
+    },
     engines: [
       'ENGINE_A_DISPATCH (Instant GPS, Fuel Assist, 24x7 Roadside, Pharmacy, Courier)',
       'ENGINE_B_QUOTE (Multi-Vendor RFQ, Side-by-Side Comparison Matrix)',
@@ -70,8 +81,11 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 ShortEdge Unified Server running on http://localhost:${PORT}`);
+const httpServer = http.createServer(app);
+initSocketServer(httpServer);
+
+httpServer.listen(PORT, () => {
+  console.log(`🚀 ShortEdge Unified Server + Socket.io running on http://localhost:${PORT}`);
   console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
 });
 

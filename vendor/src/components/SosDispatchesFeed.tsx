@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
+import { io } from 'socket.io-client';
 import {
   ShieldAlert,
   Fuel,
@@ -57,8 +58,18 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
   useEffect(() => {
     loadDispatches();
-    const interval = setInterval(loadDispatches, 5000);
-    return () => clearInterval(interval);
+    const interval = setInterval(loadDispatches, 25000);
+    const socket = io('/', { transports: ['websocket', 'polling'] });
+    socket.emit('join:vendors_broadcast');
+    if (vendor?.id) {
+      socket.emit('join:vendor', vendor.id);
+    }
+    socket.on('dispatch:new', () => loadDispatches());
+    socket.on('dispatch:updated', () => loadDispatches());
+    return () => {
+      clearInterval(interval);
+      socket.disconnect();
+    };
   }, [vendor]);
 
   const handleAccept = async (dispatchId: string) => {
