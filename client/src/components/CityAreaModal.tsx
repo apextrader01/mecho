@@ -50,13 +50,38 @@ export default function CityAreaModal({ isOpen, onClose }: CityAreaModalProps) {
     }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let detectedCity = selectedCity.name;
+        let detectedArea = selectedCity.defaultArea;
+        let detectedAddress = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+        try {
+          const resp = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`
+          );
+          if (resp.ok) {
+            const data = await resp.json();
+            const addr = data.address || {};
+            detectedCity =
+              addr.city || addr.town || addr.state_district || addr.county || selectedCity.name;
+            detectedArea =
+              addr.suburb || addr.neighbourhood || addr.road || addr.village || detectedCity;
+            detectedAddress = `${detectedArea}, ${detectedCity}`;
+          }
+        } catch {}
+
+        const matchedHub = findCityByName(detectedCity);
+        setSelectedCity(matchedHub);
+        setPinCoords({ lat, lng });
+
         setUserCoords({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          address: `GPS Location (${selectedCity.name})`,
-          city: selectedCity.name,
-          area: selectedCity.defaultArea
+          lat,
+          lng,
+          address: detectedAddress,
+          city: detectedCity,
+          area: detectedArea
         });
         setLocating(false);
         onClose();
@@ -64,7 +89,8 @@ export default function CityAreaModal({ isOpen, onClose }: CityAreaModalProps) {
       () => {
         setLocating(false);
         alert('Could not access GPS permission. Please select your area from the list below.');
-      }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
 
