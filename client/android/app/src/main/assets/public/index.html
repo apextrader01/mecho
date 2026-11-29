@@ -5,19 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ShortEdge Super-App</title>
   <style>
-    body { margin: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: white; text-align: center; }
-    .loader { width: 48px; height: 48px; border: 4px solid #ea580c; border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; margin-bottom: 16px; }
+    body { margin: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: white; text-align: center; padding: 20px; box-sizing: border-box; }
+    .card { max-width: 380px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 24px; padding: 32px 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
+    .loader { width: 44px; height: 44px; border: 3px solid #ea580c; border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; margin-bottom: 20px; }
     @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .btn { background: #ea580c; color: white; border: none; padding: 12px 24px; border-radius: 14px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 16px; width: 100%; }
+    .input { background: #0f172a; border: 1px solid #334155; color: white; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-family: monospace; width: 100%; box-sizing: border-box; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div>
+  <div class="card">
     <span class="loader"></span>
-    <h2 style="margin: 0; font-size: 20px; font-weight: 800;">ShortEdge</h2>
+    <h2 style="margin: 0; font-size: 20px; font-weight: 800;">ShortEdge Super-App</h2>
     <p style="margin: 8px 0 0 0; font-size: 13px; color: #94a3b8;">Connecting to 24/7 Hyperlocal Network...</p>
+    
+    <div id="fallback" style="display: none; margin-top: 20px;">
+      <p style="font-size: 12px; color: #f87171; margin: 0 0 10px 0;">Could not reach endpoint automatically.</p>
+      <input id="serverUrl" class="input" value="https://handling-invest-summary-arch.trycloudflare.com" />
+      <button class="btn" onclick="connect()">Connect to ShortEdge</button>
+    </div>
   </div>
+
   <script>
-    window.location.replace("https://opposed-moderate-automation-motorola.trycloudflare.com");
+    const DEFAULT_URL = "https://handling-invest-summary-arch.trycloudflare.com";
+    const target = localStorage.getItem("se_customer_url") || DEFAULT_URL;
+
+    function connect() {
+      const url = document.getElementById("serverUrl").value.trim();
+      if (url) {
+        localStorage.setItem("se_customer_url", url);
+        window.location.href = url;
+      }
+    }
+
+    // Attempt immediate redirect
+    window.location.replace(target);
+
+    // If still here after 3 seconds, show reconnect options
+    setTimeout(() => {
+      document.querySelector(".loader").style.display = "none";
+      document.getElementById("fallback").style.display = "block";
+    }, 3000);
   </script>
 </body>
 </html>
