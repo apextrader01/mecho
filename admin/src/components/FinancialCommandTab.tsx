@@ -368,6 +368,26 @@ export default function FinancialCommandTab() {
           </span>
         </div>
 
+        {/* Action Prompt Guide for Adding Gateway Credentials */}
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-orange-950/70 via-slate-850 to-slate-900 border border-orange-500/40 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-inner">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30">
+              <Key className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="font-extrabold text-white">
+                How to Connect Real Gateway (Razorpay &amp; Cashfree):
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Click the orange <strong className="text-orange-400">"Add Razorpay ID &amp; Secret"</strong> button on the card below, choose Test or Production, and paste your Key ID.
+              </p>
+            </div>
+          </div>
+          <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/20 shrink-0 self-start sm:self-auto">
+            Zero Server Restart Required
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {gatewayHealth.map((g: any) => (
             <div
@@ -456,10 +476,22 @@ export default function FinancialCommandTab() {
                 <button
                   type="button"
                   onClick={() => handleOpenKeyModal(g)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition-all flex items-center gap-1 border border-slate-700 hover:border-slate-600"
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
+                    g.hasCredentials
+                      ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                      : 'bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white shadow-orange-600/30'
+                  }`}
                 >
-                  <Key className="w-3 h-3 text-orange-400" />
-                  <span>Configure API Keys</span>
+                  <Key className="w-3.5 h-3.5 text-white" />
+                  <span>
+                    {g.hasCredentials
+                      ? 'Edit Keys'
+                      : g.provider === 'RAZORPAY'
+                      ? 'Add Razorpay ID & Secret'
+                      : g.provider === 'CASHFREE'
+                      ? 'Add Cashfree Keys'
+                      : 'Configure Keys'}
+                  </span>
                 </button>
               </div>
             </div>

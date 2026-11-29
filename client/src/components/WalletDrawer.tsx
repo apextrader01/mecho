@@ -106,6 +106,16 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
 
       const order = orderData.order;
 
+      // Check if real gateway credentials are configured
+      if (!order.isLiveCredentials || order.keyId === 'rzp_test_shortedge_sandbox') {
+        setStatusMsg({
+          type: 'error',
+          text: 'Razorpay keys not configured yet! Open Admin Cockpit -> Financials -> click "Add Razorpay ID & Secret" to enter your Key ID and Secret.'
+        });
+        setLoading(false);
+        return;
+      }
+
       // 2. Open Real Razorpay Checkout Popup if SDK is available
       if (typeof window !== 'undefined' && (window as any).Razorpay && order.keyId) {
         const options = {
