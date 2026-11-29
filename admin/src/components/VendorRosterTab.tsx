@@ -63,12 +63,15 @@ export default function VendorRosterTab() {
       return false;
     }
     const term = searchTerm.toLowerCase();
+    const partnerCode = v.id ? `sa-p-${v.id.replace(/-/g, '').slice(0, 10).toLowerCase()}` : '';
     return (
       v.businessName?.toLowerCase().includes(term) ||
       v.user?.name?.toLowerCase().includes(term) ||
       v.user?.phone?.toLowerCase().includes(term) ||
       v.categories?.toLowerCase().includes(term) ||
-      v.city?.toLowerCase().includes(term)
+      v.city?.toLowerCase().includes(term) ||
+      partnerCode.includes(term) ||
+      v.id?.toLowerCase().includes(term)
     );
   });
 
@@ -150,6 +153,9 @@ export default function VendorRosterTab() {
                       <div>
                         <span className="font-extrabold text-slate-900 block text-xs">
                           {v.businessName}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-slate-500 block">
+                          ID: SA-P-{v.id.replace(/-/g, '').slice(0, 10).toUpperCase()}
                         </span>
                         <span className="text-[10px] text-slate-500 block truncate max-w-[210px]">
                           {v.address}

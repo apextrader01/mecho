@@ -156,11 +156,27 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
                 </button>
               </div>
 
-              {/* Verified Badge */}
-              <div className="mt-4 pt-3 border-t border-orange-200/60 flex items-center justify-between text-xs">
-                <span className="text-[10px] uppercase font-black tracking-widest text-orange-800 bg-orange-200/80 px-2.5 py-0.5 rounded-full">
-                  Verified Local Citizen
-                </span>
+              {/* Verified Badge & SA Member ID */}
+              <div className="mt-4 pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] uppercase font-black tracking-widest text-orange-800 bg-orange-200/80 px-2.5 py-0.5 rounded-full">
+                    Verified Citizen
+                  </span>
+                  {user?.id && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const memberId = `SA-U-${user.id.replace(/-/g, '').slice(0, 10).toUpperCase()}`;
+                        navigator.clipboard?.writeText(memberId);
+                        setStatusMsg(`Copied Member ID: ${memberId}`);
+                      }}
+                      className="text-[10px] font-mono font-black text-slate-800 bg-white/90 hover:bg-white px-2 py-0.5 rounded-full border border-orange-200 shadow-2xs"
+                      title="Click to copy Member ID"
+                    >
+                      ID: SA-U-{user.id.replace(/-/g, '').slice(0, 10).toUpperCase()}
+                    </button>
+                  )}
+                </div>
                 <span className="text-slate-500 text-[11px] font-medium">{userCoords?.city || 'Bangalore'} Hub</span>
               </div>
             </div>

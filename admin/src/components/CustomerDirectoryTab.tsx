@@ -40,10 +40,13 @@ export default function CustomerDirectoryTab() {
 
   const filteredCustomers = customers.filter((c) => {
     const term = searchTerm.toLowerCase();
+    const memberCode = c.id ? `sa-u-${c.id.replace(/-/g, '').slice(0, 10).toLowerCase()}` : '';
     return (
       c.name?.toLowerCase().includes(term) ||
       c.phone?.toLowerCase().includes(term) ||
-      c.email?.toLowerCase().includes(term)
+      c.email?.toLowerCase().includes(term) ||
+      memberCode.includes(term) ||
+      c.id?.toLowerCase().includes(term)
     );
   });
 
@@ -185,8 +188,8 @@ export default function CustomerDirectoryTab() {
                             <span className="font-extrabold text-slate-900 block text-xs">
                               {cust.name}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
-                              ID: {cust.id.slice(0, 8)}...
+                            <span className="text-[10px] text-slate-500 font-mono font-bold">
+                              ID: SA-U-{cust.id.replace(/-/g, '').slice(0, 10).toUpperCase()}
                             </span>
                           </div>
                         </div>

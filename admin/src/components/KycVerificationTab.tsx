@@ -139,6 +139,9 @@ export default function KycVerificationTab() {
                     <h4 className="font-black text-base text-slate-900 flex items-center gap-1.5">
                       <span>{v.businessName}</span>
                     </h4>
+                    <span className="text-[10px] font-mono font-black text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+                      SA-P-{v.id.replace(/-/g, '').slice(0, 10).toUpperCase()}
+                    </span>
 
                     <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                       v.kycStatus === 'APPROVED'

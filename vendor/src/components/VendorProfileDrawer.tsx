@@ -270,9 +270,16 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                 </span>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+              <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span>Categories: <strong className="text-white">{vendor?.categories}</strong></span>
-                <span>{vendor?.city}</span>
+                <div className="flex items-center gap-2">
+                  {vendor?.id && (
+                    <span className="font-mono text-[10px] font-black text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-700/50">
+                      SA-P-{vendor.id.replace(/-/g, '').slice(0, 10).toUpperCase()}
+                    </span>
+                  )}
+                  <span>{vendor?.city}</span>
+                </div>
               </div>
 
               {/* Verified Social Media Channels */}
