@@ -2,6 +2,7 @@
   "appId": "in.shortedge.partner",
   "appName": "SE Partner",
   "webDir": "public",
+  "appendUserAgent": "ShortEdgeAndroid ShortEdgePartnerApp",
   "server": {
     "url": "https://diffs-remained-contests-point.trycloudflare.com",
     "cleartext": true

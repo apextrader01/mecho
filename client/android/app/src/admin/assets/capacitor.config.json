@@ -2,6 +2,7 @@
   "appId": "in.shortedge.admin",
   "appName": "SE Admin",
   "webDir": "public",
+  "appendUserAgent": "ShortEdgeAndroid ShortEdgeAdminApp",
   "server": {
     "url": "https://invest-directors-tub-generating.trycloudflare.com",
     "cleartext": true

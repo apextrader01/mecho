@@ -51,14 +51,15 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
   const [prescriptionPhoto, setPrescriptionPhoto] = useState<string | null>(null);
 
   // 4. Local Genie State
+  const [genieVehicle, setGenieVehicle] = useState<'bike' | 'car'>('bike');
   const [genieItem, setGenieItem] = useState('Home keys & Laptop charger');
   const [genieDropAddress, setGenieDropAddress] = useState('Koramangala 5th Block, Bangalore');
   const [genieRecipientPhone, setGenieRecipientPhone] = useState('+91 9876543210');
 
-  // 5. Mini-Truck State
-  const [truckType, setTruckType] = useState('Tata Ace / Chota Hathi (750kg)');
+  // 5. Mini-Truck & Cargo State
+  const [truckType, setTruckType] = useState('Tata Ace / Chota Hathi (1 Ton Mini-Truck)');
   const [truckDropAddress, setTruckDropAddress] = useState('Whitefield Main Road, Bangalore');
-  const [truckGoodsType, setTruckGoodsType] = useState('Wooden Sofa & 4 Chairs');
+  const [truckGoodsType, setTruckGoodsType] = useState('Steel Pipes & 4 Cans of Paint');
   const [truckHelpers, setTruckHelpers] = useState(1);
 
   // 6. Acting Driver State
@@ -171,6 +172,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
           pickupAddress: userCoords.address,
           dropAddress: genieDropAddress,
           requestDetails: {
+            vehicleType: genieVehicle,
             itemDescription: genieItem,
             recipientPhone: genieRecipientPhone
           }
@@ -729,6 +731,47 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
 
             <form onSubmit={handleGenieSubmit} className="mt-4 space-y-4">
               <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  Select Delivery Vehicle
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setGenieVehicle('bike')}
+                    className={`p-3 rounded-2xl border text-left transition-all ${
+                      genieVehicle === 'bike'
+                        ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl">🛵</span>
+                      <span className="text-xs font-black text-amber-700 font-mono">From ₹40</span>
+                    </div>
+                    <div className="font-extrabold text-xs text-slate-900 mt-1.5">2-Wheeler Bike</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">Up to 20 kg • Keys, Tiffins, Pickles & Documents</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setGenieVehicle('car')}
+                    className={`p-3 rounded-2xl border text-left transition-all ${
+                      genieVehicle === 'car'
+                        ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl">🚗</span>
+                      <span className="text-xs font-black text-amber-700 font-mono">From ₹120</span>
+                    </div>
+                    <div className="font-extrabold text-xs text-slate-900 mt-1.5">Car Boot Delivery</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">Up to 100 kg • Fragile Cakes, Clay Pots, Rainproof</div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   What should the runner pick up?
                 </label>
@@ -831,43 +874,96 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
             <form onSubmit={handleTruckSubmit} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                  Choose Vehicle Type
+                  Choose Transport Fleet & Capacity
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {[
-                    { id: 'Piaggio Ape 3W (500kg)', fee: '₹250' },
-                    { id: 'Tata Ace / Chota Hathi (750kg)', fee: '₹450' },
-                    { id: 'Bolero Pickup 8ft (1.2 Ton)', fee: '₹750' }
+                    {
+                      id: '3-Wheeler Goods Auto (Piaggio Ape - 500kg)',
+                      emoji: '🛺',
+                      name: '3W Goods Auto',
+                      sub: 'Piaggio Ape / Maxima',
+                      fee: '₹220',
+                      capacity: '500 kg',
+                      bestFor: '20L Paint Cans, Pots, Furniture'
+                    },
+                    {
+                      id: 'Tata Ace / Chota Hathi (1 Ton Mini-Truck)',
+                      emoji: '🚚',
+                      name: 'Tata Ace (1 Ton)',
+                      sub: 'Chhota Hathi / Bolero',
+                      fee: '₹450',
+                      capacity: '1,000 kg',
+                      bestFor: 'Steel Rods, Bulk Paint, Shifting'
+                    },
+                    {
+                      id: 'Heavy Commercial Truck (3 Ton - Tata 407 / Eicher)',
+                      emoji: '🚛',
+                      name: 'Heavy Truck (3 Ton)',
+                      sub: 'Tata 407 / 14ft Eicher',
+                      fee: '₹750',
+                      capacity: '3,000 kg',
+                      bestFor: 'Heavy Steel, Wholesale, Industrial'
+                    }
                   ].map((v) => (
                     <button
                       key={v.id}
                       type="button"
                       onClick={() => setTruckType(v.id)}
-                      className={`p-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
+                      className={`p-3 rounded-2xl text-left border transition-all ${
                         truckType === v.id
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                          ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500/30 shadow-sm'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
-                      <div>{v.id}</div>
-                      <div className="text-[10px] opacity-80 mt-0.5">From {v.fee}</div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl">{v.emoji}</span>
+                        <span className="text-xs font-black text-blue-700 font-mono">From {v.fee}</span>
+                      </div>
+                      <div className="font-extrabold text-xs text-slate-900 mt-1">{v.name}</div>
+                      <div className="text-[10px] text-slate-500 font-medium">{v.sub} • {v.capacity}</div>
+                      <div className="text-[10px] text-blue-900 font-semibold mt-1 bg-blue-100/60 px-1.5 py-0.5 rounded-md inline-block">
+                        {v.bestFor}
+                      </div>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Goods / Items Description
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-slate-700 uppercase">
+                    Goods / Items Description
+                  </label>
+                  <span className="text-[10px] text-slate-400">Click quick tags below</span>
+                </div>
                 <input
                   type="text"
                   required
                   value={truckGoodsType}
                   onChange={(e) => setTruckGoodsType(e.target.value)}
-                  placeholder="e.g. 1 Bed, Refrigerator, 4 cartons"
+                  placeholder="e.g. 10 Steel Pipes (8ft), 4 Paint Cans (20L), 2 Clay Pots"
                   className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {[
+                    'Steel Pipes & TMT Rods',
+                    '20L Paint Buckets',
+                    'Clay Pots & Ceramics',
+                    'House Shifting Furniture',
+                    'Cement & Building Tiles',
+                    'Bulk Wholesale Cartons'
+                  ].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setTruckGoodsType(tag)}
+                      className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors"
+                    >
+                      + {tag}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>

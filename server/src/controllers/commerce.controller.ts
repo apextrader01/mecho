@@ -2,8 +2,9 @@ import { Response } from 'express';
 import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { generate4DigitOtp } from '../services/otp';
+import { calculateDistanceKm } from '../services/haversine';
 import { WhatsAppService } from '../services/whatsapp';
-import { OrderStatus, SubStatus, SubFrequency, Role, DispatchStatus } from '../types';
+import { OrderStatus, SubStatus, SubFrequency, Role, DispatchStatus, EngineType } from '../types';
 import { emitRealtimeEvent } from '../lib/socket';
 
 // =============================================================================
@@ -248,6 +249,9 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
     }
 
     const { id } = req.params;
+    const { vehicleType = 'bike', notes = '' } = req.body;
+    const vType = String(vehicleType || 'bike').toLowerCase();
+
     const order = await prisma.commerceOrder.findUnique({
       where: { id },
       include: { customer: true, vendor: { include: { user: true } } }
@@ -260,27 +264,79 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
       return res.status(403).json({ success: false, error: 'You are not the vendor for this order' });
     }
 
-    // Find category for Local Genie pickup & drop runner
-    const genieCategory = await prisma.serviceCategory.findFirst({
-      where: { slug: { in: ['local-genie', 'genie-pickup-drop'] } }
+    // Determine category based on vehicle type requested
+    // bike, car -> local-genie / genie-pickup-drop
+    // auto, tempo, truck -> goods-auto-booking
+    const isGoodsVehicle = ['auto', 'tempo', 'truck'].includes(vType);
+    const targetSlug = isGoodsVehicle ? 'goods-auto-booking' : 'genie-pickup-drop';
+    const fallbackSlug = isGoodsVehicle ? 'goods-auto-booking' : 'local-genie';
+
+    let targetCategory = await prisma.serviceCategory.findFirst({
+      where: { slug: { in: [targetSlug, fallbackSlug] } }
     });
 
-    if (!genieCategory) {
-      return res.status(404).json({ success: false, error: 'Local Genie delivery runner category not found' });
+    if (!targetCategory) {
+      targetCategory = await prisma.serviceCategory.findFirst({
+        where: { engineType: EngineType.ENGINE_A_DISPATCH }
+      });
+    }
+
+    if (!targetCategory) {
+      return res.status(404).json({ success: false, error: 'Appropriate delivery category not found' });
+    }
+
+    // Calculate distance between vendor and customer delivery address
+    const distKm = (order.deliveryLat && order.deliveryLng && vendor.latitude && vendor.longitude)
+      ? calculateDistanceKm(vendor.latitude, vendor.longitude, order.deliveryLat, order.deliveryLng)
+      : 5;
+
+    // Multi-vehicle pricing and capacity calculation
+    let vehicleName = '2-Wheeler Bike Courier Runner';
+    let capacityKg = 20;
+    let runnerFee = 45.0;
+
+    switch (vType) {
+      case 'car':
+        vehicleName = '4-Wheeler Car Boot Delivery (Fragile / Cakes / Rainproof)';
+        capacityKg = 100;
+        runnerFee = Math.max(120, Math.round(120 + distKm * 15));
+        break;
+      case 'auto':
+        vehicleName = '3-Wheeler Goods Auto (Piaggio Ape / Bajaj Maxima - 500kg)';
+        capacityKg = 500;
+        runnerFee = Math.max(220, Math.round(220 + distKm * 18));
+        break;
+      case 'tempo':
+        vehicleName = 'Mini-Truck / Tempo (Tata Ace / Chhota Hathi - 1 Ton)';
+        capacityKg = 1000;
+        runnerFee = Math.max(450, Math.round(450 + distKm * 22));
+        break;
+      case 'truck':
+        vehicleName = 'Heavy Commercial Truck (Tata 407 / 14ft Eicher - 3 Ton)';
+        capacityKg = 3000;
+        runnerFee = Math.max(750, Math.round(750 + distKm * 30));
+        break;
+      case 'bike':
+      default:
+        vehicleName = '2-Wheeler Bike Courier Runner (Pickles, Tiffins & Small Parcels)';
+        capacityKg = 20;
+        runnerFee = Math.max(40, Math.round(40 + distKm * 10));
+        break;
     }
 
     const startOtp = generate4DigitOtp();
     const endOtp = order.deliveryOtp || generate4DigitOtp();
-    const bookingNumber = `GENIE-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const prefix = isGoodsVehicle ? 'CARGO' : 'GENIE';
+    const bookingNumber = `${prefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    const itemsParsed = JSON.parse(order.items);
+    const itemsParsed = JSON.parse(order.items || '[]');
     const itemsSummary = itemsParsed.map((i: any) => `${i.qty}x ${i.name}`).join(', ');
 
-    // Create a live dispatch in Engine A for 2-wheeler runners
+    // Create a live dispatch booking in Engine A
     const dispatch = await prisma.dispatchBooking.create({
       data: {
         bookingNumber,
-        categoryId: genieCategory.id,
+        categoryId: targetCategory.id,
         customerId: order.customerId,
         status: DispatchStatus.REQUESTED,
         pickupLatitude: vendor.latitude,
@@ -292,17 +348,22 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
         requestDetails: JSON.stringify({
           commerceOrderId: order.id,
           orderNumber: order.orderNumber,
+          vehicleType: vType,
+          vehicleName,
+          capacityKg,
+          distanceKm: parseFloat(distKm.toFixed(1)),
           pickupShopName: vendor.businessName,
           customerName: order.customer.name,
           vendorPhone: vendor.user?.phone,
           customerPhone: order.customer.phone,
           items: itemsSummary,
-          instructions: 'Pick up packed parcel from Home Maker / Shop and deliver safely to customer.'
+          vendorNotes: notes,
+          instructions: `Pick up packed parcel (${itemsSummary}) using ${vehicleName} and deliver safely to ${order.deliveryAddress}.`
         }),
         startOtp,
         endOtp,
-        runnerServiceFee: order.deliveryFee > 0 ? order.deliveryFee : 45.0,
-        totalAmount: order.deliveryFee > 0 ? order.deliveryFee : 45.0,
+        runnerServiceFee: runnerFee,
+        totalAmount: runnerFee,
         paymentMode: 'PREPAID'
       }
     });
@@ -313,11 +374,13 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
       data: { status: OrderStatus.OUT_FOR_DELIVERY }
     });
 
-    // Broadcast instant siren to all online runners in the city
+    // Broadcast instant siren to all online runners/drivers in the city
     emitRealtimeEvent('vendors:online', 'dispatch:new', {
       id: dispatch.id,
       bookingNumber: dispatch.bookingNumber,
-      category: genieCategory.slug,
+      category: targetCategory.slug,
+      vehicleType: vType,
+      vehicleName,
       pickupAddress: dispatch.pickupAddress,
       dropAddress: dispatch.dropAddress,
       runnerFee: dispatch.runnerServiceFee
@@ -325,9 +388,12 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
 
     return res.json({
       success: true,
-      message: 'Local Genie 2-Wheeler Delivery Runner auto-dispatched successfully!',
+      message: `${vehicleName} dispatched successfully!`,
       dispatchId: dispatch.id,
       bookingNumber: dispatch.bookingNumber,
+      vehicleType: vType,
+      vehicleName,
+      runnerFee,
       startOtp
     });
   } catch (error: any) {

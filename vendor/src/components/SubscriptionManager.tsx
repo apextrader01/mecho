@@ -18,7 +18,10 @@ import {
   Sparkles,
   Phone,
   ArrowRight,
-  AlertCircle
+  AlertCircle,
+  Truck,
+  Car,
+  X
 } from 'lucide-react';
 
 export default function SubscriptionManager() {
@@ -30,6 +33,11 @@ export default function SubscriptionManager() {
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [dispatchingOrder, setDispatchingOrder] = useState<string | null>(null);
   const [dispatchSuccessMsg, setDispatchSuccessMsg] = useState<string | null>(null);
+
+  // Multi-Vehicle Dispatch Modal State
+  const [dispatchModalOrder, setDispatchModalOrder] = useState<any | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<'bike' | 'car' | 'auto' | 'tempo' | 'truck'>('bike');
+  const [dispatchNotes, setDispatchNotes] = useState('');
 
   // Subscriptions State
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
@@ -69,23 +77,26 @@ export default function SubscriptionManager() {
     loadSubscriptions();
   }, [vendor]);
 
-  // Vendor Action: Call Local Genie 2-Wheeler Delivery Runner
-  const handleDispatchRunner = async (orderId: string) => {
+  // Vendor Action: Call Multi-Vehicle Delivery Fleet
+  const handleDispatchRunner = async (orderId: string, vehicleType: string = 'bike', notes: string = '') => {
     try {
       setDispatchingOrder(orderId);
       setDispatchSuccessMsg(null);
       const res = await vendorApiRequest(`/commerce/orders/${orderId}/dispatch-runner`, {
-        method: 'POST'
+        method: 'POST',
+        body: JSON.stringify({ vehicleType, notes })
       });
 
       if (res.success) {
-        setDispatchSuccessMsg(`🛵 Local Genie 2-Wheeler Runner Dispatched! (Booking #${res.bookingNumber || 'LIVE'}). Runner is arriving to pick up the parcel.`);
+        setDispatchSuccessMsg(`🚀 ${res.vehicleName || 'Vehicle'} Dispatched! (Booking #${res.bookingNumber || 'LIVE'}). Fee: ₹${res.runnerFee || 45}. Driver is arriving to pick up the parcel.`);
+        setDispatchModalOrder(null);
+        setDispatchNotes('');
         loadOrders();
       } else {
-        alert(res.error || 'Failed to dispatch delivery runner');
+        alert(res.error || 'Failed to dispatch delivery vehicle');
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to dispatch delivery runner');
+      alert(err.message || 'Failed to dispatch delivery vehicle');
     } finally {
       setDispatchingOrder(null);
     }
@@ -274,12 +285,15 @@ export default function SubscriptionManager() {
                         <div className="flex flex-col sm:flex-row gap-2">
                           <button
                             type="button"
-                            onClick={() => handleDispatchRunner(ord.id)}
+                            onClick={() => {
+                              setSelectedVehicle('bike');
+                              setDispatchModalOrder(ord);
+                            }}
                             disabled={dispatchingOrder === ord.id}
                             className="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-md shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
                           >
-                            <Bike className="w-4 h-4" />
-                            <span>{dispatchingOrder === ord.id ? 'Dispatching...' : '🛵 Package Ready — Call Local Genie Runner'}</span>
+                            <Truck className="w-4 h-4" />
+                            <span>{dispatchingOrder === ord.id ? 'Dispatching...' : '📦 Package Ready — Select Delivery Vehicle'}</span>
                           </button>
                         </div>
                       )}
@@ -288,7 +302,7 @@ export default function SubscriptionManager() {
                         <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs text-sky-800 dark:text-sky-300 flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
                             <Bike className="w-4 h-4 text-sky-500 animate-bounce" />
-                            <span className="font-bold">Runner on the way to collect &amp; deliver</span>
+                            <span className="font-bold">Runner / Driver on the way to collect &amp; deliver</span>
                           </div>
                           <span className="font-mono text-[10px] font-black text-slate-500">OTP: {ord.deliveryOtp}</span>
                         </div>
@@ -297,6 +311,168 @@ export default function SubscriptionManager() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* MULTI-VEHICLE SELECTION MODAL FOR VENDORS                      */}
+          {/* ============================================================== */}
+          {dispatchModalOrder && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150 space-y-4">
+                {/* Header */}
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20 shrink-0">
+                      <Truck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-black text-base text-slate-900 dark:text-white">
+                        Select Delivery Fleet Vehicle
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Order #{dispatchModalOrder.orderNumber} • {dispatchModalOrder.customer?.name}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setDispatchModalOrder(null)}
+                    className="p-1 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Order Summary Pill */}
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-black uppercase tracking-wider text-slate-400 text-[10px]">Destination:</span>
+                    <span className="font-mono font-bold text-sky-600 dark:text-sky-400">{dispatchModalOrder.customer?.phone}</span>
+                  </div>
+                  <p className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2">
+                    {dispatchModalOrder.deliveryAddress}
+                  </p>
+                </div>
+
+                {/* 5-Tier Vehicle Selector */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                    Choose Vehicle Based on Item Size &amp; Weight:
+                  </label>
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      {
+                        type: 'bike' as const,
+                        emoji: '🛵',
+                        name: '2-Wheeler Bike Courier',
+                        capacity: 'Up to 20 kg',
+                        rate: 'From ₹40',
+                        bestFor: 'Pickles, Tiffins, Homemade Cakes & Small Parcels',
+                        color: 'hover:border-amber-400'
+                      },
+                      {
+                        type: 'car' as const,
+                        emoji: '🚗',
+                        name: '4-Wheeler Car Boot Delivery',
+                        capacity: 'Up to 100 kg',
+                        rate: 'From ₹120',
+                        bestFor: 'Delicate Tiered Cakes, Fragile Clay Pots, Glass Crafts & Rainproof',
+                        color: 'hover:border-blue-400'
+                      },
+                      {
+                        type: 'auto' as const,
+                        emoji: '🛺',
+                        name: '3-Wheeler Goods Auto (Piaggio Ape)',
+                        capacity: 'Up to 500 kg',
+                        rate: 'From ₹220',
+                        bestFor: '20L Paint Buckets, Multiple Clay Pots, Small Furniture & Appliances',
+                        color: 'hover:border-emerald-400'
+                      },
+                      {
+                        type: 'tempo' as const,
+                        emoji: '🚚',
+                        name: 'Mini-Truck / Tempo (Tata Ace 1 Ton)',
+                        capacity: 'Up to 1,000 kg',
+                        rate: 'From ₹450',
+                        bestFor: 'Steel Rods & Pipes (up to 8ft), Bulk Paint Barrels, Shifting & Cement',
+                        color: 'hover:border-orange-400'
+                      },
+                      {
+                        type: 'truck' as const,
+                        emoji: '🚛',
+                        name: 'Heavy Commercial Truck (Tata 407 / 3 Ton)',
+                        capacity: 'Up to 3,000 kg',
+                        rate: 'From ₹750',
+                        bestFor: 'Heavy Structural Steel, Wholesale Industrial Cargo & Pallets',
+                        color: 'hover:border-purple-400'
+                      }
+                    ].map((v) => (
+                      <button
+                        key={v.type}
+                        type="button"
+                        onClick={() => setSelectedVehicle(v.type)}
+                        className={`p-3 rounded-2xl border text-left transition-all flex items-start gap-3 ${
+                          selectedVehicle === v.type
+                            ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-600 dark:border-sky-500 ring-2 ring-sky-500/30 shadow-sm'
+                            : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 ' + v.color
+                        }`}
+                      >
+                        <span className="text-2xl shrink-0 mt-0.5">{v.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-black text-xs text-slate-900 dark:text-white truncate">
+                              {v.name}
+                            </span>
+                            <span className="text-[11px] font-mono font-black text-sky-600 dark:text-sky-400 shrink-0">
+                              {v.rate}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                            Max Capacity: {v.capacity}
+                          </div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-300 font-medium mt-1 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-lg inline-block">
+                            {v.bestFor}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Instructions / Fragile Note */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Pickup Instructions for Driver (Optional):
+                  </label>
+                  <input
+                    type="text"
+                    value={dispatchNotes}
+                    onChange={(e) => setDispatchNotes(e.target.value)}
+                    placeholder="e.g. Fragile ceramic pots inside, or 10 steel rods bundled"
+                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+
+                {/* Footer Actions */}
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setDispatchModalOrder(null)}
+                    className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDispatchRunner(dispatchModalOrder.id, selectedVehicle, dispatchNotes)}
+                    disabled={dispatchingOrder === dispatchModalOrder.id}
+                    className="flex-[2] py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs shadow-md shadow-sky-600/25 active:scale-95 transition-all flex items-center justify-center gap-2"
+                  >
+                    <Truck className="w-4 h-4" />
+                    <span>{dispatchingOrder === dispatchModalOrder.id ? 'Dispatching...' : '🚀 Confirm & Call Fleet Vehicle'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -19,12 +19,16 @@ export default function InstallAppBanner() {
         (window as any).Capacitor?.isNativePlatform?.() ||
         ((window as any).Capacitor?.getPlatform?.() && (window as any).Capacitor.getPlatform() !== 'web') ||
         window.location.protocol === 'capacitor:' ||
-        /ShortEdgeAndroid|wv|WebView/i.test(navigator.userAgent) ||
+        /ShortEdgeAndroid|ShortEdgeNativeApp|ShortEdgeCustomerApp|wv|WebView|in\.shortedge/i.test(navigator.userAgent) ||
         window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator as any).standalone === true
+        (window.navigator as any).standalone === true ||
+        localStorage.getItem('shortedge_app_installed') === 'true'
       );
       if (isNative) {
         setIsNativeApp(true);
+      }
+      if (localStorage.getItem('shortedge_hide_client_banner') === 'true') {
+        setShowBanner(false);
       }
     }
 
@@ -129,7 +133,10 @@ export default function InstallAppBanner() {
             </button>
 
             <button
-              onClick={() => setShowBanner(false)}
+              onClick={() => {
+                setShowBanner(false);
+                try { localStorage.setItem('shortedge_hide_client_banner', 'true'); } catch (e) {}
+              }}
               className="p-1 rounded-lg text-slate-400 hover:text-white"
             >
               <X className="w-3.5 h-3.5" />

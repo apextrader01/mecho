@@ -69,9 +69,45 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       }
     }
 
-    // Determine Runner / Base Fee (Day vs Night)
+    // Determine Runner / Base Fee (Day vs Night & Vehicle Tier)
     const isNight = isNightTime();
-    const runnerServiceFee = isNight ? 250.0 : (category.basePrice > 0 ? category.basePrice : 150.0);
+    let runnerServiceFee = isNight ? 250.0 : (category.basePrice > 0 ? category.basePrice : 150.0);
+
+    // Multi-vehicle delivery fee computation
+    const vType = String(details.vehicleType || '').toLowerCase();
+    const parsedDropLat = dropLatitude ? parseFloat(dropLatitude) : null;
+    const parsedDropLng = dropLongitude ? parseFloat(dropLongitude) : null;
+    const parsedPickLat = parseFloat(pickupLatitude);
+    const parsedPickLng = parseFloat(pickupLongitude);
+
+    const distKm = (parsedPickLat && parsedPickLng && parsedDropLat && parsedDropLng)
+      ? calculateDistanceKm(parsedPickLat, parsedPickLng, parsedDropLat, parsedDropLng)
+      : 5;
+
+    if (category.slug === 'goods-auto-booking') {
+      if (vType.includes('commercial') || vType.includes('truck') || vType.includes('3 ton') || vType.includes('eicher') || vType.includes('407')) {
+        runnerServiceFee = Math.max(750, Math.round(750 + distKm * 30));
+      } else if (vType.includes('ace') || vType.includes('chota') || vType.includes('tempo') || vType.includes('bolero') || vType.includes('1 ton')) {
+        runnerServiceFee = Math.max(450, Math.round(450 + distKm * 22));
+      } else {
+        // 3-Wheeler Goods Auto default (Ape / Maxima - 500kg)
+        runnerServiceFee = Math.max(220, Math.round(220 + distKm * 18));
+      }
+
+      // Add helper fees if requested
+      if (details.helpers && Number(details.helpers) > 0) {
+        runnerServiceFee += Number(details.helpers) * 200;
+      }
+
+      if (isNight) runnerServiceFee += 100; // Night cargo allowance
+    } else if (category.slug === 'genie-pickup-drop' || category.slug === 'local-genie') {
+      if (vType.includes('car') || vType.includes('sedan') || vType.includes('4-wheeler')) {
+        runnerServiceFee = Math.max(120, Math.round(120 + distKm * 15));
+      } else {
+        runnerServiceFee = Math.max(40, Math.round(40 + distKm * 10));
+      }
+      if (isNight) runnerServiceFee += 50;
+    }
 
     const bookingNumber = `SOS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const startOtp = generate4DigitOtp();
