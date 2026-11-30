@@ -741,6 +741,29 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                 </div>
               </div>
 
+              {/* Delivery Fulfillment Model (Especially for Home Makers & Product Sellers) */}
+              <div className="pt-3 border-t border-slate-700/80 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-bold text-slate-300">
+                    Order Delivery &amp; Fulfillment Model
+                  </label>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800">
+                    Logistics
+                  </span>
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  <div className="p-3 rounded-2xl bg-slate-900 border border-sky-700/60 flex items-start gap-2.5">
+                    <span className="text-xl">🛵</span>
+                    <div>
+                      <span className="font-extrabold text-white block">ShortEdge Auto-Dispatch (Local Genie Runners)</span>
+                      <p className="text-[11px] text-slate-400 leading-snug">
+                        Ideal for Home Makers &amp; Crafters! You only pack the item at home. When you tap "Package Ready", our app automatically assigns the nearest 2-wheeler runner to collect and deliver it to your customer.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Social Channels & Portfolios (Share with Customers) */}
               <div className="pt-3 border-t border-slate-700/80 space-y-3">
                 <div>

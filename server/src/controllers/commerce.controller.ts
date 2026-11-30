@@ -3,7 +3,8 @@ import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { generate4DigitOtp } from '../services/otp';
 import { WhatsAppService } from '../services/whatsapp';
-import { OrderStatus, SubStatus, SubFrequency, Role } from '../types';
+import { OrderStatus, SubStatus, SubFrequency, Role, DispatchStatus } from '../types';
+import { emitRealtimeEvent } from '../lib/socket';
 
 // =============================================================================
 // 1. PRODUCT CATALOG (Vendor & Customer)
@@ -197,6 +198,137 @@ export async function updateOrderStatus(req: AuthenticatedRequest, res: Response
         ...updated,
         items: JSON.parse(updated.items)
       }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getMyOrders(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
+    let where: any = {};
+    if (req.user.role === Role.USER) {
+      where.customerId = req.user.userId;
+    } else {
+      const vendor = await prisma.vendorProfile.findUnique({ where: { userId: req.user.userId } });
+      if (vendor) {
+        where.vendorId = vendor.id;
+      } else {
+        where.customerId = req.user.userId;
+      }
+    }
+
+    const orders = await prisma.commerceOrder.findMany({
+      where,
+      include: {
+        vendor: { select: { id: true, businessName: true, address: true, city: true, user: { select: { phone: true } } } },
+        customer: { select: { id: true, name: true, phone: true } }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    return res.json({
+      success: true,
+      orders: orders.map(o => ({
+        ...o,
+        items: JSON.parse(o.items)
+      }))
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || req.user.role !== Role.VENDOR) {
+      return res.status(403).json({ success: false, error: 'Only vendors can dispatch delivery runners' });
+    }
+
+    const { id } = req.params;
+    const order = await prisma.commerceOrder.findUnique({
+      where: { id },
+      include: { customer: true, vendor: { include: { user: true } } }
+    });
+
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found' });
+
+    const vendor = order.vendor;
+    if (vendor.userId !== req.user.userId) {
+      return res.status(403).json({ success: false, error: 'You are not the vendor for this order' });
+    }
+
+    // Find category for Local Genie pickup & drop runner
+    const genieCategory = await prisma.serviceCategory.findFirst({
+      where: { slug: { in: ['local-genie', 'genie-pickup-drop'] } }
+    });
+
+    if (!genieCategory) {
+      return res.status(404).json({ success: false, error: 'Local Genie delivery runner category not found' });
+    }
+
+    const startOtp = generate4DigitOtp();
+    const endOtp = order.deliveryOtp || generate4DigitOtp();
+    const bookingNumber = `GENIE-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const itemsParsed = JSON.parse(order.items);
+    const itemsSummary = itemsParsed.map((i: any) => `${i.qty}x ${i.name}`).join(', ');
+
+    // Create a live dispatch in Engine A for 2-wheeler runners
+    const dispatch = await prisma.dispatchBooking.create({
+      data: {
+        bookingNumber,
+        categoryId: genieCategory.id,
+        customerId: order.customerId,
+        status: DispatchStatus.REQUESTED,
+        pickupLatitude: vendor.latitude,
+        pickupLongitude: vendor.longitude,
+        pickupAddress: `${vendor.businessName}, ${vendor.address}`,
+        dropLatitude: order.deliveryLat,
+        dropLongitude: order.deliveryLng,
+        dropAddress: order.deliveryAddress,
+        requestDetails: JSON.stringify({
+          commerceOrderId: order.id,
+          orderNumber: order.orderNumber,
+          pickupShopName: vendor.businessName,
+          customerName: order.customer.name,
+          vendorPhone: vendor.user?.phone,
+          customerPhone: order.customer.phone,
+          items: itemsSummary,
+          instructions: 'Pick up packed parcel from Home Maker / Shop and deliver safely to customer.'
+        }),
+        startOtp,
+        endOtp,
+        runnerServiceFee: order.deliveryFee > 0 ? order.deliveryFee : 45.0,
+        totalAmount: order.deliveryFee > 0 ? order.deliveryFee : 45.0,
+        paymentMode: 'PREPAID'
+      }
+    });
+
+    // Update commerce order status to OUT_FOR_DELIVERY
+    await prisma.commerceOrder.update({
+      where: { id: order.id },
+      data: { status: OrderStatus.OUT_FOR_DELIVERY }
+    });
+
+    // Broadcast instant siren to all online runners in the city
+    emitRealtimeEvent('vendors:online', 'dispatch:new', {
+      id: dispatch.id,
+      bookingNumber: dispatch.bookingNumber,
+      category: genieCategory.slug,
+      pickupAddress: dispatch.pickupAddress,
+      dropAddress: dispatch.dropAddress,
+      runnerFee: dispatch.runnerServiceFee
+    });
+
+    return res.json({
+      success: true,
+      message: 'Local Genie 2-Wheeler Delivery Runner auto-dispatched successfully!',
+      dispatchId: dispatch.id,
+      bookingNumber: dispatch.bookingNumber,
+      startOtp
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });

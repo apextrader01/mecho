@@ -255,8 +255,8 @@ export default function VendorHomePage() {
             activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">🥛</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.dailyTab || 'Daily'}</span>
+          <span className="text-xl">📦</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Orders &amp; Subs</span>
         </button>
 
         <button

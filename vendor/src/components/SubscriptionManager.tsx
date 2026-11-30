@@ -12,19 +12,47 @@ import {
   KeyRound,
   FileCheck2,
   Camera,
-  MapPin
+  MapPin,
+  Package,
+  Bike,
+  Sparkles,
+  Phone,
+  ArrowRight,
+  AlertCircle
 } from 'lucide-react';
 
 export default function SubscriptionManager() {
   const { vendor, t } = useVendorAuth();
+  const [activeSubTab, setActiveSubTab] = useState<'orders' | 'subscriptions'>('orders');
+
+  // Commerce Product Orders State
+  const [orders, setOrders] = useState<any[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [dispatchingOrder, setDispatchingOrder] = useState<string | null>(null);
+  const [dispatchSuccessMsg, setDispatchSuccessMsg] = useState<string | null>(null);
+
+  // Subscriptions State
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [subsLoading, setSubsLoading] = useState(true);
   const [deliveryOtps, setDeliveryOtps] = useState<Record<string, string>>({});
-  const [deliveryFiles, setDeliveryFiles] = useState<Record<string, File | null>>({});
+
+  const loadOrders = async () => {
+    try {
+      setOrdersLoading(true);
+      const res = await vendorApiRequest('/commerce/orders/my');
+      if (res.success && res.orders) {
+        setOrders(res.orders);
+      }
+    } catch (err) {
+      console.warn('Failed to load vendor commerce orders:', err);
+    } finally {
+      setOrdersLoading(false);
+    }
+  };
 
   const loadSubscriptions = async () => {
     try {
-      setLoading(true);
+      setSubsLoading(true);
       const res = await vendorApiRequest('/commerce/subscriptions/my');
       if (res.success && res.subscriptions) {
         setSubscriptions(res.subscriptions);
@@ -32,25 +60,58 @@ export default function SubscriptionManager() {
     } catch (err) {
       console.error('Error fetching subscriptions:', err);
     } finally {
-      setLoading(false);
+      setSubsLoading(false);
     }
   };
 
   useEffect(() => {
+    loadOrders();
     loadSubscriptions();
   }, [vendor]);
 
+  // Vendor Action: Call Local Genie 2-Wheeler Delivery Runner
+  const handleDispatchRunner = async (orderId: string) => {
+    try {
+      setDispatchingOrder(orderId);
+      setDispatchSuccessMsg(null);
+      const res = await vendorApiRequest(`/commerce/orders/${orderId}/dispatch-runner`, {
+        method: 'POST'
+      });
+
+      if (res.success) {
+        setDispatchSuccessMsg(`🛵 Local Genie 2-Wheeler Runner Dispatched! (Booking #${res.bookingNumber || 'LIVE'}). Runner is arriving to pick up the parcel.`);
+        loadOrders();
+      } else {
+        alert(res.error || 'Failed to dispatch delivery runner');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Failed to dispatch delivery runner');
+    } finally {
+      setDispatchingOrder(null);
+    }
+  };
+
+  // Vendor Action: Mark Order as Preparing / Packed
+  const handleUpdateOrderStatus = async (orderId: string, status: string) => {
+    try {
+      const res = await vendorApiRequest(`/commerce/orders/${orderId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+      if (res.success) {
+        loadOrders();
+      }
+    } catch (err: any) {
+      alert(err.message || 'Failed to update order status');
+    }
+  };
+
   const handleLogDelivery = async (subId: string) => {
     const otp = deliveryOtps[subId] || '';
-    const file = deliveryFiles[subId];
-
     try {
       const formData = new FormData();
       formData.append('status', 'DELIVERED');
       formData.append('otp', otp);
-      if (file) {
-        formData.append('proofPhoto', file);
-      }
 
       const res = await vendorApiRequest(`/commerce/subscriptions/${subId}/log`, {
         method: 'POST',
@@ -68,100 +129,269 @@ export default function SubscriptionManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      {/* Top Header & Section Selector */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
-            Daily Water & Dairy Subscribers ({subscriptions.length})
+          <h3 className="font-extrabold text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <span>Product Orders &amp; Daily Deliveries</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800">
+              Engine C
+            </span>
           </h3>
-          <p className="text-xs text-slate-500">
-            Log morning deliveries with 4-digit OTP or doorstep photo proof
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Manage incoming orders for homemade pickles, crafts, cakes &amp; daily water/dairy subscribers
           </p>
+        </div>
+
+        {/* Sub-Tab Selector Chips */}
+        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <button
+            onClick={() => setActiveSubTab('orders')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              activeSubTab === 'orders'
+                ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>Store Orders ({orders.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveSubTab('subscriptions')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              activeSubTab === 'subscriptions'
+                ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            <span>Daily Subs ({subscriptions.length})</span>
+          </button>
         </div>
       </div>
 
-      {loading ? (
-        <div className="space-y-3">
-          {[1, 2].map(i => (
-            <div key={i} className="h-32 bg-slate-100 rounded-2xl animate-pulse"></div>
-          ))}
+      {/* Success Banner */}
+      {dispatchSuccessMsg && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs flex items-center gap-2.5 animate-in fade-in duration-150">
+          <Bike className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span className="font-semibold">{dispatchSuccessMsg}</span>
         </div>
-      ) : subscriptions.length === 0 ? (
-        <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-          No subscribers registered under your store yet.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {subscriptions.map((sub) => {
-            const isWater = sub.product?.unit?.toLowerCase().includes('can');
+      )}
 
-            return (
-              <div
-                key={sub.id}
-                className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
-                        isWater ? 'bg-sky-100 text-sky-600' : 'bg-emerald-100 text-emerald-600'
-                      }`}>
-                        {isWater ? <Droplet className="w-5 h-5" /> : <Milk className="w-5 h-5" />}
+      {/* ============================================================== */}
+      {/* 1. PRODUCT ORDERS TAB (Pickles, Crafts, Cakes, Pots, Kirana)  */}
+      {/* ============================================================== */}
+      {activeSubTab === 'orders' && (
+        <div className="space-y-3">
+          {ordersLoading ? (
+            <div className="space-y-3">
+              {[1, 2].map(i => (
+                <div key={i} className="h-36 bg-slate-100 dark:bg-slate-800 rounded-3xl animate-pulse" />
+              ))}
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">
+              <Package className="w-10 h-10 text-slate-400 mx-auto opacity-50" />
+              <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">No Orders Received Yet</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                When customers order your homemade pickles, handcrafted pots, cakes, or store items, they will appear here. You can pack them and 1-tap dispatch a Local Genie bike runner!
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {orders.map((ord) => {
+                const isOutForDelivery = ord.status === 'OUT_FOR_DELIVERY';
+                const isDelivered = ord.status === 'DELIVERED';
+
+                return (
+                  <div
+                    key={ord.id}
+                    className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between transition-colors space-y-4"
+                  >
+                    <div>
+                      {/* Order Header */}
+                      <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs font-black text-slate-800 dark:text-slate-200">
+                              #{ord.orderNumber}
+                            </span>
+                            <span className="text-[10px] text-slate-400">• {new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                          <h4 className="font-extrabold text-sm text-slate-900 dark:text-white mt-0.5">
+                            Customer: {ord.customer?.name}
+                          </h4>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <Phone className="w-3 h-3 text-sky-500" />
+                            <span>{ord.customer?.phone}</span>
+                          </p>
+                        </div>
+
+                        <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                          isDelivered
+                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
+                            : isOutForDelivery
+                            ? 'bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-800 animate-pulse'
+                            : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                        }`}>
+                          {isOutForDelivery ? '🛵 Runner Dispatched' : ord.status}
+                        </span>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-400">#{sub.subNumber}</span>
-                        <h4 className="font-extrabold text-sm text-slate-900">
-                          {sub.product?.name}
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          Qty: <strong>{sub.quantityPerDelivery} {sub.product?.unit}</strong> ({sub.timeSlot})
+
+                      {/* Items List */}
+                      <div className="py-2.5 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                          Ordered Items:
+                        </span>
+                        {(ord.items || []).map((it: any, idx: number) => (
+                          <div key={idx} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
+                            <span className="font-medium">{it.qty}x {it.name}</span>
+                            <span className="font-mono font-bold">₹{it.total || it.price * it.qty}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Delivery Address */}
+                      <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 text-xs space-y-1">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                          Drop Address:
+                        </span>
+                        <p className="text-slate-800 dark:text-slate-200 font-medium flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5" />
+                          <span>{ord.deliveryAddress}</span>
+                        </p>
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700 text-[11px]">
+                          <span className="text-slate-500 dark:text-slate-400">Total: <strong className="text-slate-900 dark:text-white font-mono">₹{ord.totalAmount}</strong></span>
+                          <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{ord.paymentMode} ({ord.paymentStatus || 'PAID'})</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Delivery & Fulfillment Actions */}
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                      {!isDelivered && !isOutForDelivery && (
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDispatchRunner(ord.id)}
+                            disabled={dispatchingOrder === ord.id}
+                            className="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-md shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                          >
+                            <Bike className="w-4 h-4" />
+                            <span>{dispatchingOrder === ord.id ? 'Dispatching...' : '🛵 Package Ready — Call Local Genie Runner'}</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {isOutForDelivery && (
+                        <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs text-sky-800 dark:text-sky-300 flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <Bike className="w-4 h-4 text-sky-500 animate-bounce" />
+                            <span className="font-bold">Runner on the way to collect &amp; deliver</span>
+                          </div>
+                          <span className="font-mono text-[10px] font-black text-slate-500">OTP: {ord.deliveryOtp}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 2. DAILY SUBSCRIPTIONS TAB (Water Jars & Dairy Milk Packets)  */}
+      {/* ============================================================== */}
+      {activeSubTab === 'subscriptions' && (
+        <div className="space-y-3">
+          {subsLoading ? (
+            <div className="space-y-3">
+              {[1, 2].map(i => (
+                <div key={i} className="h-32 bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse" />
+              ))}
+            </div>
+          ) : subscriptions.length === 0 ? (
+            <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+              No daily morning subscribers registered under your store yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {subscriptions.map((sub) => {
+                const isWater = sub.product?.unit?.toLowerCase().includes('can');
+
+                return (
+                  <div
+                    key={sub.id}
+                    className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
+                            isWater ? 'bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-300' : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300'
+                          }`}>
+                            {isWater ? <Droplet className="w-5 h-5" /> : <Milk className="w-5 h-5" />}
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-bold text-slate-400">#{sub.subNumber}</span>
+                            <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                              {sub.product?.name}
+                            </h4>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              Qty: <strong>{sub.quantityPerDelivery} {sub.product?.unit}</strong> ({sub.timeSlot})
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                          {sub.status}
+                        </span>
+                      </div>
+
+                      <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 text-xs mb-3 space-y-1">
+                        <p className="text-slate-800 dark:text-slate-200 font-semibold">
+                          Customer: {sub.customer?.name} ({sub.customer?.phone})
+                        </p>
+                        <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-emerald-600" />
+                          <span>{sub.deliveryAddress}</span>
                         </p>
                       </div>
                     </div>
 
-                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      {sub.status}
-                    </span>
+                    {/* Log Delivery Form */}
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          pattern="[0-9]*"
+                          maxLength={4}
+                          placeholder="Delivery OTP"
+                          value={deliveryOtps[sub.id] || ''}
+                          onChange={(e) =>
+                            setDeliveryOtps({ ...deliveryOtps, [sub.id]: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })
+                          }
+                          className="w-32 font-mono text-center text-xs font-bold px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        />
+                        <button
+                          onClick={() => handleLogDelivery(sub.id)}
+                          className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Log Today's Delivery</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="bg-slate-50 rounded-2xl p-3 text-xs mb-3 space-y-1">
-                    <p className="text-slate-800 font-semibold">
-                      Customer: {sub.customer?.name} ({sub.customer?.phone})
-                    </p>
-                    <p className="text-slate-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-600" />
-                      <span>{sub.deliveryAddress}</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Log Delivery Form */}
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      pattern="[0-9]*"
-                      maxLength={4}
-                      placeholder="Delivery OTP"
-                      value={deliveryOtps[sub.id] || ''}
-                      onChange={(e) =>
-                        setDeliveryOtps({ ...deliveryOtps, [sub.id]: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })
-                      }
-                      className="w-32 font-mono text-center text-xs font-bold px-2 py-2 rounded-xl border border-slate-200"
-                    />
-                    <button
-                      onClick={() => handleLogDelivery(sub.id)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Log Today's Delivery</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

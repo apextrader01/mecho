@@ -93,12 +93,12 @@ export const SHORTEDGE_SERVICES: ServiceDefinition[] = [
   },
   {
     id: 'local-genie',
-    name: 'Local Genie (Pickup & Drop Courier)',
-    emoji: '📦',
-    badge: 'Instant Runner',
+    name: 'Local Genie (Delivery Runner & Bike Courier)',
+    emoji: '🛵',
+    badge: 'Delivery Rider / Runner',
     engine: 'instant',
-    description: 'Point-to-point intracity courier for keys, office documents, chargers, lunch tiffins, and parcels',
-    typicalFee: '₹50 Base'
+    description: 'Earn per delivery trip! 2-Wheeler pickup & drop for homemade food, pickles, cakes, crafts, parcels & tiffins',
+    typicalFee: '₹40-80 / Trip'
   },
   {
     id: 'goods-auto-booking',

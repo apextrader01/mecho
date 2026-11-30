@@ -4,6 +4,8 @@ import {
   createProduct,
   createOrder,
   updateOrderStatus,
+  getMyOrders,
+  dispatchLocalGenieForOrder,
   createSubscription,
   getMySubscriptions,
   logSubscriptionDelivery,
@@ -20,8 +22,10 @@ router.get('/products', getProducts);
 router.post('/products', requireAuth, requireRole(Role.VENDOR), upload.single('image'), createProduct);
 
 // Orders
+router.get('/orders/my', requireAuth, getMyOrders);
 router.post('/orders', requireAuth, createOrder);
 router.patch('/orders/:id/status', requireAuth, requireRole(Role.VENDOR), upload.single('proofPhoto'), updateOrderStatus);
+router.post('/orders/:id/dispatch-runner', requireAuth, requireRole(Role.VENDOR), dispatchLocalGenieForOrder);
 
 // Subscriptions
 router.post('/subscriptions', requireAuth, createSubscription);
