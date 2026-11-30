@@ -102,6 +102,25 @@ export default function SubscriptionManager() {
     }
   };
 
+  // Restaurant Action: Accept Kitchen Order & Set Cooking Timer
+  const handleAcceptKitchen = async (orderId: string, prepMinutes: number) => {
+    try {
+      setDispatchSuccessMsg(null);
+      const res = await vendorApiRequest(`/commerce/orders/${orderId}/kitchen-accept`, {
+        method: 'POST',
+        body: JSON.stringify({ prepMinutes })
+      });
+      if (res.success) {
+        setDispatchSuccessMsg(`👨‍🍳 Kitchen accepted order! Cooking timer set to ${prepMinutes} mins. Customer notified live on app.`);
+        loadOrders();
+      } else {
+        alert(res.error || 'Failed to accept order');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Failed to accept order');
+    }
+  };
+
   // Vendor Action: Mark Order as Preparing / Packed
   const handleUpdateOrderStatus = async (orderId: string, status: string) => {
     try {
@@ -256,9 +275,27 @@ export default function SubscriptionManager() {
                           Ordered Items:
                         </span>
                         {(ord.items || []).map((it: any, idx: number) => (
-                          <div key={idx} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
-                            <span className="font-medium">{it.qty}x {it.name}</span>
-                            <span className="font-mono font-bold">₹{it.total || it.price * it.qty}</span>
+                          <div key={idx} className="space-y-0.5">
+                            <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
+                              <span className="font-medium flex items-center gap-1.5">
+                                {it.isNonVeg ? (
+                                  <span className="w-2.5 h-2.5 rounded-xs border border-red-600 flex items-center justify-center shrink-0">
+                                    <span className="w-1 h-1 rounded-full bg-red-600"></span>
+                                  </span>
+                                ) : it.isVeg ? (
+                                  <span className="w-2.5 h-2.5 rounded-xs border border-emerald-600 flex items-center justify-center shrink-0">
+                                    <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
+                                  </span>
+                                ) : null}
+                                <span>{it.qty}x {it.name}</span>
+                              </span>
+                              <span className="font-mono font-bold">₹{it.total || it.price * it.qty}</span>
+                            </div>
+                            {it.notes && (
+                              <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold italic pl-4">
+                                Note: &ldquo;{it.notes}&rdquo;
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -280,7 +317,55 @@ export default function SubscriptionManager() {
                     </div>
 
                     {/* Delivery & Fulfillment Actions */}
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      {/* Kitchen Prep Workflow (Zomato / Swiggy Style) */}
+                      {!isDelivered && !isOutForDelivery && ord.status === 'PLACED' && (
+                        <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 space-y-2">
+                          <div className="flex items-center justify-between text-xs font-black text-amber-900 dark:text-amber-200">
+                            <span className="flex items-center gap-1.5">
+                              <span className="text-sm">🔔</span>
+                              <span>ACCEPT TO COOK (KITCHEN TIMER):</span>
+                            </span>
+                            <span className="text-[10px] text-amber-700 dark:text-amber-400 font-mono">Zomato Flow</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            {[15, 25, 35].map(mins => (
+                              <button
+                                key={mins}
+                                type="button"
+                                onClick={() => handleAcceptKitchen(ord.id, mins)}
+                                className="py-2 px-1 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 text-white font-extrabold text-[11px] shadow-sm active:scale-95 transition-all"
+                              >
+                                ⏱️ {mins} Mins
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {!isDelivered && !isOutForDelivery && ord.status === 'PREPARING' && (
+                        <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 space-y-2">
+                          <div className="flex items-center justify-between text-xs font-black text-emerald-900 dark:text-emerald-200">
+                            <span className="flex items-center gap-1.5">
+                              <span className="text-sm">🍳</span>
+                              <span>CHEF IS PREPARING FOOD IN KITCHEN</span>
+                            </span>
+                            <span className="text-[10px] bg-emerald-200/80 dark:bg-emerald-900 px-2 py-0.5 rounded-full font-mono">
+                              Cooking Active
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDispatchRunner(ord.id, 'bike', 'Hot Food Parcel - Keep Insulated & Upright')}
+                            disabled={dispatchingOrder === ord.id}
+                            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 text-white font-black text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                          >
+                            <Bike className="w-4 h-4" />
+                            <span>{dispatchingOrder === ord.id ? 'Calling Delivery Runner...' : '📦 Food Packed — Call Delivery Runner (Bike)'}</span>
+                          </button>
+                        </div>
+                      )}
+
                       {!isDelivered && !isOutForDelivery && (
                         <div className="flex flex-col sm:flex-row gap-2">
                           <button
@@ -290,10 +375,10 @@ export default function SubscriptionManager() {
                               setDispatchModalOrder(ord);
                             }}
                             disabled={dispatchingOrder === ord.id}
-                            className="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-md shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                            className="flex-1 py-2 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-slate-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
                           >
-                            <Truck className="w-4 h-4" />
-                            <span>{dispatchingOrder === ord.id ? 'Dispatching...' : '📦 Package Ready — Select Delivery Vehicle'}</span>
+                            <Truck className="w-3.5 h-3.5 text-sky-500" />
+                            <span>Select Other Vehicle (Car / Auto / Truck)</span>
                           </button>
                         </div>
                       )}

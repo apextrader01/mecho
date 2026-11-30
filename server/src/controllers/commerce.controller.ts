@@ -79,6 +79,81 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
 }
 
 // =============================================================================
+// 1.1 RESTAURANTS & HOT FOOD DELIVERY (Zomato / Swiggy Discovery)
+// =============================================================================
+
+export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { lat, lng } = req.query;
+    const userLat = lat ? parseFloat(lat as string) : null;
+    const userLng = lng ? parseFloat(lng as string) : null;
+
+    // Find all restaurants offering food delivery
+    const vendors = await prisma.vendorProfile.findMany({
+      where: {
+        categories: { contains: 'food-delivery' },
+        isOnline: true
+      },
+      include: {
+        products: {
+          where: { inStock: true },
+          include: { category: true }
+        },
+        user: { select: { phone: true } }
+      }
+    });
+
+    const restaurants = vendors.map(v => {
+      let distanceKm = 2.4;
+      if (userLat && userLng && v.latitude && v.longitude) {
+        distanceKm = parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1));
+      }
+      const estTimeMinutes = Math.max(15, Math.round(15 + distanceKm * 3));
+
+      return {
+        id: v.id,
+        businessName: v.businessName,
+        description: v.description,
+        address: v.address,
+        city: v.city,
+        rating: v.rating || 4.7,
+        reviewCount: v.reviewCount || 150,
+        distanceKm,
+        deliveryTime: `${estTimeMinutes}-${estTimeMinutes + 10} mins`,
+        latitude: v.latitude,
+        longitude: v.longitude,
+        phone: v.user?.phone,
+        products: v.products.map(p => {
+          const desc = (p.description || '').toLowerCase();
+          const nameLower = p.name.toLowerCase();
+          const isNonVeg = desc.includes('non-veg') || desc.includes('chicken') || desc.includes('mutton') || desc.includes('kebab') || nameLower.includes('chicken') || nameLower.includes('mutton');
+          const isEgg = desc.includes('egg') || nameLower.includes('egg');
+          const isVeg = !isNonVeg && !isEgg;
+
+          return {
+            id: p.id,
+            name: p.name,
+            nameHi: p.nameHi,
+            description: p.description,
+            price: p.price,
+            unit: p.unit,
+            imageUrl: p.imageUrl,
+            isVeg,
+            isNonVeg,
+            isEgg,
+            category: p.category.name
+          };
+        })
+      };
+    });
+
+    return res.json({ success: true, restaurants });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+// =============================================================================
 // 2. COMMERCE ORDERS (Kirana & Store Checkout)
 // =============================================================================
 
@@ -133,6 +208,22 @@ export async function createOrder(req: AuthenticatedRequest, res: Response) {
         vendor: { select: { businessName: true, user: { select: { phone: true } } } },
         customer: { select: { name: true, phone: true } }
       }
+    });
+
+    // Real-time notification to the restaurant / vendor phone
+    emitRealtimeEvent(`vendor:${vendorId}`, 'order:new', {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      customerName: order.customer.name,
+      items: itemsList,
+      totalAmount: order.totalAmount,
+      deliveryAddress: order.deliveryAddress
+    });
+    emitRealtimeEvent('vendors:online', 'order:new', {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      vendorId,
+      totalAmount: order.totalAmount
     });
 
     return res.status(201).json({
@@ -199,6 +290,53 @@ export async function updateOrderStatus(req: AuthenticatedRequest, res: Response
         ...updated,
         items: JSON.parse(updated.items)
       }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function acceptKitchenOrder(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || req.user.role !== Role.VENDOR) {
+      return res.status(403).json({ success: false, error: 'Only restaurant vendors can accept kitchen orders' });
+    }
+
+    const { id } = req.params;
+    const { prepMinutes = 20 } = req.body;
+
+    const order = await prisma.commerceOrder.findUnique({
+      where: { id },
+      include: { customer: true, vendor: true }
+    });
+
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found' });
+    if (order.vendor.userId !== req.user.userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized to manage this order' });
+    }
+
+    const updated = await prisma.commerceOrder.update({
+      where: { id },
+      data: { status: OrderStatus.PREPARING }
+    });
+
+    // Notify customer in real-time
+    emitRealtimeEvent('orders:update', 'order:status_update', {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: OrderStatus.PREPARING,
+      prepMinutes: Number(prepMinutes),
+      restaurantName: order.vendor.businessName
+    });
+
+    return res.json({
+      success: true,
+      message: `Kitchen accepted order #${order.orderNumber}. Chef is cooking (${prepMinutes} mins).`,
+      order: {
+        ...updated,
+        items: JSON.parse(updated.items)
+      },
+      prepMinutes
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });

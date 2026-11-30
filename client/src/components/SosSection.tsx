@@ -51,7 +51,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
   const [prescriptionPhoto, setPrescriptionPhoto] = useState<string | null>(null);
 
   // 4. Local Genie State
-  const [genieVehicle, setGenieVehicle] = useState<'bike' | 'car'>('bike');
+  const [genieVehicle, setGenieVehicle] = useState<'bike' | 'car' | 'auto' | 'tata_ace' | 'pickup'>('bike');
   const [genieItem, setGenieItem] = useState('Home keys & Laptop charger');
   const [genieDropAddress, setGenieDropAddress] = useState('Koramangala 5th Block, Bangalore');
   const [genieRecipientPhone, setGenieRecipientPhone] = useState('+91 9876543210');
@@ -734,53 +734,91 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
                   Select Delivery Vehicle
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setGenieVehicle('bike')}
-                    className={`p-3 rounded-2xl border text-left transition-all ${
-                      genieVehicle === 'bike'
-                        ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl">🛵</span>
-                      <span className="text-xs font-black text-amber-700 font-mono">From ₹40</span>
-                    </div>
-                    <div className="font-extrabold text-xs text-slate-900 mt-1.5">2-Wheeler Bike</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">Up to 20 kg • Keys, Tiffins, Pickles & Documents</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setGenieVehicle('car')}
-                    className={`p-3 rounded-2xl border text-left transition-all ${
-                      genieVehicle === 'car'
-                        ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl">🚗</span>
-                      <span className="text-xs font-black text-amber-700 font-mono">From ₹120</span>
-                    </div>
-                    <div className="font-extrabold text-xs text-slate-900 mt-1.5">Car Boot Delivery</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">Up to 100 kg • Fragile Cakes, Clay Pots, Rainproof</div>
-                  </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[
+                    {
+                      id: 'bike' as const,
+                      emoji: '🛵',
+                      name: '2-Wheeler Bike',
+                      sub: 'Up to 20 kg',
+                      fee: '₹40',
+                      bestFor: 'Keys, Documents, Dabbas, Pickles'
+                    },
+                    {
+                      id: 'car' as const,
+                      emoji: '🚗',
+                      name: 'Car Boot Delivery',
+                      sub: 'Up to 100 kg',
+                      fee: '₹120',
+                      bestFor: 'Fragile Cakes, Clay Pots, Rainproof'
+                    },
+                    {
+                      id: 'auto' as const,
+                      emoji: '🛺',
+                      name: '3-Wheeler Goods Auto',
+                      sub: 'Up to 500 kg',
+                      fee: '₹220',
+                      bestFor: 'Paint Cans, Medium Pots, Boxes'
+                    },
+                    {
+                      id: 'tata_ace' as const,
+                      emoji: '🚚',
+                      name: 'Tata Ace (Chota Hathi)',
+                      sub: 'Up to 1,000 kg',
+                      fee: '₹450',
+                      bestFor: 'Steel Pipes, Hardware, Shifting'
+                    },
+                    {
+                      id: 'pickup' as const,
+                      emoji: '🚛',
+                      name: 'Pickup / Maxi Truck',
+                      sub: 'Up to 2,500 kg',
+                      fee: '₹750',
+                      bestFor: 'Industrial Steel, Bulk Wholesale'
+                    }
+                  ].map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setGenieVehicle(v.id)}
+                      className={`p-2.5 rounded-2xl border text-left transition-all ${
+                        genieVehicle === v.id
+                          ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xl">{v.emoji}</span>
+                        <span className="text-xs font-black text-amber-700 font-mono">From {v.fee}</span>
+                      </div>
+                      <div className="font-extrabold text-xs text-slate-900 mt-1">{v.name}</div>
+                      <div className="text-[10px] text-slate-500">{v.sub}</div>
+                      <div className="text-[9px] text-amber-800 font-medium mt-0.5 bg-amber-100/60 px-1 py-0.5 rounded">
+                        {v.bestFor}
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  What should the runner pick up?
+                  What should the runner / driver pick up?
                 </label>
                 <input
                   type="text"
                   required
                   value={genieItem}
                   onChange={(e) => setGenieItem(e.target.value)}
-                  placeholder="e.g. Forgotten house keys, laptop charger, signed paperwork"
+                  placeholder={
+                    genieVehicle === 'tata_ace' || genieVehicle === 'pickup'
+                      ? 'e.g. Steel pipes, 6 boxes of tiles, timber planks'
+                      : genieVehicle === 'auto'
+                      ? 'e.g. 4 paint buckets (20L), 2 clay pots, hardware'
+                      : genieVehicle === 'car'
+                      ? 'e.g. 2-tier celebration cake, delicate ceramic pots'
+                      : 'e.g. Homemade pickle jar, keys, laptop charger, documents'
+                  }
                   className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
@@ -823,8 +861,15 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-100 text-slate-700 text-xs">
-                Base Fee: <strong>₹50</strong> for first 3 km + ₹12/km thereafter. Verified with 4-digit pickup & drop OTPs.
+              <div className="p-3 rounded-xl bg-slate-100 text-slate-700 text-xs flex items-center justify-between">
+                <span>
+                  Base Rate: <strong>
+                    {genieVehicle === 'pickup' ? '₹750' : genieVehicle === 'tata_ace' ? '₹450' : genieVehicle === 'auto' ? '₹220' : genieVehicle === 'car' ? '₹120' : '₹40'}
+                  </strong> • Verified with 4-digit pickup & drop OTPs
+                </span>
+                <span className="font-mono text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  Live GPS
+                </span>
               </div>
 
               <button

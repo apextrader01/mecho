@@ -101,7 +101,13 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
 
       if (isNight) runnerServiceFee += 100; // Night cargo allowance
     } else if (category.slug === 'genie-pickup-drop' || category.slug === 'local-genie') {
-      if (vType.includes('car') || vType.includes('sedan') || vType.includes('4-wheeler')) {
+      if (vType.includes('heavy') || vType.includes('commercial') || vType.includes('pickup') || vType.includes('3 ton') || vType.includes('eicher')) {
+        runnerServiceFee = Math.max(750, Math.round(750 + distKm * 30));
+      } else if (vType.includes('tata_ace') || vType.includes('ace') || vType.includes('tempo') || vType.includes('chota') || vType.includes('1 ton')) {
+        runnerServiceFee = Math.max(450, Math.round(450 + distKm * 22));
+      } else if (vType.includes('auto') || vType.includes('3w') || vType.includes('3-wheeler') || vType.includes('ape')) {
+        runnerServiceFee = Math.max(220, Math.round(220 + distKm * 18));
+      } else if (vType.includes('car') || vType.includes('sedan') || vType.includes('4-wheeler')) {
         runnerServiceFee = Math.max(120, Math.round(120 + distKm * 15));
       } else {
         runnerServiceFee = Math.max(40, Math.round(40 + distKm * 10));

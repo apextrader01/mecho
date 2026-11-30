@@ -255,6 +255,24 @@ async function main() {
     }
   });
 
+  const catFood = await prisma.serviceCategory.create({
+    data: {
+      slug: 'food-delivery',
+      name: 'Restaurants & Hot Food Delivery',
+      nameHi: 'रेस्टोरेंट व गरमा-गरम खाना',
+      description: 'Order fresh biryani, dosas, thalis, burgers, rolls & meals with 25-30 min delivery',
+      icon: 'UtensilsCrossed',
+      engineType: EngineType.ENGINE_C_COMMERCE,
+      basePrice: 35.0,
+      pricingUnit: 'per_order',
+      metadata: JSON.stringify({
+        cuisines: ['Biryani & Kebabs', 'South Indian Tiffin', 'North Indian Thali', 'Burgers & Fast Food'],
+        avgDeliveryMin: 25
+      }),
+      sortOrder: 12
+    }
+  });
+
   // 4. Multi-Engine Verified Vendors
   // Vendor 1: Sharma Quick Rescue & Highway Fuel Runner
   const vUser1 = await prisma.user.create({
@@ -404,6 +422,228 @@ async function main() {
       unit: 'litre',
       inStock: true
     }
+  });
+
+  // =========================================================================
+  // RESTAURANTS & HOT FOOD DELIVERY VENDORS (Zomato / Swiggy Model)
+  // =========================================================================
+  
+  // Restaurant 1: Ambur Star Biryani & Kebabs
+  const vUserBiryani = await prisma.user.create({
+    data: {
+      name: 'Syed Ambur',
+      phone: '+919844455566',
+      email: 'biryani.star@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'en'
+    }
+  });
+
+  const vendorBiryani = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserBiryani.id,
+      businessName: 'Ambur Star Biryani & Kebabs',
+      businessType: 'RESTAURANT',
+      categories: 'food-delivery',
+      description: 'Authentic wood-fire dum biryani, juicy kebabs, tandoor starters & parottas',
+      address: '100 Feet Road, Indiranagar, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9716,
+      longitude: 77.6410,
+      serviceRadiusKm: 8.0,
+      isOnline: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.8,
+      reviewCount: 342
+    }
+  });
+
+  await prisma.product.createMany({
+    data: [
+      {
+        vendorId: vendorBiryani.id,
+        categoryId: catFood.id,
+        name: 'Hyderabadi Chicken Dum Biryani',
+        nameHi: 'हैदराबादी चिकन दम बिरयानी',
+        description: 'Slow-cooked aromatic basmati rice with tender spiced chicken pieces, served with mirchi ka salan & raita. (Non-Veg)',
+        price: 240.0,
+        unit: 'Serves 1-2',
+        inStock: true
+      },
+      {
+        vendorId: vendorBiryani.id,
+        categoryId: catFood.id,
+        name: 'Paneer Tikka Dum Biryani',
+        nameHi: 'पनीर टिक्का दम बिरयानी',
+        description: 'Fragrant saffron basmati rice layered with charcoal grilled spiced paneer cubes and caramelized onions. (Pure Veg)',
+        price: 210.0,
+        unit: 'Serves 1-2',
+        inStock: true
+      },
+      {
+        vendorId: vendorBiryani.id,
+        categoryId: catFood.id,
+        name: 'Crispy Chicken 65 Kebab Plate',
+        nameHi: 'चिकन 65 कबाब प्लेट',
+        description: 'Golden fried boneless chicken tossed with curry leaves, green chillies & spicy masala. (Non-Veg)',
+        price: 180.0,
+        unit: '8 Pcs',
+        inStock: true
+      },
+      {
+        vendorId: vendorBiryani.id,
+        categoryId: catFood.id,
+        name: 'Butter Naan & Paneer Butter Masala Combo',
+        nameHi: 'बटर नान व पनीर बटर मसाला कॉम्बो',
+        description: '2 fluffy tandoori butter naans paired with rich creamy makhani paneer gravy. (Veg)',
+        price: 170.0,
+        unit: '1 Combo Meal',
+        inStock: true
+      }
+    ]
+  });
+
+  // Restaurant 2: Sri Udupi Grand Pure Veg
+  const vUserUdupi = await prisma.user.create({
+    data: {
+      name: 'Shankar Bhat',
+      phone: '+919855566677',
+      email: 'udupi.grand@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'en'
+    }
+  });
+
+  const vendorUdupi = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserUdupi.id,
+      businessName: 'Sri Udupi Grand Pure Veg',
+      businessType: 'RESTAURANT',
+      categories: 'food-delivery',
+      description: 'Crispy butter dosas, soft idlis, filter coffee & authentic South Indian meals',
+      address: 'CMH Road, Indiranagar, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9785,
+      longitude: 77.6382,
+      serviceRadiusKm: 7.0,
+      isOnline: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.7,
+      reviewCount: 512
+    }
+  });
+
+  await prisma.product.createMany({
+    data: [
+      {
+        vendorId: vendorUdupi.id,
+        categoryId: catFood.id,
+        name: 'Mysore Masala Butter Dosa',
+        nameHi: 'मैसूर मसाला बटर डोसा',
+        description: 'Crisp golden fermented crepe smeared with spicy red garlic chutney and potato masala, served with 3 chutneys. (Pure Veg)',
+        price: 95.0,
+        unit: '1 Plate',
+        inStock: true
+      },
+      {
+        vendorId: vendorUdupi.id,
+        categoryId: catFood.id,
+        name: 'Ghee Podi Button Idli & Crispy Vada',
+        nameHi: 'घी पोडी इडली व वड़ा कॉम्बो',
+        description: 'Mini steamed idlis tossed in pure desi ghee & gun-powder podi, paired with 1 crunchy medu vada. (Pure Veg)',
+        price: 85.0,
+        unit: 'Combo Plate',
+        inStock: true
+      },
+      {
+        vendorId: vendorUdupi.id,
+        categoryId: catFood.id,
+        name: 'Special South Indian Thali Meals',
+        nameHi: 'स्पेशल साउथ इंडियन थाली',
+        description: 'Rice, Sambar, Rasam, 2 Sabzi Poriyal, Curd, Appalam, Pickle and Payasam sweet. (Pure Veg)',
+        price: 140.0,
+        unit: 'Full Thali',
+        inStock: true
+      },
+      {
+        vendorId: vendorUdupi.id,
+        categoryId: catFood.id,
+        name: 'Traditional Kumbakonam Degree Coffee',
+        nameHi: 'ट्रेडिशनल फ़िल्टर कॉफ़ी',
+        description: 'Authentic South Indian chicory-brewed hot frothy filter coffee. (Veg)',
+        price: 35.0,
+        unit: '1 Cup',
+        inStock: true
+      }
+    ]
+  });
+
+  // Restaurant 3: The Burger Club & Fries
+  const vUserBurger = await prisma.user.create({
+    data: {
+      name: 'Karan Mehra',
+      phone: '+919866677788',
+      email: 'burgerclub.local@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'en'
+    }
+  });
+
+  const vendorBurger = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserBurger.id,
+      businessName: 'The Burger Club & Fries',
+      businessType: 'RESTAURANT',
+      categories: 'food-delivery',
+      description: 'Gourmet smashed burgers, loaded peri-peri cheesy fries & thick milkshakes',
+      address: '12th Main Road, HAL 2nd Stage, Indiranagar, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9698,
+      longitude: 77.6355,
+      serviceRadiusKm: 8.0,
+      isOnline: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.6,
+      reviewCount: 218
+    }
+  });
+
+  await prisma.product.createMany({
+    data: [
+      {
+        vendorId: vendorBurger.id,
+        categoryId: catFood.id,
+        name: 'Crispy Crunchy Chicken Burger',
+        nameHi: 'क्रिस्पी चिकन बर्गर',
+        description: 'Deep fried spiced chicken patty topped with fresh iceberg lettuce, melted cheese & house sauce. (Non-Veg)',
+        price: 160.0,
+        unit: '1 Burger',
+        inStock: true
+      },
+      {
+        vendorId: vendorBurger.id,
+        categoryId: catFood.id,
+        name: 'Farmhouse Veggie Supreme Burger',
+        nameHi: 'वेज सुप्रीम बर्गर',
+        description: 'Crispy herb potato & corn patty with cheddar cheese slice, sliced tomatoes & creamy mayo. (Veg)',
+        price: 130.0,
+        unit: '1 Burger',
+        inStock: true
+      },
+      {
+        vendorId: vendorBurger.id,
+        categoryId: catFood.id,
+        name: 'Peri-Peri Loaded Cheesy Fries',
+        nameHi: 'पेरी पेरी चीज़ी फ्राइज़',
+        description: 'Crispy golden french fries dusted with spicy peri peri mix and smothered in warm melted cheese. (Veg)',
+        price: 99.0,
+        unit: 'Large Tub',
+        inStock: true
+      }
+    ]
   });
 
   // 6. Active Sample Data across Engines

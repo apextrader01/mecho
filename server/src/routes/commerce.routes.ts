@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import {
   getProducts,
+  getRestaurants,
   createProduct,
   createOrder,
   updateOrderStatus,
+  acceptKitchenOrder,
   getMyOrders,
   dispatchLocalGenieForOrder,
   createSubscription,
@@ -17,14 +19,16 @@ import { Role } from '../types';
 
 const router = Router();
 
-// Catalog
+// Catalog & Food Restaurants
 router.get('/products', getProducts);
+router.get('/restaurants', getRestaurants);
 router.post('/products', requireAuth, requireRole(Role.VENDOR), upload.single('image'), createProduct);
 
-// Orders
+// Orders & Kitchen Operations
 router.get('/orders/my', requireAuth, getMyOrders);
 router.post('/orders', requireAuth, createOrder);
 router.patch('/orders/:id/status', requireAuth, requireRole(Role.VENDOR), upload.single('proofPhoto'), updateOrderStatus);
+router.post('/orders/:id/kitchen-accept', requireAuth, requireRole(Role.VENDOR), acceptKitchenOrder);
 router.post('/orders/:id/dispatch-runner', requireAuth, requireRole(Role.VENDOR), dispatchLocalGenieForOrder);
 
 // Subscriptions

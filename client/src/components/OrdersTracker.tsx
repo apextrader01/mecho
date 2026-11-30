@@ -17,7 +17,11 @@ import {
   Phone,
   RefreshCw,
   Star,
-  Camera
+  Camera,
+  Bike,
+  UtensilsCrossed,
+  MapPin,
+  Package
 } from 'lucide-react';
 import { VerifiedReviewModal } from './VerifiedReviewModal';
 import { io } from 'socket.io-client';
@@ -31,34 +35,50 @@ interface OrdersTrackerProps {
 
 export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
   const { user, t, lang } = useAuth();
+  const [activeTab, setActiveTab] = useState<'food' | 'sos'>('food');
   const [dispatches, setDispatches] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [reviewTarget, setReviewTarget] = useState<any | null>(null);
   const [partnerLocations, setPartnerLocations] = useState<Record<string, { lat: number; lng: number }>>({});
 
-  const loadDispatches = async () => {
+  const loadAllData = async () => {
     try {
       setLoading(true);
-      const res = await apiRequest('/dispatch/my');
-      if (res.success && res.dispatches) {
-        setDispatches(res.dispatches);
+      const [dispRes, ordRes] = await Promise.all([
+        apiRequest('/dispatch/my'),
+        apiRequest('/commerce/orders/my')
+      ]);
+      if (dispRes.success && dispRes.dispatches) {
+        setDispatches(dispRes.dispatches);
+      }
+      if (ordRes.success && ordRes.orders) {
+        setOrders(ordRes.orders);
+        // If has orders and no dispatches, default to food tab
+        if (ordRes.orders.length > 0 && (!dispRes.dispatches || dispRes.dispatches.length === 0)) {
+          setActiveTab('food');
+        } else if (dispRes.dispatches?.length > 0 && (!ordRes.orders || ordRes.orders.length === 0)) {
+          setActiveTab('sos');
+        }
       }
     } catch (err) {
-      console.error('Error fetching my dispatches:', err);
+      console.error('Error fetching orders & dispatches:', err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadDispatches();
-    const interval = setInterval(loadDispatches, 25000); // Fallback sync every 25s
+    loadAllData();
+    const interval = setInterval(loadAllData, 20000); // Polling sync every 20s
     const socket = io('/', { transports: ['websocket', 'polling'] });
     if (user?.id) {
       socket.emit('join:user', user.id);
     }
-    socket.on('dispatch:updated', () => loadDispatches());
-    socket.on('quote:new', () => loadDispatches());
+    socket.on('dispatch:updated', () => loadAllData());
+    socket.on('order:status_update', () => loadAllData());
+    socket.on('order:new', () => loadAllData());
+    socket.on('quote:new', () => loadAllData());
     socket.on('dispatch:location', (data: { dispatchId: string; lat: number; lng: number }) => {
       if (data?.dispatchId) {
         setPartnerLocations((prev) => ({
@@ -105,7 +125,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
         </div>
 
         <button
-          onClick={loadDispatches}
+          onClick={loadAllData}
           className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold flex items-center gap-1"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -113,19 +133,186 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
         </button>
       </div>
 
-      {loading && dispatches.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2].map(i => (
-            <div key={i} className="h-40 bg-slate-100 rounded-3xl animate-pulse"></div>
-          ))}
-        </div>
-      ) : dispatches.length === 0 ? (
-        <div className="p-10 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
-          No dispatches yet. Use the top SOS buttons for fuel or roadside puncture assistance!
-        </div>
-      ) : (
+      {/* Sub-Tab Selector: Food Orders vs SOS Dispatches */}
+      <div className="flex items-center gap-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('food')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
+            activeTab === 'food'
+              ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+          }`}
+        >
+          <UtensilsCrossed className="w-3.5 h-3.5" />
+          <span>🍔 Food &amp; Store Orders ({orders.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('sos')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
+            activeTab === 'sos'
+              ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+          }`}
+        >
+          <Bike className="w-3.5 h-3.5" />
+          <span>⚡ SOS Dispatches ({dispatches.length})</span>
+        </button>
+      </div>
+
+      {/* ============================================================== */}
+      {/* 1. FOOD & RESTAURANT ORDERS (Zomato / Swiggy Tracking Card)    */}
+      {/* ============================================================== */}
+      {activeTab === 'food' && (
         <div className="space-y-4">
-          {dispatches.map((dispatch) => {
+          {loading && orders.length === 0 ? (
+            <div className="space-y-3">
+              {[1, 2].map(i => (
+                <div key={i} className="h-40 bg-slate-100 rounded-3xl animate-pulse"></div>
+              ))}
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="p-10 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500 space-y-2">
+              <div className="text-3xl">🍔</div>
+              <h4 className="font-bold text-sm text-slate-800">No Food Orders Active</h4>
+              <p className="max-w-xs mx-auto">
+                Explore local biryani spots, dosas, thalis, and burgers to track kitchen cooking and live runner delivery here!
+              </p>
+            </div>
+          ) : (
+            orders.map(ord => {
+              const isPlaced = ord.status === 'PLACED';
+              const isPreparing = ord.status === 'PREPARING';
+              const isOut = ord.status === 'OUT_FOR_DELIVERY';
+              const isDelivered = ord.status === 'DELIVERED';
+              const currentStep = isDelivered ? 4 : isOut ? 3 : isPreparing ? 2 : 1;
+
+              return (
+                <div
+                  key={ord.id}
+                  className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-black text-slate-800">
+                          #{ord.orderNumber}
+                        </span>
+                        <span className="text-[10px] text-slate-400">• {new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      </div>
+                      <h3 className="font-extrabold text-base text-slate-900 mt-0.5">
+                        {ord.vendor?.businessName || 'Restaurant / Kitchen'}
+                      </h3>
+                    </div>
+
+                    <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                      isDelivered
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        : isOut
+                        ? 'bg-blue-100 text-blue-800 border-blue-300 animate-pulse'
+                        : isPreparing
+                        ? 'bg-amber-100 text-amber-800 border-amber-300 animate-pulse'
+                        : 'bg-orange-100 text-orange-800 border-orange-300'
+                    }`}>
+                      {isDelivered
+                        ? '✅ Delivered'
+                        : isOut
+                        ? '🛵 Runner on the Way'
+                        : isPreparing
+                        ? '🍳 Chef Cooking in Kitchen'
+                        : '⏳ Sent to Restaurant'}
+                    </span>
+                  </div>
+
+                  {/* Zomato-Style Live 4-Stage Stepper */}
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                      <span className={currentStep >= 1 ? 'text-orange-600 font-black' : ''}>1. Placed</span>
+                      <span className={currentStep >= 2 ? 'text-orange-600 font-black' : ''}>2. Kitchen Prep</span>
+                      <span className={currentStep >= 3 ? 'text-orange-600 font-black' : ''}>3. On The Way</span>
+                      <span className={currentStep >= 4 ? 'text-emerald-600 font-black' : ''}>4. Delivered</span>
+                    </div>
+                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden flex">
+                      <div
+                        className="bg-gradient-to-r from-orange-500 to-amber-500 h-full transition-all duration-500 rounded-full"
+                        style={{ width: `${(currentStep / 4) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Delivery OTP Card */}
+                  {!isDelivered && (
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <KeyRound className="w-5 h-5 text-amber-600 shrink-0" />
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Delivery Verification OTP (Give when food arrives):
+                          </span>
+                          <span className="font-mono text-xl font-black text-amber-800 tracking-widest">
+                            {ord.deliveryOtp}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-1 rounded-xl font-bold">
+                        Keep Ready
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Items Summary */}
+                  <div className="space-y-1 text-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Dishes in this order:
+                    </span>
+                    {(ord.items || []).map((it: any, idx: number) => (
+                      <div key={idx} className="flex justify-between text-slate-700">
+                        <span className="font-medium">{it.qty}x {it.name}</span>
+                        <span className="font-mono font-bold">₹{it.total || it.price * it.qty}</span>
+                      </div>
+                    ))}
+                    <div className="pt-2 border-t border-slate-100 flex justify-between font-black text-sm text-slate-900">
+                      <span>Total Amount</span>
+                      <span className="font-mono text-orange-600">₹{ord.totalAmount} ({ord.paymentMode})</span>
+                    </div>
+                  </div>
+
+                  {/* Address & Restaurant Contact */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <div className="flex items-center gap-1.5 text-slate-500 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                      <span className="truncate">{ord.deliveryAddress}</span>
+                    </div>
+                    {ord.vendor?.user?.phone && (
+                      <a
+                        href={`tel:${ord.vendor.user.phone}`}
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 shrink-0"
+                      >
+                        <Phone className="w-3 h-3 text-emerald-600" />
+                        <span>Call Restaurant</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 2. SOS EMERGENCY DISPATCHES                                    */}
+      {/* ============================================================== */}
+      {activeTab === 'sos' && (
+        <div className="space-y-4">
+          {dispatches.length === 0 ? (
+            <div className="p-10 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+              No active emergency dispatches right now. Use the top SOS buttons for fuel or roadside puncture assist!
+            </div>
+          ) : (
+            dispatches.map((dispatch) => {
             const badge = getStatusBadge(dispatch.status);
             const isFuel = dispatch.category?.slug === 'emergency-fuel';
 
@@ -329,9 +516,10 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                 )}
               </div>
             );
-          })}
-        </div>
-      )}
+          })
+        )}
+      </div>
+    )}
 
       {reviewTarget && (
         <VerifiedReviewModal
@@ -341,7 +529,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
           targetId={reviewTarget.id}
           serviceName={reviewTarget.category?.name || 'On-Demand Service'}
           vendorName={reviewTarget.vendor?.businessName || 'ShortEdge Partner'}
-          onSuccess={loadDispatches}
+          onSuccess={loadAllData}
         />
       )}
     </div>

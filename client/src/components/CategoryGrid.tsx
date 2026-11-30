@@ -101,7 +101,10 @@ const CANONICAL_SERVICES = [
   { id: '12', slug: 'acting-drivers', name: 'Acting Drivers on Call', nameHi: 'ड्राइवर ऑन कॉल (प्रति घंटा)', icon: 'UserCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: 'Verified drivers for personal manual/automatic cars for city, night & outstation' },
   { id: '13', slug: 'emergency-pharmacy', name: 'Pharmacy & Medicine Delivery', nameHi: 'दवाइयाँ होम डिलीवरी', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines and healthcare supplies delivered in 30 mins' },
 
-  // --- 2. MADE FROM HOME & CLOUD KITCHEN (🍱) ---
+  // --- 2. RESTAURANTS & HOT FOOD DELIVERY (🍔) ---
+  { id: '30', slug: 'food-delivery', name: 'Restaurants & Hot Food Delivery', nameHi: 'रेस्टोरेंट व गरमा-गरम खाना', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_COMMERCE', basePrice: 35, description: 'Order biryani, dosas, thalis, burgers & meals from local restaurants with 25-30 min delivery' },
+
+  // --- 3. MADE FROM HOME & CLOUD KITCHEN (🍱) ---
   { id: '14', slug: 'home-tiffin-dabba', name: 'Daily Home-Cooked Tiffins & Dabbas', nameHi: 'घर का बना टिफिन व डब्बा', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_SUBSCRIPTION', basePrice: 120, description: 'Pure hygienic vegetarian & home-style meals delivered daily for lunch & dinner' },
   { id: '15', slug: 'home-bakes-cakes', name: 'Custom Home Bakes & Designer Cakes', nameHi: 'होममेड डिजाइनर केक व पेस्ट्री', icon: 'Cake', engineType: 'ENGINE_B_QUOTE', basePrice: 0, description: 'Fresh artisanal birthday cakes, sourdough & celebration pastries from local home bakers' },
   { id: '16', slug: 'homemade-pickles-snacks', name: 'Traditional Homemade Pickles & Podis', nameHi: 'पारंपरिक घर का बना अचार व पोडी', icon: 'UtensilsCrossed', engineType: 'ENGINE_C_COMMERCE', basePrice: 150, description: 'Authentic small-batch podis, cold-pressed oils, organic ghee & grandmother pickles' },
@@ -222,6 +225,9 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         'emergency-fuel', 'local-genie', 'goods-auto-booking', 'acting-drivers', 'emergency-pharmacy'
       ];
       if (!homeSlugs.includes(cat.slug)) return false;
+    } else if (activeEngineFilter === 'FOOD') {
+      const foodSlugs = ['food-delivery', 'home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks'];
+      if (!foodSlugs.includes(cat.slug)) return false;
     } else if (activeEngineFilter === 'HOMEMADE') {
       const homemadeSlugs = ['home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks', 'handmade-home-products'];
       if (!homemadeSlugs.includes(cat.slug)) return false;
@@ -403,6 +409,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {[
             { id: 'ALL', label: `🌟 All (${categories.length})` },
+            { id: 'FOOD', label: '🍔 Restaurants & Food' },
             { id: 'HOME', label: '🛠️ Home & Repair' },
             { id: 'HOMEMADE', label: '🍱 Made From Home' },
             { id: 'WEDDING', label: '💍 Weddings & Events' },

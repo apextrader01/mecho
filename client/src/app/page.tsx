@@ -14,6 +14,7 @@ import ProfileDrawer from '../components/ProfileDrawer';
 import InstallAppBanner from '../components/InstallAppBanner';
 import CityAreaModal from '../components/CityAreaModal';
 import PermissionsPromptModal from '../components/PermissionsPromptModal';
+import FoodDeliveryModal from '../components/FoodDeliveryModal';
 import {
   FileText,
   ShoppingBag,
@@ -44,6 +45,7 @@ export default function HomePage() {
   const [authModalOpen, setAuthModalOpenState] = useState(false);
   const [profileDrawerOpen, setProfileDrawerOpenState] = useState(false);
   const [cityModalOpen, setCityModalOpenState] = useState(false);
+  const [foodModalOpen, setFoodModalOpenState] = useState(false);
 
   // Desktop Mobile Simulator View Toggle
   const [isMobilePreview, setIsMobilePreview] = useState(false);
@@ -58,6 +60,7 @@ export default function HomePage() {
   const authModalOpenRef = useRef(authModalOpen);
   const profileDrawerOpenRef = useRef(profileDrawerOpen);
   const cityModalOpenRef = useRef(cityModalOpen);
+  const foodModalOpenRef = useRef(foodModalOpen);
   const chatOpenRef = useRef(chatOpen);
 
   activeTabRef.current = activeTab;
@@ -65,6 +68,7 @@ export default function HomePage() {
   authModalOpenRef.current = authModalOpen;
   profileDrawerOpenRef.current = profileDrawerOpen;
   cityModalOpenRef.current = cityModalOpen;
+  foodModalOpenRef.current = foodModalOpen;
   chatOpenRef.current = chatOpen;
 
   const setActiveTab = (tab: string) => {
@@ -109,6 +113,13 @@ export default function HomePage() {
     }
   };
 
+  const setFoodModalOpen = (open: boolean) => {
+    setFoodModalOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'food' }, '', window.location.pathname);
+    }
+  };
+
   // Capacitor Native Back Button & Browser Swipe Back Navigation Handler
   useEffect(() => {
     let backListenerHandle: any = null;
@@ -117,6 +128,10 @@ export default function HomePage() {
       try {
         const { App } = await import('@capacitor/app');
         backListenerHandle = await App.addListener('backButton', ({ canGoBack }) => {
+          if (foodModalOpenRef.current) {
+            setFoodModalOpenState(false);
+            return;
+          }
           if (sosModalRef.current) {
             setSosModalState(null);
             return;
@@ -156,7 +171,9 @@ export default function HomePage() {
 
     // Standard Browser / WebView Gesture Swipe Back (popstate)
     const handlePopState = () => {
-      if (sosModalRef.current) {
+      if (foodModalOpenRef.current) {
+        setFoodModalOpenState(false);
+      } else if (sosModalRef.current) {
         setSosModalState(null);
       } else if (chatOpenRef.current) {
         setChatOpenState(false);
@@ -212,6 +229,8 @@ export default function HomePage() {
       setRfqPreselectedCategory(category.slug);
       setRfqPreselectedTitle(`${category.name} - Request for Quotations`);
       setActiveTab('quotes');
+    } else if (category.slug === 'food-delivery') {
+      setFoodModalOpen(true);
     } else if (category.slug === 'kirana-grocery') {
       setCommerceInitialSubTab('catalog');
       setTriggerSubModal(false);
@@ -548,6 +567,13 @@ export default function HomePage() {
       <CityAreaModal
         isOpen={cityModalOpen}
         onClose={() => setCityModalOpen(false)}
+      />
+
+      {/* Zomato / Swiggy Style Food & Restaurant Delivery Modal */}
+      <FoodDeliveryModal
+        isOpen={foodModalOpen}
+        onClose={() => setFoodModalOpen(false)}
+        onOrderPlaced={() => setActiveTab('orders')}
       />
 
       <PermissionsPromptModal />
