@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { PHASE1_CITIES, CityHub, findCityByName } from '../lib/cities';
 import { compressImageFile } from '../lib/compressImage';
+import { detectDeviceLocation, LocationData } from '../lib/location';
 import {
   MapPin,
   Search,
@@ -31,6 +32,8 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
   const [areaSearch, setAreaSearch] = useState('');
   const [landmark, setLandmark] = useState('');
   const [locating, setLocating] = useState(false);
+  const [detectedLoc, setDetectedLoc] = useState<LocationData | null>(null);
+  const [locError, setLocError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -53,51 +56,26 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
     onComplete();
   };
 
-  const handleDetectGps = () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported on this browser.');
-      return;
-    }
+  const handleDetectGps = async () => {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        let detectedCity = selectedCity.name;
-        let detectedArea = selectedArea;
-        let detectedAddress = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-
-        try {
-          const resp = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`
-          );
-          if (resp.ok) {
-            const data = await resp.json();
-            const addr = data.address || {};
-            detectedCity =
-              addr.city || addr.town || addr.state_district || addr.county || selectedCity.name;
-            detectedArea =
-              addr.suburb || addr.neighbourhood || addr.road || addr.village || detectedCity;
-            detectedAddress = `${detectedArea}, ${detectedCity}`;
-          }
-        } catch {}
-
-        setUserCoords({
-          lat,
-          lng,
-          address: detectedAddress,
-          city: detectedCity,
-          area: detectedArea
-        });
-        setLocating(false);
-        onComplete();
-      },
-      () => {
-        setLocating(false);
-        alert('Could not access GPS. Please pick your city & locality below.');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+    setLocError(null);
+    try {
+      const loc = await detectDeviceLocation();
+      setDetectedLoc(loc);
+      setUserCoords(loc);
+      const matchedCity = findCityByName(loc.city);
+      if (matchedCity) {
+        setSelectedCity(matchedCity);
+      }
+      setSelectedArea(loc.area);
+      if (!landmark) {
+        setLandmark(loc.address);
+      }
+    } catch (err: any) {
+      setLocError('Could not access device GPS. Please check location permissions.');
+    } finally {
+      setLocating(false);
+    }
   };
 
   return (
@@ -208,14 +186,78 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-black text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg"
-              >
-                <span>Next: Choose Your City &amp; Locality</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {/* 1-Tap Current Location GPS Fetcher */}
+              <div className="p-4 rounded-2xl bg-orange-50/90 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Navigation className={`w-4 h-4 text-orange-600 dark:text-orange-400 ${locating ? 'animate-spin' : ''}`} />
+                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                      Live Delivery Location
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDetectGps}
+                    disabled={locating}
+                    className="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-[11px] shadow-sm flex items-center gap-1.5 active:scale-95 transition-all"
+                  >
+                    <span>{locating ? 'Detecting GPS...' : '📍 Fetch Current Location'}</span>
+                  </button>
+                </div>
+
+                {detectedLoc ? (
+                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/80 text-xs flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-extrabold text-emerald-900 dark:text-emerald-200">
+                        {detectedLoc.address}
+                      </p>
+                      <p className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                        ✓ High accuracy GPS coordinates locked for instant doorstep dispatches &amp; deliveries
+                      </p>
+                    </div>
+                  </div>
+                ) : locError ? (
+                  <p className="text-[11px] text-red-600 font-bold">{locError}</p>
+                ) : (
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    Auto-detects your current neighborhood so fuel runners, mechanics, and food couriers reach you immediately.
+                  </p>
+                )}
+              </div>
+
+              {detectedLoc ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserCoords(detectedLoc);
+                      onComplete();
+                    }}
+                    className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Confirm &amp; Start Exploring</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                  >
+                    <span>Or Choose City Manually</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-black text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <span>Next: Choose Your City &amp; Locality</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -231,10 +273,31 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
                     disabled={locating}
                     className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700"
                   >
-                    <Navigation className="w-3.5 h-3.5" />
-                    <span>{locating ? 'Detecting...' : 'Use GPS Location'}</span>
+                    <Navigation className={`w-3.5 h-3.5 ${locating ? 'animate-spin' : ''}`} />
+                    <span>{locating ? 'Detecting GPS...' : '📍 Use GPS Location'}</span>
                   </button>
                 </div>
+
+                {detectedLoc && (
+                  <div className="mb-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-xs flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 truncate">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="font-extrabold text-emerald-900 dark:text-emerald-200 truncate">
+                        GPS Locked: {detectedLoc.address}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserCoords(detectedLoc);
+                        onComplete();
+                      }}
+                      className="px-3 py-1 rounded-lg bg-emerald-600 text-white font-black text-xs shrink-0 hover:bg-emerald-500 shadow-sm"
+                    >
+                      Use &amp; Enter
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {PHASE1_CITIES.map((c) => {

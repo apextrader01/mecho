@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { detectDeviceLocation } from '../lib/location';
 import ThemeAndFontToggle from './ThemeAndFontToggle';
@@ -43,7 +43,7 @@ export default function CustomerAccountView({
   onNavigateTab,
   onOpenChat
 }: CustomerAccountViewProps) {
-  const { user, logout, updateProfile, userCoords, setUserCoords, lang, setLang, t } = useAuth();
+  const { user, logout, updateProfile, refreshUser, userCoords, setUserCoords, lang, setLang, t } = useAuth();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -52,7 +52,28 @@ export default function CustomerAccountView({
   const [detectingGps, setDetectingGps] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [showWallet, setShowWallet] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+
+  const fetchLiveWallet = async () => {
+    try {
+      const token = localStorage.getItem('shortedge_token');
+      if (!token) return;
+      const res = await fetch('/api/wallet', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success && data.wallet) {
+        setWalletBalance(data.wallet.balance);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch wallet:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchLiveWallet();
+  }, [showWallet, user?.id]);
 
   const currentLang = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
 
@@ -183,7 +204,7 @@ export default function CustomerAccountView({
             <span>ShortEdge Pay Balance</span>
           </div>
           <div className="text-2xl sm:text-3xl font-black mt-1">
-            ₹{user?.walletBalance !== undefined ? user.walletBalance.toFixed(2) : '0.00'}
+            ₹{walletBalance !== null ? walletBalance.toFixed(2) : (user?.walletBalance !== undefined ? user.walletBalance.toFixed(2) : '0.00')}
           </div>
           <span className="text-[11px] text-orange-100">Instant checkout • Zero bank OTP friction</span>
         </div>
@@ -411,7 +432,11 @@ export default function CustomerAccountView({
       {/* Wallet Drawer integration */}
       <WalletDrawer
         isOpen={showWallet}
-        onClose={() => setShowWallet(false)}
+        onClose={() => {
+          setShowWallet(false);
+          fetchLiveWallet();
+          refreshUser();
+        }}
       />
     </div>
   );

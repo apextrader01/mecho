@@ -4,6 +4,7 @@ import prisma from '../config/prisma';
 import { signToken } from '../utils/jwt';
 import { Role, KycStatus } from '../types';
 import { AuthenticatedRequest } from '../middleware/auth';
+import { LedgerService } from '../services/ledger.service';
 
 export async function register(req: Request, res: Response) {
   try {
@@ -165,6 +166,8 @@ export async function login(req: Request, res: Response) {
       email: user.email
     });
 
+    const wallet = await LedgerService.getOrCreateWallet(user.id, user.role === Role.VENDOR ? 'VENDOR' : 'CUSTOMER');
+
     return res.json({
       success: true,
       message: 'Login successful',
@@ -177,6 +180,7 @@ export async function login(req: Request, res: Response) {
         role: user.role,
         preferredLang: user.preferredLang,
         avatarUrl: user.avatarUrl,
+        walletBalance: wallet.balance,
         vendorProfile: user.vendorProfile
       }
     });
@@ -275,6 +279,8 @@ export async function verifyOtp(req: Request, res: Response) {
       email: user.email
     });
 
+    const wallet = await LedgerService.getOrCreateWallet(user.id, 'CUSTOMER');
+
     return res.json({
       success: true,
       message: 'Mobile login successful',
@@ -287,7 +293,8 @@ export async function verifyOtp(req: Request, res: Response) {
         email: user.email,
         role: user.role,
         preferredLang: user.preferredLang,
-        avatarUrl: user.avatarUrl
+        avatarUrl: user.avatarUrl,
+        walletBalance: wallet.balance
       }
     });
   } catch (error: any) {
@@ -354,10 +361,11 @@ export async function getCurrentUser(req: AuthenticatedRequest, res: Response) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    const [dispatchesCount, rfqsCount, subsCount] = await Promise.all([
+    const [dispatchesCount, rfqsCount, subsCount, wallet] = await Promise.all([
       prisma.dispatchBooking.count({ where: { customerId: user.id } }),
       prisma.quotationRequest.count({ where: { customerId: user.id } }),
-      prisma.subscription.count({ where: { customerId: user.id } })
+      prisma.subscription.count({ where: { customerId: user.id } }),
+      LedgerService.getOrCreateWallet(user.id, user.role === Role.VENDOR ? 'VENDOR' : 'CUSTOMER')
     ]);
 
     return res.json({
@@ -370,6 +378,7 @@ export async function getCurrentUser(req: AuthenticatedRequest, res: Response) {
         role: user.role,
         preferredLang: user.preferredLang,
         avatarUrl: user.avatarUrl,
+        walletBalance: wallet.balance,
         vendorProfile: user.vendorProfile,
         stats: {
           dispatchesCount,
