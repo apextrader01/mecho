@@ -4,7 +4,7 @@
   "webDir": "public",
   "appendUserAgent": "ShortEdgeAndroid ShortEdgePartnerApp",
   "server": {
-    "url": "http://130.210.54.26/vendor",
+    "url": "https://shortedge.130.210.54.26.sslip.io/vendor",
     "cleartext": true
   }
 }

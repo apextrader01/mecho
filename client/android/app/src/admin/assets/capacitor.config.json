@@ -4,7 +4,7 @@
   "webDir": "public",
   "appendUserAgent": "ShortEdgeAndroid ShortEdgeAdminApp",
   "server": {
-    "url": "http://130.210.54.26/admin",
+    "url": "https://shortedge.130.210.54.26.sslip.io/admin",
     "cleartext": true
   }
 }

@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'public',
   appendUserAgent: 'ShortEdgeAndroid ShortEdgeCustomerApp',
   server: {
-    url: 'http://130.210.54.26',
+    url: 'https://shortedge.130.210.54.26.sslip.io',
     cleartext: true
   }
 };
