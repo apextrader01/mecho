@@ -652,24 +652,70 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
               </div>
 
               <div>
-                <div className="flex justify-between items-center text-xs font-bold text-slate-300 mb-1">
+                <div className="flex justify-between items-center text-xs font-bold text-slate-300 mb-1.5">
                   <span>Service Dispatch Coverage Radius</span>
-                  <span className="text-orange-400 font-extrabold">{regRadius} km</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-orange-400 font-extrabold text-sm">{regRadius} km</span>
+                    {regRadius <= 10 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        Hyperlocal
+                      </span>
+                    )}
+                    {regRadius > 10 && regRadius <= 30 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                        City Hub
+                      </span>
+                    )}
+                    {regRadius > 30 && regRadius <= 60 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                        Greater Metro (50 km)
+                      </span>
+                    )}
+                    {regRadius > 60 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30">
+                        Intercity / Heavy Cargo (100 km)
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <input
                   type="range"
                   min="3"
-                  max="35"
+                  max="100"
                   step="1"
                   value={regRadius}
                   onChange={(e) => setRegRadius(parseInt(e.target.value))}
-                  className="w-full accent-orange-500 cursor-pointer"
+                  className="w-full accent-orange-500 cursor-pointer h-2 bg-slate-700 rounded-lg"
                 />
-                <div className="flex justify-between text-[10px] text-slate-500">
-                  <span>3 km (Hyperlocal)</span>
-                  <span>15 km (Standard Hub)</span>
-                  <span>35 km (Citywide Express)</span>
+                <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
+                  <span>3 km</span>
+                  <span>15 km (Hub)</span>
+                  <span>35 km (City)</span>
+                  <span>50 km (Metro)</span>
+                  <span className="text-orange-400 font-bold">100 km (Cargo/Intercity)</span>
                 </div>
+
+                {/* Quick 1-Click Radius Presets */}
+                <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto pb-0.5">
+                  <span className="text-[10px] text-slate-400 shrink-0 font-medium">Quick Select:</span>
+                  {[5, 15, 30, 50, 100].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setRegRadius(preset)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                        regRadius === preset
+                          ? 'bg-orange-500 text-white shadow-sm ring-1 ring-orange-400'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                      }`}
+                    >
+                      {preset} km
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
+                  💡 <strong>Recommendation:</strong> Home bakers & bike couriers usually select <strong>5–15 km</strong>. Passenger autos, mini-trucks, and heavy cargo lorries can select <strong>50 km to 100 km</strong> for intercity orders.
+                </p>
               </div>
 
               <div className="pt-2">

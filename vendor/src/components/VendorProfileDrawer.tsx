@@ -716,6 +716,8 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                   <label className="block text-[10px] font-bold text-slate-400 mb-1">Coverage (km)</label>
                   <input
                     type="number"
+                    min="3"
+                    max="100"
                     value={serviceRadiusKm}
                     onChange={(e) => setServiceRadiusKm(parseFloat(e.target.value))}
                     className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold"
@@ -739,6 +741,25 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                     className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold"
                   />
                 </div>
+              </div>
+
+              {/* Quick Preset Buttons */}
+              <div className="flex items-center gap-1.5 pt-1 overflow-x-auto pb-0.5">
+                <span className="text-[10px] text-slate-400 shrink-0 font-medium">Quick Radius:</span>
+                {[5, 15, 30, 50, 100].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setServiceRadiusKm(preset)}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                      serviceRadiusKm === preset
+                        ? 'bg-orange-500 text-white shadow-sm ring-1 ring-orange-400'
+                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700'
+                    }`}
+                  >
+                    {preset} km
+                  </button>
+                ))}
               </div>
 
               {/* Delivery Fulfillment Model (Especially for Home Makers & Product Sellers) */}
