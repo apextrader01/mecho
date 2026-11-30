@@ -13,6 +13,7 @@ import {
   Sparkles,
   Zap,
   Save,
+  Check,
   CheckCircle2,
   AlertCircle,
   LogOut,
@@ -30,6 +31,7 @@ import {
   KycDocEntry,
   detectSpecialtyKey
 } from '../lib/kycRequirements';
+import { SHORTEDGE_SERVICES, ServiceDefinition } from '../lib/services';
 import { PHASE1_CITIES } from '../lib/cities';
 import { detectDeviceLocation } from '../lib/location';
 import ThemeAndFontToggle from './ThemeAndFontToggle';
@@ -68,11 +70,36 @@ export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProp
   const [deliveryModel, setDeliveryModel] = useState<string>(
     (vendor as any)?.deliveryModel || 'shortedge_runner'
   );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    vendor?.categories
+      ? vendor.categories.split(',').map((s: string) => s.trim()).filter(Boolean)
+      : ['emergency-fuel', 'roadside-puncture']
+  );
+  const [catSearch, setCatSearch] = useState('');
+  const [catFilter, setCatFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce' | 'food'>('all');
   const [saving, setSaving] = useState(false);
   const [detectingGps, setDetectingGps] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [submittingKyc, setSubmittingKyc] = useState(false);
   const [kycMsg, setKycMsg] = useState<string | null>(null);
+
+  const toggleCategory = (slug: string) => {
+    setSelectedCategories(prev =>
+      prev.includes(slug) ? prev.filter(id => id !== slug) : [...prev, slug]
+    );
+  };
+
+  const filteredCategories = SHORTEDGE_SERVICES.filter(s => {
+    if (catFilter === 'instant' && s.engine !== 'instant') return false;
+    if (catFilter === 'rfq' && s.engine !== 'rfq') return false;
+    if (catFilter === 'commerce' && s.engine !== 'commerce') return false;
+    if (catFilter === 'food' && s.pillar !== 'food') return false;
+    if (catSearch.trim()) {
+      const q = catSearch.toLowerCase().trim();
+      return s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+    }
+    return true;
+  });
 
   const currentLang = VENDOR_SUPPORTED_LANGUAGES.find(l => l.code === lang) || VENDOR_SUPPORTED_LANGUAGES[0];
 
@@ -100,6 +127,7 @@ export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProp
       businessName,
       city,
       address,
+      categories: selectedCategories.join(', '),
       serviceRadiusKm: Number(serviceRadiusKm),
       dayRunnerFee: Number(dayRunnerFee),
       nightRunnerFee: Number(nightRunnerFee),
@@ -365,6 +393,111 @@ export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProp
                 {preset} km
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Multi-Facility & Services Dispatch Selector (All 32 Canonical Facilities) */}
+        <div className="pt-3 border-t border-slate-800/80 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-orange-400" />
+              <label className="text-xs font-bold text-white block">
+                My Active Facilities &amp; Trades
+              </label>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[10px] font-black">
+                {selectedCategories.length} Active
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedCategories(SHORTEDGE_SERVICES.map(s => s.id))}
+                className="text-[10px] font-bold text-orange-400 hover:underline"
+              >
+                Select All
+              </button>
+              <span className="text-slate-600 text-xs">|</span>
+              <button
+                type="button"
+                onClick={() => setSelectedCategories([])}
+                className="text-[10px] font-bold text-slate-400 hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            You will receive instant sirens, RFQ bids, and orders for all checked facilities within your {serviceRadiusKm} km coverage.
+          </p>
+
+          {/* Search & Fast Filters */}
+          <div className="space-y-2">
+            <input
+              type="text"
+              placeholder="Search 32 facilities (e.g. Fuel, Driver, Auto, AC, Cake, Paint)..."
+              value={catSearch}
+              onChange={(e) => setCatSearch(e.target.value)}
+              className="w-full px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+            <div className="flex flex-wrap items-center gap-1">
+              {[
+                { id: 'all', label: `All (${SHORTEDGE_SERVICES.length})` },
+                { id: 'instant', label: '⚡ Rapid SOS' },
+                { id: 'food', label: '🍔 Food' },
+                { id: 'rfq', label: '📝 Quotes' },
+                { id: 'commerce', label: '🛒 Subs' }
+              ].map(f => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setCatFilter(f.id as any)}
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                    catFilter === f.id
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive Facilities Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1">
+            {filteredCategories.map(svc => {
+              const isActive = selectedCategories.includes(svc.id);
+              return (
+                <div
+                  key={svc.id}
+                  onClick={() => toggleCategory(svc.id)}
+                  className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between text-left select-none ${
+                    isActive
+                      ? 'bg-orange-950/30 border-orange-500 ring-1 ring-orange-500/30 shadow-sm'
+                      : 'bg-slate-800/40 border-slate-700/60 hover:bg-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg shrink-0">{svc.emoji}</span>
+                    <div>
+                      <h4 className="font-extrabold text-xs text-white leading-tight">
+                        {svc.name}
+                      </h4>
+                      <span className="text-[9px] font-bold text-orange-400 uppercase tracking-wider">
+                        {svc.badge}
+                      </span>
+                    </div>
+                  </div>
+                  <div className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all shrink-0 ${
+                    isActive
+                      ? 'bg-orange-500 border-orange-400 text-white'
+                      : 'border-slate-600 bg-slate-900/50'
+                  }`}>
+                    {isActive && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

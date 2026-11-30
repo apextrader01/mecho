@@ -70,7 +70,8 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
     'emergency-fuel',
     'roadside-puncture'
   ]);
-  const [serviceFilter, setServiceFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce'>('all');
+  const [serviceFilter, setServiceFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce' | 'food'>('all');
+  const [serviceSearch, setServiceSearch] = useState('');
 
   // Step 3: Rates & Social Channels
   const [regDayFee, setRegDayFee] = useState(200);
@@ -263,8 +264,15 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   };
 
   const filteredServices = SHORTEDGE_SERVICES.filter(s => {
-    if (serviceFilter === 'all') return true;
-    return s.engine === serviceFilter;
+    if (serviceFilter === 'instant' && s.engine !== 'instant') return false;
+    if (serviceFilter === 'rfq' && s.engine !== 'rfq') return false;
+    if (serviceFilter === 'commerce' && s.engine !== 'commerce') return false;
+    if (serviceFilter === 'food' && s.pillar !== 'food') return false;
+    if (serviceSearch.trim()) {
+      const q = serviceSearch.toLowerCase().trim();
+      return s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+    }
+    return true;
   });
 
   return (
@@ -749,14 +757,35 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                 </div>
               </div>
 
+              {/* Search Bar & Fast Lookup */}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search any of 32 trades (e.g. Fuel, Driver, Auto, AC, Cake, Paint)..."
+                  value={serviceSearch}
+                  onChange={(e) => setServiceSearch(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+                {serviceSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setServiceSearch('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
               {/* Service Filter Chips & Quick Actions */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {[
-                    { id: 'all', label: 'All (11)' },
-                    { id: 'instant', label: '⚡ Rapid SOS' },
-                    { id: 'rfq', label: '📝 Quote Bids' },
-                    { id: 'commerce', label: '🛒 Subscriptions' }
+                    { id: 'all', label: `All (${SHORTEDGE_SERVICES.length})` },
+                    { id: 'instant', label: '⚡ Rapid SOS (8)' },
+                    { id: 'food', label: '🍔 Food & Kitchen (5)' },
+                    { id: 'rfq', label: '📝 Quote Bids (17)' },
+                    { id: 'commerce', label: '🛒 Subs & Stores (2)' }
                   ].map(f => (
                     <button
                       key={f.id}
@@ -764,7 +793,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                       onClick={() => setServiceFilter(f.id as any)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                         serviceFilter === f.id
-                          ? 'bg-slate-700 text-white shadow-sm ring-1 ring-slate-500'
+                          ? 'bg-orange-600 text-white shadow-sm ring-1 ring-orange-400'
                           : 'text-slate-400 hover:text-white bg-slate-800/60'
                       }`}
                     >

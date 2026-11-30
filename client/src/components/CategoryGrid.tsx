@@ -98,6 +98,8 @@ const CANONICAL_SERVICES = [
   { id: '9', slug: 'emergency-fuel', name: 'Highway Fuel Assist & Delivery', nameHi: 'पेट्रोल/डीजल डिलीवरी', icon: 'Fuel', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: '2-5 Litres reach-to-pump petrol or diesel runner directly to your vehicle' },
   { id: '10', slug: 'local-genie', name: 'Local Genie (Pickup & Drop Courier)', nameHi: 'लोकल पार्सल पिकअप व ड्राप', icon: 'PackageCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 50, description: 'Point-to-point courier for documents, keys, chargers, lunch tiffins & packages' },
   { id: '11', slug: 'goods-auto-booking', name: 'Mini-Truck & Goods Auto (Tata Ace)', nameHi: 'छोटा हाथी व लोडिंग ऑटो', icon: 'Truck', engineType: 'ENGINE_A_DISPATCH', basePrice: 350, description: 'Tata Ace (Chota Hathi), Ape Auto 3-Wheeler for house shifting, cargo & furniture' },
+  { id: '31', slug: 'passenger-auto', name: 'Passenger Auto Rickshaw on Call', nameHi: 'ऑटो रिक्शा (मीटर व लोकल सवारी)', icon: 'Car', engineType: 'ENGINE_A_DISPATCH', basePrice: 30, description: 'Local passenger auto-rickshaw on call for daily city commute, errands & railway station' },
+  { id: '32', slug: 'heavy-commercial-truck', name: 'Heavy Commercial Truck (Tata 407 / 14ft)', nameHi: 'भारी मालवाहक ट्रक व आइशर', icon: 'Truck', engineType: 'ENGINE_A_DISPATCH', basePrice: 750, description: 'Tata 407 / 14ft Eicher for heavy steel, timber, industrial materials & commercial loads' },
   { id: '12', slug: 'acting-drivers', name: 'Acting Drivers on Call', nameHi: 'ड्राइवर ऑन कॉल (प्रति घंटा)', icon: 'UserCheck', engineType: 'ENGINE_A_DISPATCH', basePrice: 150, description: 'Verified drivers for personal manual/automatic cars for city, night & outstation' },
   { id: '13', slug: 'emergency-pharmacy', name: 'Pharmacy & Medicine Delivery', nameHi: 'दवाइयाँ होम डिलीवरी', icon: 'Pill', engineType: 'ENGINE_A_DISPATCH', basePrice: 60, description: 'Prescription medicines and healthcare supplies delivered in 30 mins' },
 
@@ -336,7 +338,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       openSosModal('pharmacy');
     } else if (cat.slug === 'local-genie' || cat.slug === 'genie-pickup-drop') {
       openSosModal('genie');
-    } else if (cat.slug === 'goods-auto-booking') {
+    } else if (cat.slug === 'goods-auto-booking' || cat.slug === 'passenger-auto' || cat.slug === 'heavy-commercial-truck') {
       openSosModal('truck');
     } else if (cat.slug === 'acting-drivers') {
       openSosModal('driver');
