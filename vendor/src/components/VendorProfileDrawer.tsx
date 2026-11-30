@@ -28,7 +28,8 @@ import {
   ExternalLink,
   Upload,
   Check,
-  FileText
+  FileText,
+  Compass
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 import {
@@ -39,6 +40,8 @@ import {
 } from '../lib/kycRequirements';
 import { PHASE1_CITIES } from '../lib/cities';
 import { compressImageFile } from '../lib/compressImage';
+import { detectDeviceLocation } from '../lib/location';
+import ThemeAndFontToggle from './ThemeAndFontToggle';
 
 interface VendorProfileDrawerProps {
   isOpen: boolean;
@@ -75,10 +78,26 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   );
   const [kycDocsMap, setKycDocsMap] = useState<Record<string, KycDocEntry>>({});
   const [saving, setSaving] = useState(false);
+  const [detectingGps, setDetectingGps] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [submittingKyc, setSubmittingKyc] = useState(false);
   const [kycMsg, setKycMsg] = useState<string | null>(null);
   const [showKycUploader, setShowKycUploader] = useState(false);
+
+  const handleDetectGps = async () => {
+    setDetectingGps(true);
+    setStatusMsg(null);
+    try {
+      const loc = await detectDeviceLocation();
+      setAddress(loc.address);
+      setCity(loc.city);
+      setStatusMsg(`📍 Shop location updated to GPS: ${loc.address}`);
+    } catch (err) {
+      setStatusMsg('Could not detect GPS. Please ensure location is enabled.');
+    } finally {
+      setDetectingGps(false);
+    }
+  };
 
   useEffect(() => {
     if (vendor) {
@@ -671,7 +690,18 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">Shop / Workspace Address</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-bold text-slate-400">Shop / Workspace Address</label>
+                  <button
+                    type="button"
+                    onClick={handleDetectGps}
+                    disabled={detectingGps}
+                    className="text-[11px] font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors"
+                  >
+                    <Compass className={`w-3.5 h-3.5 ${detectingGps ? 'animate-spin' : ''}`} />
+                    <span>{detectingGps ? 'Detecting GPS...' : '📍 Auto-Detect GPS'}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={address}
@@ -825,68 +855,17 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
               </button>
             </form>
 
-            {/* Switch Partner View */}
+            {/* Display, Theme & Font Scale Settings */}
             <div>
               <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-2">
-                Switch Partner Persona
+                Theme & Font Preference
               </h5>
-              <div className="space-y-2">
-                {[
-                  {
-                    email: 'sharma.rescue@gmail.com',
-                    title: '⛽ Sharma 24/7 Roadside & Fuel',
-                    sub: 'Emergency Fuel & Roadside Breakdown Runner'
-                  },
-                  {
-                    email: 'apollo.pharmacy@gmail.com',
-                    title: '💊 Apollo 24/7 Night Chemist',
-                    sub: 'Emergency Prescription & Medicine Delivery'
-                  },
-                  {
-                    email: 'speed.genie@gmail.com',
-                    title: '📦 SpeedGenie City Courier',
-                    sub: 'Point-to-Point Pickup & Drop Delivery'
-                  },
-                  {
-                    email: 'bangalore.trucks@gmail.com',
-                    title: '🚚 Bengaluru Trucks & Goods Auto',
-                    sub: 'Tata Ace & Ape Goods Transport Fleet'
-                  },
-                  {
-                    email: 'elite.drivers@gmail.com',
-                    title: '🚗 Karnataka Acting Drivers',
-                    sub: 'Hourly / Night / Outstation Car Drivers'
-                  },
-                  {
-                    email: 'verma.painters@gmail.com',
-                    title: '🎨 Verma Colorcraft & Painters',
-                    sub: 'Painting, Carpentry & Bodywork RFQ Bids'
-                  },
-                  {
-                    email: 'patel.kirana@gmail.com',
-                    title: '🥛 Patel Kirana & Water Agency',
-                    sub: 'Kirana Grocery & Daily Subscriptions'
-                  }
-                ].map((p) => (
-                  <button
-                    key={p.email}
-                    onClick={async () => {
-                      await loginAsVendor(p.email);
-                      onClose();
-                    }}
-                    className={`w-full p-2.5 rounded-2xl border text-left text-xs transition-all flex items-center justify-between ${
-                      vendor?.user?.email === p.email
-                        ? 'bg-orange-600/20 border-orange-500 font-bold text-orange-300'
-                        : 'bg-slate-800/80 border-slate-700 hover:bg-slate-800 text-slate-300'
-                    }`}
-                  >
-                    <div>
-                      <span className="font-black block text-white">{p.title}</span>
-                      <span className="text-[10px] text-slate-400">{p.sub}</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-400">KYC Verified</span>
-                  </button>
-                ))}
+              <div className="bg-slate-900 rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-xs text-white block">Visual Appearance</span>
+                  <span className="text-[11px] text-slate-400 block">Switch light/dark mode & font scaling</span>
+                </div>
+                <ThemeAndFontToggle />
               </div>
             </div>
           </div>

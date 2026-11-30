@@ -3,9 +3,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { compressImageFile } from '../lib/compressImage';
+import { detectDeviceLocation } from '../lib/location';
+import ThemeAndFontToggle from './ThemeAndFontToggle';
 import WalletDrawer from './WalletDrawer';
 import {
   X,
+  ArrowLeft,
   User,
   Phone,
   Mail,
@@ -23,7 +26,10 @@ import {
   Camera,
   Wallet,
   Zap,
-  ChevronRight
+  ChevronRight,
+  Compass,
+  Moon,
+  Sun
 } from 'lucide-react';
 
 interface ProfileDrawerProps {
@@ -39,10 +45,26 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
   const [email, setEmail] = useState(user?.email || '');
   const [address, setAddress] = useState(userCoords.address);
   const [saving, setSaving] = useState(false);
+  const [detectingGps, setDetectingGps] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [showWallet, setShowWallet] = useState(false);
 
   if (!isOpen) return null;
+
+  const handleDetectGps = async () => {
+    setDetectingGps(true);
+    setStatusMsg(null);
+    try {
+      const loc = await detectDeviceLocation();
+      setUserCoords(loc);
+      setAddress(loc.address);
+      setStatusMsg(`📍 Live GPS detected: ${loc.address}`);
+    } catch (err: any) {
+      setStatusMsg('Could not detect GPS. Please ensure location is enabled in device settings.');
+    } finally {
+      setDetectingGps(false);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,10 +101,18 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
     <>
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+        <div className="w-screen max-w-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xl flex flex-col transition-colors">
           {/* Header */}
-          <div className="bg-slate-900 text-white px-6 py-5 flex items-center justify-between border-b border-slate-800">
+          <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-800">
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 -ml-1 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-colors flex items-center gap-1 font-bold text-xs"
+                title="Go Back"
+              >
+                <ArrowLeft className="w-5 h-5 text-orange-400" />
+              </button>
               <span className="w-8 h-8 rounded-xl bg-orange-600 flex items-center justify-center font-black text-sm">
                 SE
               </span>
@@ -324,19 +354,44 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
 
             {/* Current Active Location Card */}
             <div>
-              <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-2">
-                Active Hyperlocal GPS Delivery Pin
-              </h5>
-              <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-orange-600 shrink-0 mt-0.5" />
+              <div className="flex items-center justify-between mb-2">
+                <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400">
+                  Active Hyperlocal Location Pin
+                </h5>
+                <button
+                  type="button"
+                  onClick={handleDetectGps}
+                  disabled={detectingGps}
+                  className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1 transition-colors"
+                >
+                  <Compass className={`w-3.5 h-3.5 ${detectingGps ? 'animate-spin' : ''}`} />
+                  <span>{detectingGps ? 'Detecting...' : '📍 Auto-Detect GPS'}</span>
+                </button>
+              </div>
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <span className="font-bold text-xs text-slate-900 block">
+                  <span className="font-bold text-xs text-slate-900 dark:text-white block">
                     {userCoords.address}
                   </span>
-                  <span className="text-[11px] text-slate-500 block mt-0.5">
-                    Lat: {userCoords.lat.toFixed(4)}, Lng: {userCoords.lng.toFixed(4)}
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                    Lat: {userCoords.lat.toFixed(4)}, Lng: {userCoords.lng.toFixed(4)} • {userCoords.city || 'Local Area'}
                   </span>
                 </div>
+              </div>
+            </div>
+
+            {/* Display & Accessibility Controls */}
+            <div>
+              <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-2">
+                Theme & Font Size Preference
+              </h5>
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-xs text-slate-900 dark:text-white block">Visual Appearance</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Switch light/dark theme & scale font</span>
+                </div>
+                <ThemeAndFontToggle />
               </div>
             </div>
 

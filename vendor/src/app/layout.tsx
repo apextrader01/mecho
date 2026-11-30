@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { VendorAuthProvider } from '../context/VendorAuthContext';
+import { ThemeProvider } from '../context/ThemeContext';
 
 export const metadata: Metadata = {
   title: 'ShortEdge Vendor Portal | Local Partners & Highway Runners',
@@ -40,8 +41,10 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body className="antialiased selection:bg-sky-500 selection:text-white">
-        <VendorAuthProvider>{children}</VendorAuthProvider>
+      <body className="antialiased selection:bg-sky-500 selection:text-white transition-colors duration-150">
+        <ThemeProvider>
+          <VendorAuthProvider>{children}</VendorAuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

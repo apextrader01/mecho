@@ -95,22 +95,22 @@ export default function CityAreaModal({ isOpen, onClose }: CityAreaModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-850">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700">
+            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/70 text-orange-700 dark:text-orange-300">
               Phase 1 • Top 10 Cities
             </span>
-            <h3 className="font-black text-lg text-slate-900 mt-1 flex items-center gap-1.5">
-              <MapPin className="w-5 h-5 text-orange-600" />
+            <h3 className="font-black text-lg text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
+              <MapPin className="w-5 h-5 text-orange-600 dark:text-orange-400" />
               <span>Select Your City &amp; Locality</span>
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700"
+            className="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

@@ -8,9 +8,29 @@
   --background-end-rgb: 255, 255, 255;
 }
 
+html.dark {
+  --foreground-rgb: 248, 250, 252;
+  --background-start-rgb: 11, 17, 32;
+  --background-end-rgb: 15, 23, 42;
+}
+
+/* Font Scaling Modes */
+html.font-sm {
+  font-size: 14px;
+}
+
+html.font-md {
+  font-size: 16px;
+}
+
+html.font-lg {
+  font-size: 18.5px;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 * {
@@ -19,14 +39,14 @@ html {
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: rgb(var(--background-start-rgb));
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+html.dark body {
+  color: #f8fafc;
+  background: #0b1120;
 }
 
 /* Safe area insets for mobile gesture bars & notches */

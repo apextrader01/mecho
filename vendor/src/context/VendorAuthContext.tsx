@@ -279,8 +279,8 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
       setToken(savedToken);
       refreshProfile();
     } else {
-      // Default to Sharma Quick Rescue for initial demo
-      loginAsVendor('sharma.rescue@gmail.com');
+      // Real partner authentication state (not forced onto demo Bangalore profile)
+      setVendor(null);
     }
   }, []);
 

@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Language, translations } from '../lib/i18n';
 import { apiRequest } from '../lib/api';
+import { detectDeviceLocation } from '../lib/location';
 
 export interface UserStats {
   dispatchesCount: number;
@@ -47,11 +48,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [lang, setLangState] = useState<Language>('en'); // STRICTLY DEFAULT TO ENGLISH
   const [userCoords, setUserCoordsState] = useState<{ lat: number; lng: number; address: string; city?: string; area?: string }>({
-    lat: 12.9784,
-    lng: 77.6408,
-    address: 'Indiranagar, Bangalore',
-    city: 'Bangalore',
-    area: 'Indiranagar'
+    lat: 8.4875,
+    lng: 76.9525,
+    address: 'Nemom, Thiruvananthapuram',
+    city: 'Thiruvananthapuram',
+    area: 'Nemom'
   });
 
   useEffect(() => {
@@ -62,6 +63,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUserCoordsState(JSON.parse(savedLoc));
         } catch {}
       }
+
+      // Proactively detect real device GPS location with Nominatim reverse-geocoding
+      detectDeviceLocation()
+        .then((loc) => {
+          if (loc && loc.address) {
+            setUserCoordsState(loc);
+            localStorage.setItem('shortedge_location_v1', JSON.stringify(loc));
+          }
+        })
+        .catch((err) => {
+          console.warn('GPS location detection skipped or unavailable:', err);
+        });
     }
   }, []);
 
@@ -236,8 +249,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
       }
     } else {
-      // Default to Rahul Sharma for initial demo state
-      loginAsDemoUser('rahul.sharma@gmail.com');
+      // Clean guest state for real user onboarding/login
+      setUser(null);
     }
   }, []);
 

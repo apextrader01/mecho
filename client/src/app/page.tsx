@@ -260,24 +260,24 @@ export default function HomePage() {
         {activeTab === 'explore' && (
           <div className="space-y-4 sm:space-y-6">
             {/* Active Location Bar with Quick City/Area Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs transition-colors">
               <div className="flex items-center gap-2 text-xs">
-                <span className="w-7 h-7 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-orange-100 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4" />
                 </span>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                     Showing Services Available In
                   </span>
-                  <span className="font-extrabold text-slate-900">
-                    {userCoords?.address || 'Indiranagar, Bangalore'}
+                  <span className="font-extrabold text-slate-900 dark:text-white">
+                    {userCoords?.address || 'Current Location'}
                   </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-extrabold transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 text-xs font-extrabold transition-colors"
               >
                 Change City / Area
               </button>
@@ -352,55 +352,55 @@ export default function HomePage() {
             </div>
 
             {/* Why ShortEdge / Local Trust & Safety Guarantee Banner */}
-            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-700 shadow-sm space-y-4 transition-colors">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
                 <div>
-                  <h3 className="font-black text-sm sm:text-base text-slate-900 tracking-tight flex items-center gap-1.5">
+                  <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Why 15,000+ {userCoords?.city || 'Bangalore'} Residents Rely on ShortEdge</span>
+                    <span>Why 15,000+ {userCoords?.city || 'Local'} Residents Rely on ShortEdge</span>
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Hyperlocal operations backed by police-verified partners, 4-digit start OTPs, and escrow guarantees.
                   </p>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-                  {userCoords?.city || 'Bangalore'} Hub
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                  {userCoords?.city || 'City'} Hub
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
                   <span className="text-lg">⚡</span>
-                  <h4 className="font-extrabold text-slate-900 text-xs">Fast Doorstep Arrival</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">Verified local electricians, plumbers, runners & mechanics arrive in 20-30 mins.</p>
+                  <h4 className="font-extrabold text-slate-900 dark:text-white text-xs">Fast Doorstep Arrival</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Verified local electricians, plumbers, runners & mechanics arrive in 20-30 mins.</p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
                   <span className="text-lg">🛡️</span>
-                  <h4 className="font-extrabold text-slate-900 text-xs">Escrow Shield</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">10% advance deposit held safely until you inspect completed work.</p>
+                  <h4 className="font-extrabold text-slate-900 dark:text-white text-xs">Escrow Shield</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">10% advance deposit held safely until you inspect completed work.</p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
                   <span className="text-lg">👮</span>
-                  <h4 className="font-extrabold text-slate-900 text-xs">Police Verified</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">All local partners, mechanics, drivers, and painters background verified.</p>
+                  <h4 className="font-extrabold text-slate-900 dark:text-white text-xs">Police Verified</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">All local partners, mechanics, drivers, and painters background verified.</p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
                   <span className="text-lg">🔒</span>
-                  <h4 className="font-extrabold text-slate-900 text-xs">OTP Handshake</h4>
-                  <p className="text-[11px] text-slate-500 leading-snug">Zero billing surprises. Service starts only with your 4-digit secret OTP.</p>
+                  <h4 className="font-extrabold text-slate-900 dark:text-white text-xs">OTP Handshake</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Zero billing surprises. Service starts only with your 4-digit secret OTP.</p>
                 </div>
               </div>
             </div>
 
-            {/* Verified Bangalore Customer Stories Carousel/Grid */}
-            <div className="bg-slate-50/80 rounded-3xl p-5 border border-slate-200 space-y-3">
+            {/* Verified Customer Stories Carousel/Grid */}
+            <div className="bg-slate-50/80 dark:bg-slate-800/80 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 space-y-3 transition-colors">
               <div className="flex items-center justify-between">
-                <h4 className="font-black text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <h4 className="font-black text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Real Customer Stories from {userCoords?.area || 'Indiranagar'} &amp; {userCoords?.city || 'Bangalore'}</span>
+                  <span>Real Customer Stories from {userCoords?.area || userCoords?.city || 'Your Area'}</span>
                 </h4>
                 <span className="text-xs text-amber-600 font-black">⭐ 4.9/5 Rating</span>
               </div>

@@ -3,14 +3,34 @@
 @tailwind utilities;
 
 :root {
+  --foreground-rgb: 15, 23, 42;
+  --background-start-rgb: 248, 250, 252;
+  --background-end-rgb: 255, 255, 255;
+}
+
+html.dark {
   --foreground-rgb: 248, 250, 252;
   --background-start-rgb: 15, 23, 42;
   --background-end-rgb: 2, 6, 23;
 }
 
+/* Font Scaling Modes */
+html.font-sm {
+  font-size: 14px;
+}
+
+html.font-md {
+  font-size: 16px;
+}
+
+html.font-lg {
+  font-size: 18.5px;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 * {
@@ -19,9 +39,14 @@ html {
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: #0f172a;
+  background: #f8fafc;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+html.dark body {
+  color: rgb(var(--foreground-rgb));
+  background: #0b1120;
 }
 
 .safe-bottom {
