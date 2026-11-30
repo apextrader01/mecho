@@ -177,14 +177,17 @@ export async function createOrder(req: AuthenticatedRequest, res: Response) {
       });
     }
 
-    const itemsList = typeof items === 'object' ? items : JSON.parse(items);
-    let subtotal = 0;
+    const itemsList = Array.isArray(items) ? items : (typeof items === 'string' ? JSON.parse(items) : [items]);
+    let computedSubtotal = 0;
     for (const item of itemsList) {
-      subtotal += (item.price * item.qty);
+      const itemQty = Number(item.qty || item.quantity || 1);
+      const itemPrice = Number(item.price || 0);
+      computedSubtotal += (itemPrice * itemQty);
     }
 
-    const deliveryFee = subtotal > 500 ? 0 : 30; // Free delivery above ₹500
-    const totalAmount = subtotal + deliveryFee;
+    const finalSubtotal = Number(req.body.subtotal || computedSubtotal || 0);
+    const deliveryFee = req.body.deliveryFee !== undefined ? Number(req.body.deliveryFee) : (finalSubtotal > 400 ? 0 : 35.0);
+    const finalTotal = Number(req.body.totalAmount || (finalSubtotal + deliveryFee) || 0);
     const orderNumber = `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const deliveryOtp = generate4DigitOtp();
 
@@ -194,9 +197,9 @@ export async function createOrder(req: AuthenticatedRequest, res: Response) {
         customerId: req.user.userId,
         vendorId,
         items: JSON.stringify(itemsList),
-        subtotal,
+        subtotal: finalSubtotal,
         deliveryFee,
-        totalAmount,
+        totalAmount: finalTotal,
         deliveryAddress,
         deliveryLat: deliveryLat ? parseFloat(deliveryLat) : 12.9716,
         deliveryLng: deliveryLng ? parseFloat(deliveryLng) : 77.5946,

@@ -30,11 +30,22 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
       });
     }
 
-    const category = await prisma.serviceCategory.findUnique({
+    let category = await prisma.serviceCategory.findUnique({
       where: { slug: categorySlug }
     });
 
-    if (!category) return res.status(404).json({ success: false, error: 'Category not found' });
+    if (!category) {
+      category = await prisma.serviceCategory.findFirst({
+        where: {
+          OR: [
+            { slug: categorySlug },
+            { slug: { startsWith: categorySlug.split('-')[0] } }
+          ]
+        }
+      });
+    }
+
+    if (!category) return res.status(404).json({ success: false, error: `Category '${categorySlug}' not found` });
 
     const rfqNumber = `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 

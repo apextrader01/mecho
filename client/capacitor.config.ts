@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'public',
   appendUserAgent: 'ShortEdgeAndroid ShortEdgeCustomerApp',
   server: {
-    url: 'https://handling-invest-summary-arch.trycloudflare.com',
+    url: 'http://130.210.54.26',
     cleartext: true
   }
 };

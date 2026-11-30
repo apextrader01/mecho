@@ -42,12 +42,33 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       });
     }
 
-    const category = await prisma.serviceCategory.findUnique({
-      where: { slug: categorySlug }
+    const slugMap: Record<string, string> = {
+      'local-genie': 'genie-pickup-drop',
+      'mini-truck': 'goods-auto-booking',
+      'truck': 'goods-auto-booking',
+      'fuel': 'emergency-fuel',
+      'puncture': 'roadside-puncture',
+      'pharmacy': 'emergency-pharmacy'
+    };
+    const resolvedSlug = slugMap[categorySlug] || categorySlug;
+
+    let category = await prisma.serviceCategory.findUnique({
+      where: { slug: resolvedSlug }
     });
 
     if (!category) {
-      return res.status(404).json({ success: false, error: 'Service category not found' });
+      category = await prisma.serviceCategory.findFirst({
+        where: {
+          OR: [
+            { slug: categorySlug },
+            { slug: resolvedSlug }
+          ]
+        }
+      });
+    }
+
+    if (!category) {
+      return res.status(404).json({ success: false, error: `Service category '${categorySlug}' not found` });
     }
 
     const details = typeof requestDetails === 'object' ? requestDetails : JSON.parse(requestDetails || '{}');
