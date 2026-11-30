@@ -51,7 +51,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
   const [prescriptionPhoto, setPrescriptionPhoto] = useState<string | null>(null);
 
   // 4. Local Genie State
-  const [genieVehicle, setGenieVehicle] = useState<'bike' | 'car' | 'auto' | 'tata_ace' | 'pickup'>('bike');
+  const [genieVehicle, setGenieVehicle] = useState<'bike' | 'normal_auto' | 'car' | 'auto' | 'tata_ace' | 'pickup'>('bike');
   const [genieItem, setGenieItem] = useState('Home keys & Laptop charger');
   const [genieDropAddress, setGenieDropAddress] = useState('Koramangala 5th Block, Bangalore');
   const [genieRecipientPhone, setGenieRecipientPhone] = useState('+91 9876543210');
@@ -739,10 +739,18 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                     {
                       id: 'bike' as const,
                       emoji: '🛵',
-                      name: '2-Wheeler Bike',
+                      name: '2-Wheeler Bike Runner',
                       sub: 'Up to 20 kg',
                       fee: '₹40',
                       bestFor: 'Keys, Documents, Dabbas, Pickles'
+                    },
+                    {
+                      id: 'normal_auto' as const,
+                      emoji: '🛺',
+                      name: 'Normal Auto (Auto Rickshaw)',
+                      sub: 'Up to 70 kg • 3 Pax',
+                      fee: '₹60',
+                      bestFor: 'Cartons, Luggage/Bags, Home Items'
                     },
                     {
                       id: 'car' as const,
@@ -754,11 +762,11 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                     },
                     {
                       id: 'auto' as const,
-                      emoji: '🛺',
+                      emoji: '🛻',
                       name: '3-Wheeler Goods Auto',
                       sub: 'Up to 500 kg',
                       fee: '₹220',
-                      bestFor: 'Paint Cans, Medium Pots, Boxes'
+                      bestFor: 'Paint Cans, Heavy Pots, Appliances'
                     },
                     {
                       id: 'tata_ace' as const,
@@ -817,6 +825,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                       ? 'e.g. 4 paint buckets (20L), 2 clay pots, hardware'
                       : genieVehicle === 'car'
                       ? 'e.g. 2-tier celebration cake, delicate ceramic pots'
+                      : genieVehicle === 'normal_auto'
+                      ? 'e.g. 2 luggage bags, 3 grocery cartons, home supplies'
                       : 'e.g. Homemade pickle jar, keys, laptop charger, documents'
                   }
                   className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -864,7 +874,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               <div className="p-3 rounded-xl bg-slate-100 text-slate-700 text-xs flex items-center justify-between">
                 <span>
                   Base Rate: <strong>
-                    {genieVehicle === 'pickup' ? '₹750' : genieVehicle === 'tata_ace' ? '₹450' : genieVehicle === 'auto' ? '₹220' : genieVehicle === 'car' ? '₹120' : '₹40'}
+                    {genieVehicle === 'pickup' ? '₹750' : genieVehicle === 'tata_ace' ? '₹450' : genieVehicle === 'auto' ? '₹220' : genieVehicle === 'car' ? '₹120' : genieVehicle === 'normal_auto' ? '₹60' : '₹40'}
                   </strong> • Verified with 4-digit pickup & drop OTPs
                 </span>
                 <span className="font-mono text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">

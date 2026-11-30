@@ -36,7 +36,7 @@ export default function SubscriptionManager() {
 
   // Multi-Vehicle Dispatch Modal State
   const [dispatchModalOrder, setDispatchModalOrder] = useState<any | null>(null);
-  const [selectedVehicle, setSelectedVehicle] = useState<'bike' | 'car' | 'auto' | 'tempo' | 'truck'>('bike');
+  const [selectedVehicle, setSelectedVehicle] = useState<'bike' | 'normal_auto' | 'car' | 'auto' | 'tempo' | 'truck'>('bike');
   const [dispatchNotes, setDispatchNotes] = useState('');
 
   // Subscriptions State
@@ -456,6 +456,15 @@ export default function SubscriptionManager() {
                         color: 'hover:border-amber-400'
                       },
                       {
+                        type: 'normal_auto' as const,
+                        emoji: '🛺',
+                        name: 'Normal Passenger Auto (Auto Rickshaw)',
+                        capacity: 'Up to 70 kg (or 3 Passengers)',
+                        rate: 'From ₹60',
+                        bestFor: 'Cartons, Luggage Bags, Medium Household Supplies & Parcels',
+                        color: 'hover:border-yellow-400'
+                      },
+                      {
                         type: 'car' as const,
                         emoji: '🚗',
                         name: '4-Wheeler Car Boot Delivery',
@@ -466,7 +475,7 @@ export default function SubscriptionManager() {
                       },
                       {
                         type: 'auto' as const,
-                        emoji: '🛺',
+                        emoji: '🛻',
                         name: '3-Wheeler Goods Auto (Piaggio Ape)',
                         capacity: 'Up to 500 kg',
                         rate: 'From ₹220',

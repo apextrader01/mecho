@@ -403,9 +403,9 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
     }
 
     // Determine category based on vehicle type requested
-    // bike, car -> local-genie / genie-pickup-drop
-    // auto, tempo, truck -> goods-auto-booking
-    const isGoodsVehicle = ['auto', 'tempo', 'truck'].includes(vType);
+    // bike, normal_auto, car -> local-genie / genie-pickup-drop
+    // goods_auto, auto, tempo, truck -> goods-auto-booking
+    const isGoodsVehicle = ['goods_auto', 'auto_goods', 'tempo', 'truck'].includes(vType);
     const targetSlug = isGoodsVehicle ? 'goods-auto-booking' : 'genie-pickup-drop';
     const fallbackSlug = isGoodsVehicle ? 'goods-auto-booking' : 'local-genie';
 
@@ -434,11 +434,19 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
     let runnerFee = 45.0;
 
     switch (vType) {
+      case 'normal_auto':
+      case 'rickshaw':
+      case 'tuk_tuk':
+        vehicleName = 'Normal Passenger Auto (Auto Rickshaw - 70kg / Medium Cargo)';
+        capacityKg = 70;
+        runnerFee = Math.max(60, Math.round(60 + distKm * 13));
+        break;
       case 'car':
         vehicleName = '4-Wheeler Car Boot Delivery (Fragile / Cakes / Rainproof)';
         capacityKg = 100;
         runnerFee = Math.max(120, Math.round(120 + distKm * 15));
         break;
+      case 'goods_auto':
       case 'auto':
         vehicleName = '3-Wheeler Goods Auto (Piaggio Ape / Bajaj Maxima - 500kg)';
         capacityKg = 500;
