@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { detectDeviceLocation } from '../lib/location';
+import { apiRequest } from '../lib/api';
 import ThemeAndFontToggle from './ThemeAndFontToggle';
 import WalletDrawer from './WalletDrawer';
 import {
@@ -57,14 +58,9 @@ export default function CustomerAccountView({
 
   const fetchLiveWallet = async () => {
     try {
-      const token = localStorage.getItem('shortedge_token');
-      if (!token) return;
-      const res = await fetch('/api/wallet', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const data = await res.json();
-      if (data.success && data.wallet) {
-        setWalletBalance(data.wallet.balance);
+      const res = await apiRequest('/wallet');
+      if (res.success && res.wallet) {
+        setWalletBalance(res.wallet.balance);
       }
     } catch (err) {
       console.warn('Failed to fetch wallet:', err);

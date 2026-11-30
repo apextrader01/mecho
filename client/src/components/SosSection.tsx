@@ -39,41 +39,41 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
   // 1. Fuel Assist State
   const [fuelType, setFuelType] = useState<'PETROL' | 'DIESEL'>('PETROL');
   const [liters, setLiters] = useState<number>(3);
-  const [vehicleModel, setVehicleModel] = useState('Honda City (KA 01 MJ 4321)');
-  const [notes, setNotes] = useState('Car stalled on service road, hazard lights on');
+  const [vehicleModel, setVehicleModel] = useState('');
+  const [notes, setNotes] = useState('');
 
   // 2. Roadside Puncture State
   const [roadsideIssue, setRoadsideIssue] = useState('Tyre Puncture');
   const [vehicleType, setVehicleType] = useState('Car / Sedan');
 
   // 3. Emergency Pharmacy State
-  const [pharmacyItems, setPharmacyItems] = useState('Paracetamol 650mg, ORS packets, Cough syrup');
+  const [pharmacyItems, setPharmacyItems] = useState('');
   const [prescriptionPhoto, setPrescriptionPhoto] = useState<string | null>(null);
 
   // 4. Local Genie State
   const [genieVehicle, setGenieVehicle] = useState<'bike' | 'normal_auto' | 'car' | 'auto' | 'tata_ace' | 'pickup'>('bike');
-  const [genieItem, setGenieItem] = useState('Home keys & Laptop charger');
-  const [genieDropAddress, setGenieDropAddress] = useState('Koramangala 5th Block, Bangalore');
-  const [genieRecipientPhone, setGenieRecipientPhone] = useState('+91 9876543210');
+  const [genieItem, setGenieItem] = useState('');
+  const [genieDropAddress, setGenieDropAddress] = useState('');
+  const [genieRecipientPhone, setGenieRecipientPhone] = useState('');
 
   // 5. Mini-Truck & Cargo State
   const [truckType, setTruckType] = useState('Tata Ace / Chota Hathi (1 Ton Mini-Truck)');
-  const [truckDropAddress, setTruckDropAddress] = useState('Whitefield Main Road, Bangalore');
-  const [truckGoodsType, setTruckGoodsType] = useState('Steel Pipes & 4 Cans of Paint');
+  const [truckDropAddress, setTruckDropAddress] = useState('');
+  const [truckGoodsType, setTruckGoodsType] = useState('');
   const [truckHelpers, setTruckHelpers] = useState(1);
 
   // 6. Acting Driver State
   const [driverTransmission, setDriverTransmission] = useState<'Manual' | 'Automatic'>('Manual');
   const [driverTripType, setDriverTripType] = useState('City Hourly (4 Hours - ₹350)');
-  const [driverCarModel, setDriverCarModel] = useState('Maruti Ertiga (KA 05 MN 1234)');
+  const [driverCarModel, setDriverCarModel] = useState('');
 
   // 7. Electrician State
   const [electricianIssue, setElectricianIssue] = useState('Short Circuit / MCB Tripping');
-  const [electricianNotes, setElectricianNotes] = useState('Main MCB trips repeatedly');
+  const [electricianNotes, setElectricianNotes] = useState('');
 
   // 8. Plumber State
   const [plumberIssue, setPlumberIssue] = useState('Pipe Burst / Major Leakage');
-  const [plumberNotes, setPlumberNotes] = useState('Water leaking from pipe joint under sink');
+  const [plumberNotes, setPlumberNotes] = useState('');
 
   // Submit Handlers
   const handleFuelSubmit = async (e: React.FormEvent) => {

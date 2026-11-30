@@ -143,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (res.success && res.token && res.user) {
         saveAuthSession(res.token, res.user);
+        await refreshUser();
         return { success: true };
       }
       return { success: false, error: res.error || 'Registration failed' };

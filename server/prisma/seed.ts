@@ -381,6 +381,7 @@ async function main() {
       description: 'Factory sealed hygienic 20L mineral water jar delivered to your doorstep.',
       price: 80.0,
       unit: '20L Can',
+      imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&auto=format&fit=crop&q=80',
       inStock: true
     }
   });
@@ -394,6 +395,7 @@ async function main() {
       description: 'Pasteurized homogenized milk delivered daily before 7:00 AM.',
       price: 25.0,
       unit: 'packet',
+      imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&auto=format&fit=crop&q=80',
       inStock: true
     }
   });
@@ -407,6 +409,7 @@ async function main() {
       description: '100% pure whole wheat flour.',
       price: 265.0,
       unit: 'packet',
+      imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80',
       inStock: true
     }
   });
@@ -420,6 +423,7 @@ async function main() {
       description: 'Light and healthy cooking oil enriched with vitamins A & D.',
       price: 135.0,
       unit: 'litre',
+      imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80',
       inStock: true
     }
   });
@@ -469,6 +473,7 @@ async function main() {
         description: 'Slow-cooked aromatic basmati rice with tender spiced chicken pieces, served with mirchi ka salan & raita. (Non-Veg)',
         price: 240.0,
         unit: 'Serves 1-2',
+        imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -479,6 +484,7 @@ async function main() {
         description: 'Fragrant saffron basmati rice layered with charcoal grilled spiced paneer cubes and caramelized onions. (Pure Veg)',
         price: 210.0,
         unit: 'Serves 1-2',
+        imageUrl: 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -489,6 +495,7 @@ async function main() {
         description: 'Golden fried boneless chicken tossed with curry leaves, green chillies & spicy masala. (Non-Veg)',
         price: 180.0,
         unit: '8 Pcs',
+        imageUrl: 'https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -499,6 +506,7 @@ async function main() {
         description: '2 fluffy tandoori butter naans paired with rich creamy makhani paneer gravy. (Veg)',
         price: 170.0,
         unit: '1 Combo Meal',
+        imageUrl: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop&q=80',
         inStock: true
       }
     ]
@@ -545,6 +553,7 @@ async function main() {
         description: 'Crisp golden fermented crepe smeared with spicy red garlic chutney and potato masala, served with 3 chutneys. (Pure Veg)',
         price: 95.0,
         unit: '1 Plate',
+        imageUrl: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -555,6 +564,7 @@ async function main() {
         description: 'Mini steamed idlis tossed in pure desi ghee & gun-powder podi, paired with 1 crunchy medu vada. (Pure Veg)',
         price: 85.0,
         unit: 'Combo Plate',
+        imageUrl: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -565,6 +575,7 @@ async function main() {
         description: 'Rice, Sambar, Rasam, 2 Sabzi Poriyal, Curd, Appalam, Pickle and Payasam sweet. (Pure Veg)',
         price: 140.0,
         unit: 'Full Thali',
+        imageUrl: 'https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -575,6 +586,7 @@ async function main() {
         description: 'Authentic South Indian chicory-brewed hot frothy filter coffee. (Veg)',
         price: 35.0,
         unit: '1 Cup',
+        imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
         inStock: true
       }
     ]
@@ -621,6 +633,7 @@ async function main() {
         description: 'Deep fried spiced chicken patty topped with fresh iceberg lettuce, melted cheese & house sauce. (Non-Veg)',
         price: 160.0,
         unit: '1 Burger',
+        imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -631,6 +644,7 @@ async function main() {
         description: 'Crispy herb potato & corn patty with cheddar cheese slice, sliced tomatoes & creamy mayo. (Veg)',
         price: 130.0,
         unit: '1 Burger',
+        imageUrl: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&auto=format&fit=crop&q=80',
         inStock: true
       },
       {
@@ -641,6 +655,7 @@ async function main() {
         description: 'Crispy golden french fries dusted with spicy peri peri mix and smothered in warm melted cheese. (Veg)',
         price: 99.0,
         unit: 'Large Tub',
+        imageUrl: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80',
         inStock: true
       }
     ]

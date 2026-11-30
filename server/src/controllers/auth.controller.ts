@@ -97,6 +97,8 @@ export async function register(req: Request, res: Response) {
       email: user.email
     });
 
+    const wallet = await LedgerService.getOrCreateWallet(user.id, assignedRole === Role.VENDOR ? 'VENDOR' : 'CUSTOMER');
+
     return res.status(201).json({
       success: true,
       message: 'Registration successful',
@@ -108,6 +110,7 @@ export async function register(req: Request, res: Response) {
         email: user.email,
         role: user.role,
         preferredLang: user.preferredLang,
+        walletBalance: wallet.balance,
         vendorProfile
       }
     });

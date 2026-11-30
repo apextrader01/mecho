@@ -10,6 +10,7 @@ import VendorChatModal from '../components/VendorChatModal';
 import VendorAuthModal from '../components/VendorAuthModal';
 import VendorProfileDrawer from '../components/VendorProfileDrawer';
 import VendorProfileView from '../components/VendorProfileView';
+import VendorProductCatalog from '../components/VendorProductCatalog';
 import VendorInstallAppBanner from '../components/VendorInstallAppBanner';
 import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
@@ -202,10 +203,10 @@ export default function VendorHomePage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setActiveTab('subscriptions')}
-                className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-black shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+                onClick={() => setActiveTab('catalog')}
+                className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-black shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-md shadow-orange-500/20"
               >
-                <span>🏷️ Menu &amp; Catalog</span>
+                <span>🍔 Products &amp; Menu Catalog (+ Add Dish)</span>
               </button>
               <button
                 type="button"
@@ -226,6 +227,10 @@ export default function VendorHomePage() {
 
         {activeTab === 'quotes' && (
           <QuoteRequestsFeed onOpenChat={handleOpenChat} />
+        )}
+
+        {activeTab === 'catalog' && (
+          <VendorProductCatalog />
         )}
 
         {activeTab === 'subscriptions' && (
@@ -268,13 +273,23 @@ export default function VendorHomePage() {
         </button>
 
         <button
+          onClick={() => setActiveTab('catalog')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
+            activeTab === 'catalog' ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+          }`}
+        >
+          <span className="text-xl">🍔</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Products &amp; Menu</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('subscriptions')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">🛍️</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Menu &amp; Orders</span>
+          <span className="text-xl">📦</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Orders &amp; Subs</span>
         </button>
 
         <button
@@ -285,16 +300,6 @@ export default function VendorHomePage() {
         >
           <span className="text-xl">💰</span>
           <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.earningsTab || 'Earnings'}</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('profile')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'profile' ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
-          }`}
-        >
-          <span className="text-xl">⚙️</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.shopTab || 'Profile'}</span>
         </button>
       </nav>
 

@@ -43,6 +43,119 @@ export interface VendorProduct {
   };
 }
 
+export const POPULAR_PRESETS = [
+  {
+    name: 'Hyderabadi Chicken Dum Biryani',
+    nameHi: 'हैदराबादी चिकन दम बिरयानी',
+    categorySlug: 'food-delivery',
+    price: 240,
+    unit: 'Serves 1-2',
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&auto=format&fit=crop&q=80',
+    description: 'Slow-cooked aromatic basmati rice layered with tender spiced chicken. Served with spicy mirchi ka salan and cooling raita.',
+    dietType: 'non-veg' as const,
+    emoji: '🍗'
+  },
+  {
+    name: 'Paneer Butter Masala & Naan',
+    nameHi: 'पनीर बटर मसाला व बटर नान',
+    categorySlug: 'food-delivery',
+    price: 210,
+    unit: '1 Meal Box',
+    imageUrl: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop&q=80',
+    description: 'Fresh cottage cheese cubes cooked in rich silky tomato butter makhani gravy, served with 2 tandoori butter naans.',
+    dietType: 'veg' as const,
+    emoji: '🧀'
+  },
+  {
+    name: 'Mysore Masala Butter Dosa',
+    nameHi: 'मैसूर मसाला बटर डोसा',
+    categorySlug: 'food-delivery',
+    price: 95,
+    unit: '1 Plate',
+    imageUrl: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&auto=format&fit=crop&q=80',
+    description: 'Golden fermented crispy rice crepe coated with spiced red garlic chutney and mashed potato masala. Served with 3 chutneys & sambar.',
+    dietType: 'veg' as const,
+    emoji: '🥞'
+  },
+  {
+    name: 'Crispy Crunchy Chicken Burger',
+    nameHi: 'क्रिस्पी चिकन बर्गर',
+    categorySlug: 'food-delivery',
+    price: 160,
+    unit: '1 Burger',
+    imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80',
+    description: 'Deep fried spiced chicken patty topped with fresh crunchy iceberg lettuce, melted cheese & house garlic sauce.',
+    dietType: 'non-veg' as const,
+    emoji: '🍔'
+  },
+  {
+    name: 'Traditional South Indian Degree Filter Coffee',
+    nameHi: 'ट्रेडिशनल फ़िल्टर कॉफ़ी',
+    categorySlug: 'food-delivery',
+    price: 35,
+    unit: '1 Cup',
+    imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
+    description: 'Chicory-infused freshly brewed decoction blended with hot frothed cow milk in traditional steel dabarah.',
+    dietType: 'veg' as const,
+    emoji: '☕'
+  },
+  {
+    name: 'Fresh Chocolate Truffle Cake',
+    nameHi: 'चॉकलेट ट्रफ़ल केक',
+    categorySlug: 'bakery-pastry',
+    price: 450,
+    unit: '500g',
+    imageUrl: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80',
+    description: 'Rich dark chocolate ganache layered between soft moist chocolate sponge, decorated with chocolate shards.',
+    dietType: 'veg' as const,
+    emoji: '🎂'
+  },
+  {
+    name: 'Nandini GoodLife Toned Milk 500ml',
+    nameHi: 'नंदिनी टोंड दूध 500 मि.ली.',
+    categorySlug: 'daily-subscriptions',
+    price: 25,
+    unit: '500ml Packet',
+    imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&auto=format&fit=crop&q=80',
+    description: 'Pure pasteurized homogenized fresh toned dairy milk delivered daily before 7:00 AM.',
+    dietType: 'veg' as const,
+    emoji: '🥛'
+  },
+  {
+    name: 'Bisleri 20 Litre Mineral Water Can',
+    nameHi: 'बिसलेरी 20 लीटर पानी का जार',
+    categorySlug: 'daily-subscriptions',
+    price: 80,
+    unit: '20L Can',
+    imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&auto=format&fit=crop&q=80',
+    description: 'Factory-sealed hygienic 20L mineral water jar delivered to your doorstep with empty can replacement.',
+    dietType: 'general' as const,
+    emoji: '💧'
+  },
+  {
+    name: 'Aashirvaad Shudh Chakki Atta 5kg',
+    nameHi: 'आशीर्वाद चक्की आटा 5 कि.ग्रा.',
+    categorySlug: 'kirana-grocery',
+    price: 265,
+    unit: '5kg Bag',
+    imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80',
+    description: '100% whole wheat grain flour with 0% maida for soft rotis and parathas.',
+    dietType: 'veg' as const,
+    emoji: '🌾'
+  },
+  {
+    name: 'Fortune Sunlite Refined Sunflower Oil 1L',
+    nameHi: 'फॉर्च्यून रिफाइंड सूरजमुखी तेल 1 ली.',
+    categorySlug: 'kirana-grocery',
+    price: 135,
+    unit: '1 Litre Pouch',
+    imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80',
+    description: 'Healthy and light refined cooking oil enriched with natural vitamins A, D & E.',
+    dietType: 'veg' as const,
+    emoji: '🌻'
+  }
+];
+
 export default function VendorProductCatalog() {
   const { vendor, t } = useVendorAuth();
 
@@ -51,6 +164,10 @@ export default function VendorProductCatalog() {
   const [searchQuery, setSearchQuery] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'instock' | 'outstock'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+
+  // Inline Quick Price Editing State
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [inlinePriceVal, setInlinePriceVal] = useState('');
 
   // Add / Edit Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -131,6 +248,43 @@ export default function VendorProductCatalog() {
     setDietType('general');
     setFeedbackMsg(null);
     setModalOpen(true);
+  };
+
+  // Fast 1-Tap Apply Preset
+  const handleApplyPreset = (preset: typeof POPULAR_PRESETS[0]) => {
+    setEditingProduct(null);
+    setName(preset.name);
+    setNameHi(preset.nameHi);
+    setDescription(preset.description);
+    setPrice(preset.price.toString());
+    setUnit(preset.unit);
+    setInStock(true);
+    setCategorySlug(preset.categorySlug);
+    setImageUrl(preset.imageUrl);
+    setImageFile(null);
+    setImagePreview(preset.imageUrl);
+    setDietType(preset.dietType);
+    setFeedbackMsg(null);
+    setModalOpen(true);
+  };
+
+  // Save Inline Quick Price
+  const handleSaveInlinePrice = async (id: string) => {
+    const num = parseFloat(inlinePriceVal);
+    if (isNaN(num) || num < 0) return;
+
+    try {
+      const res = await vendorApiRequest(`/commerce/products/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ price: num })
+      });
+      if (res.success && res.product) {
+        setProducts(prev => prev.map(item => item.id === id ? { ...item, price: num } : item));
+        setEditingPriceId(null);
+      }
+    } catch (err: any) {
+      alert(err.message || 'Failed to update price');
+    }
   };
 
   // Open Edit Modal
@@ -378,6 +532,44 @@ export default function VendorProductCatalog() {
         </div>
       </div>
 
+      {/* 1-Tap Fast Preset Library Carousel */}
+      <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-slate-900/10 border border-orange-500/20 rounded-3xl p-3.5 space-y-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-black text-orange-400">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Fast 1-Tap Presets (Add Popular Indian Dishes &amp; Staples)</span>
+          </div>
+          <span className="text-[10px] text-slate-400 font-bold">Tap any item to prefill &amp; publish</span>
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {POPULAR_PRESETS.map((preset, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleApplyPreset(preset)}
+              className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-orange-500 hover:shadow-md transition-all shrink-0 active:scale-95 group text-left"
+            >
+              <img
+                src={preset.imageUrl}
+                alt={preset.name}
+                className="w-8 h-8 rounded-xl object-cover shrink-0"
+              />
+              <div className="min-w-0 pr-1">
+                <div className="font-extrabold text-[11px] text-slate-800 dark:text-white truncate max-w-[130px] group-hover:text-orange-500 transition-colors">
+                  {preset.name}
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-black">₹{preset.price}</span>
+                  <span>•</span>
+                  <span>{preset.unit}</span>
+                </div>
+              </div>
+              <Plus className="w-3.5 h-3.5 text-orange-500 shrink-0 ml-1" />
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="relative flex-1">
@@ -538,14 +730,51 @@ export default function VendorProductCatalog() {
                         </p>
                       )}
 
-                      <div className="flex items-center gap-2 mt-1.5">
-                        <span className="font-black text-base text-slate-900 dark:text-white">
-                          ₹{p.price}
-                        </span>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                          {p.unit}
-                        </span>
-                      </div>
+                      {editingPriceId === p.id ? (
+                        <div className="flex items-center gap-1.5 mt-1.5" onClick={(e) => e.stopPropagation()}>
+                          <span className="text-xs font-bold text-slate-400">₹</span>
+                          <input
+                            type="number"
+                            value={inlinePriceVal}
+                            onChange={(e) => setInlinePriceVal(e.target.value)}
+                            className="w-16 px-2 py-0.5 text-xs font-black bg-slate-100 dark:bg-slate-800 rounded border border-orange-500 text-slate-900 dark:text-white focus:outline-none"
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveInlinePrice(p.id)}
+                            className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-500 text-[10px]"
+                            title="Save Price"
+                          >
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPriceId(null)}
+                            className="p-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px]"
+                            title="Cancel"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => {
+                            setEditingPriceId(p.id);
+                            setInlinePriceVal(p.price.toString());
+                          }}
+                          className="flex items-center gap-2 mt-1.5 cursor-pointer group/price"
+                          title="Click to quick-edit price"
+                        >
+                          <span className="font-black text-base text-slate-900 dark:text-white group-hover/price:text-orange-500 transition-colors flex items-center gap-1">
+                            ₹{p.price}
+                            <Edit2 className="w-3 h-3 text-slate-400 opacity-60 group-hover/price:opacity-100 transition-opacity" />
+                          </span>
+                          <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            {p.unit}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

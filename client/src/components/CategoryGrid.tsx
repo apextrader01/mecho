@@ -22,6 +22,10 @@ import {
   Sparkles,
   Search,
   ChevronRight,
+  ChevronLeft,
+  ArrowRight,
+  Clock,
+  Plus,
   ShieldAlert,
   Flame,
   CheckCircle2,
@@ -73,6 +77,214 @@ const iconMap: Record<string, any> = {
   Dumbbell,
   HeartHandshake
 };
+
+// Blinkit & Zomato Hero Promotional Banners
+const HERO_PROMOS = [
+  {
+    id: 'blinkit-grocery',
+    tag: '⚡ 12-Min Doorstep Delivery',
+    title: 'Stock Up on Daily Essentials & Fresh Dairy',
+    subtitle: 'Nandini milk, fresh bread, curd, eggs, spices & 20L water cans',
+    cta: 'Shop Groceries',
+    category: { slug: 'kirana-grocery', engineType: 'ENGINE_C_COMMERCE' },
+    bgGradient: 'from-emerald-700 via-emerald-800 to-slate-900',
+    accentColor: 'bg-emerald-500',
+    imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80',
+    badgeText: 'FREE DELIVERY ABOVE ₹500'
+  },
+  {
+    id: 'zomato-food',
+    tag: '🔥 20-30 Min Live Kitchens',
+    title: 'Hot Dum Biryani, Cheesy Burgers & Dosas',
+    subtitle: 'Order from verified local restaurants & authentic home kitchens',
+    cta: 'Order Hot Food',
+    category: { slug: 'food-delivery', engineType: 'ENGINE_C_COMMERCE' },
+    bgGradient: 'from-orange-600 via-rose-700 to-slate-900',
+    accentColor: 'bg-orange-500',
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80',
+    badgeText: 'UP TO ₹100 OFF WITH WALLET'
+  },
+  {
+    id: 'rapid-sos',
+    tag: '🚨 15-Min Breakdown Assist',
+    title: 'Highway Fuel Assist & 24/7 Mobile Mechanic',
+    subtitle: 'Stranded with empty tank or flat tyre? Instant verified runner dispatch',
+    cta: 'Instant SOS',
+    sosType: 'fuel' as const,
+    bgGradient: 'from-amber-600 via-red-700 to-slate-900',
+    accentColor: 'bg-amber-500',
+    imageUrl: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&auto=format&fit=crop&q=80',
+    badgeText: '24/7 RAPID REACH'
+  },
+  {
+    id: 'quote-rfq',
+    tag: '📋 Compare 3+ Quotes & Save 40%',
+    title: 'House Painting, AC Service & Custom Carpentry',
+    subtitle: 'Post your requirements and get competitive itemized bids in 1 hour',
+    cta: 'Post Free RFQ',
+    category: { slug: 'painting-services', engineType: 'ENGINE_B_QUOTE', name: 'House Paint & Wall Textures' },
+    bgGradient: 'from-indigo-700 via-purple-800 to-slate-900',
+    accentColor: 'bg-indigo-500',
+    imageUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=800&auto=format&fit=crop&q=80',
+    badgeText: 'ESCROW PROTECTED'
+  }
+];
+
+// Blinkit & Zomato Interactive Product Shelves
+const FEATURED_SHELVES = [
+  {
+    title: '🥛 Dairy, Cold Drinks & Everyday Essentials',
+    subtitle: 'Delivered in 12 minutes to your doorstep',
+    badge: '12 MINS',
+    categorySlug: 'kirana-grocery',
+    items: [
+      {
+        name: 'Nandini GoodLife Toned Milk',
+        unit: '500ml',
+        price: 25,
+        mrp: 30,
+        imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'daily-subscriptions',
+        isVeg: true
+      },
+      {
+        name: 'Bisleri 20L Mineral Water Can',
+        unit: '20 Litre',
+        price: 80,
+        mrp: 95,
+        imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'daily-subscriptions',
+        isVeg: true
+      },
+      {
+        name: 'Aashirvaad Shudh Chakki Atta',
+        unit: '5 kg',
+        price: 265,
+        mrp: 310,
+        imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'kirana-grocery',
+        isVeg: true
+      },
+      {
+        name: 'Fortune Refined Sunflower Oil',
+        unit: '1 Litre',
+        price: 135,
+        mrp: 160,
+        imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'kirana-grocery',
+        isVeg: true
+      }
+    ]
+  },
+  {
+    title: '🍲 Cravings from Top Local Kitchens',
+    subtitle: 'Hot, freshly cooked meals with live GPS tracking',
+    badge: '25 MINS',
+    categorySlug: 'food-delivery',
+    items: [
+      {
+        name: 'Hyderabadi Chicken Dum Biryani',
+        unit: 'Serves 1-2',
+        price: 240,
+        mrp: 290,
+        imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'food-delivery',
+        isNonVeg: true
+      },
+      {
+        name: 'Mysore Masala Butter Dosa',
+        unit: '1 Plate',
+        price: 95,
+        mrp: 120,
+        imageUrl: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'food-delivery',
+        isVeg: true
+      },
+      {
+        name: 'Paneer Butter Masala & Naan',
+        unit: '1 Meal Box',
+        price: 210,
+        mrp: 250,
+        imageUrl: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'food-delivery',
+        isVeg: true
+      },
+      {
+        name: 'Crispy Crunchy Chicken Burger',
+        unit: '1 Burger',
+        price: 160,
+        mrp: 195,
+        imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80',
+        categorySlug: 'food-delivery',
+        isNonVeg: true
+      }
+    ]
+  }
+];
+
+// Zomato Circular Food Inspiration Icons
+const ZOMATO_FOOD_INSPIRATIONS = [
+  {
+    name: 'Biryani',
+    subtitle: 'Dum & Handi',
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Crispy Chicken',
+    subtitle: 'Broast & Kebab',
+    imageUrl: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Pizza & Burger',
+    subtitle: 'Cheesy & Loaded',
+    imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Butter Dosa',
+    subtitle: 'South Tiffin',
+    imageUrl: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Chicken Mandi',
+    subtitle: 'Arabian Rice',
+    imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Paneer Makhani',
+    subtitle: 'North Curries',
+    imageUrl: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Malabar Parotta',
+    subtitle: 'Flaky & Soft',
+    imageUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Truffle Cake',
+    subtitle: 'Desserts & Bakes',
+    imageUrl: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&auto=format&fit=crop&q=80',
+    slug: 'home-bakes-cakes'
+  },
+  {
+    name: 'Filter Coffee',
+    subtitle: 'Degree Brew',
+    imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300&auto=format&fit=crop&q=80',
+    slug: 'food-delivery'
+  },
+  {
+    name: 'Fresh Dairy',
+    subtitle: 'Milk & Curd',
+    imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=300&auto=format&fit=crop&q=80',
+    slug: 'daily-subscriptions'
+  }
+];
 
 // Helper to sanitize legacy "24/7 emergency" names
 const cleanServiceName = (name: string) => {
@@ -145,6 +357,15 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [activePromoIndex, setActivePromoIndex] = useState(0);
+
+  // Auto-rotate Blinkit & Zomato hero promo banner every 4.5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActivePromoIndex(prev => (prev + 1) % HERO_PROMOS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   const startVoiceSearch = () => {
     if (typeof window === 'undefined') return;
@@ -352,8 +573,311 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
   };
 
   return (
-    <div className="space-y-4">
-      {/* Header and Filter Controls */}
+    <div className="space-y-6">
+      {/* 1. Blinkit & Zomato Hero Promotional Banner Carousel */}
+      <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-200/80 bg-slate-900 group">
+        {HERO_PROMOS.map((promo, idx) => {
+          if (idx !== activePromoIndex) return null;
+          return (
+            <div
+              key={promo.id}
+              className={`relative bg-gradient-to-r ${promo.bgGradient} p-5 sm:p-7 text-white flex flex-col md:flex-row items-center justify-between gap-6 min-h-[220px] sm:min-h-[240px] animate-in fade-in duration-300`}
+            >
+              <div className="max-w-xl space-y-2 z-10 text-center md:text-left">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md text-white border border-white/30">
+                  <span>{promo.tag}</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white leading-tight tracking-tight drop-shadow-sm">
+                  {promo.title}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-100 font-medium leading-relaxed max-w-md opacity-95">
+                  {promo.subtitle}
+                </p>
+                <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <button
+                    onClick={() => {
+                      if (promo.sosType) openSosModal(promo.sosType);
+                      else if (promo.category) onSelectCategory(promo.category);
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-white hover:bg-orange-50 text-slate-900 text-xs font-black shadow-md flex items-center gap-2 active:scale-95 transition-all"
+                  >
+                    <span>{promo.cta}</span>
+                    <ArrowRight className="w-4 h-4 text-orange-600" />
+                  </button>
+                  <span className="text-[10px] font-black tracking-wider text-amber-200 uppercase bg-black/30 px-2.5 py-1 rounded-lg border border-white/10">
+                    {promo.badgeText}
+                  </span>
+                </div>
+              </div>
+
+              {/* Banner Visual Thumbnail on Right */}
+              <div className="relative shrink-0 w-44 h-36 sm:w-56 sm:h-44 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 hidden xs:block">
+                <img
+                  src={promo.imageUrl}
+                  alt={promo.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+              </div>
+
+              {/* Prev / Next manual controls */}
+              <button
+                type="button"
+                onClick={() => setActivePromoIndex((prev) => (prev - 1 + HERO_PROMOS.length) % HERO_PROMOS.length)}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all"
+                title="Previous slide"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivePromoIndex((prev) => (prev + 1) % HERO_PROMOS.length)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all"
+                title="Next slide"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })}
+
+        {/* Carousel Indicator Dots */}
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
+          {HERO_PROMOS.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setActivePromoIndex(i)}
+              className={`h-1.5 rounded-full transition-all ${
+                i === activePromoIndex ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Blinkit 3-Card Feature Promo Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div
+          onClick={() => openSosModal('pharmacy')}
+          className="bg-gradient-to-br from-teal-50 to-emerald-100/70 border border-teal-200/90 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:shadow-md hover:border-teal-400 active:scale-98 transition-all group"
+        >
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-teal-800 bg-teal-200/60 px-2 py-0.5 rounded-full">
+              💊 30-Min chemist
+            </span>
+            <h3 className="font-black text-sm text-slate-900 group-hover:text-teal-700 transition-colors leading-tight">
+              Pharmacy at your doorstep!
+            </h3>
+            <p className="text-[11px] text-slate-600 line-clamp-1">
+              Prescription medicines &amp; healthcare supplies
+            </p>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 pt-1">
+              <span>Order Now</span>
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm border border-teal-200">
+            <img
+              src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=200&auto=format&fit=crop&q=80"
+              alt="Pharmacy"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+          </div>
+        </div>
+
+        <div
+          onClick={() => onSelectCategory({ slug: 'home-tiffin-dabba', engineType: 'ENGINE_C_SUBSCRIPTION' })}
+          className="bg-gradient-to-br from-amber-50 to-orange-100/70 border border-amber-200/90 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:shadow-md hover:border-amber-400 active:scale-98 transition-all group"
+        >
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-full">
+              🍱 Fresh Dabbas
+            </span>
+            <h3 className="font-black text-sm text-slate-900 group-hover:text-amber-700 transition-colors leading-tight">
+              Pure Home-Cooked Tiffins
+            </h3>
+            <p className="text-[11px] text-slate-600 line-clamp-1">
+              Hygienic vegetarian home meals for lunch &amp; dinner
+            </p>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 pt-1">
+              <span>Order Dabba</span>
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm border border-amber-200">
+            <img
+              src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=200&auto=format&fit=crop&q=80"
+              alt="Home Tiffin"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+          </div>
+        </div>
+
+        <div
+          onClick={() => openSosModal('genie')}
+          className="bg-gradient-to-br from-sky-50 to-indigo-100/70 border border-sky-200/90 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:shadow-md hover:border-sky-400 active:scale-98 transition-all group"
+        >
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-800 bg-indigo-200/60 px-2 py-0.5 rounded-full">
+              📦 Point-to-Point
+            </span>
+            <h3 className="font-black text-sm text-slate-900 group-hover:text-indigo-700 transition-colors leading-tight">
+              Local Genie (Pickup &amp; Drop)
+            </h3>
+            <p className="text-[11px] text-slate-600 line-clamp-1">
+              Send keys, chargers, documents &amp; lunchboxes
+            </p>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 pt-1">
+              <span>Book Courier</span>
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm border border-indigo-200">
+            <img
+              src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=200&auto=format&fit=crop&q=80"
+              alt="Local Genie"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Zomato "Inspiration for your first order" Circular Food Inspiration Row */}
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+              Inspiration for your first order
+            </h2>
+            <p className="text-xs text-slate-500">
+              Explore authentic local dishes cooked fresh to order
+            </p>
+          </div>
+          <button
+            onClick={() => onSelectCategory({ slug: 'food-delivery', engineType: 'ENGINE_C_COMMERCE' })}
+            className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
+          >
+            <span>See all foods</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Circular Dishes Row with Scroll */}
+        <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto pb-2 scrollbar-none pt-1">
+          {ZOMATO_FOOD_INSPIRATIONS.map((dish, i) => (
+            <div
+              key={i}
+              onClick={() => onSelectCategory({ slug: dish.slug, engineType: 'ENGINE_C_COMMERCE' })}
+              className="flex flex-col items-center shrink-0 cursor-pointer group active:scale-95 transition-all text-center"
+            >
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-md border-2 border-slate-100 group-hover:border-orange-500 group-hover:shadow-orange-500/20 transition-all p-0.5 bg-white">
+                <img
+                  src={dish.imageUrl}
+                  alt={dish.name}
+                  className="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <span className="font-extrabold text-xs text-slate-800 group-hover:text-orange-600 transition-colors mt-2 leading-tight">
+                {dish.name}
+              </span>
+              <span className="text-[10px] text-slate-400 font-medium">
+                {dish.subtitle}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. Blinkit Interactive Product Shelves (Dairy & Kitchen Cravings) */}
+      {FEATURED_SHELVES.map((shelf, sIdx) => (
+        <div key={sIdx} className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                {shelf.title}
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {shelf.badge}
+              </span>
+            </div>
+            <button
+              onClick={() => onSelectCategory({ slug: shelf.categorySlug, engineType: 'ENGINE_C_COMMERCE' })}
+              className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
+            >
+              <span>see all</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Horizontal Product Cards Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            {shelf.items.map((item, itemIdx) => (
+              <div
+                key={itemIdx}
+                className="bg-white border border-slate-200 rounded-2xl p-3 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
+              >
+                <div>
+                  {/* Photo Container */}
+                  <div className="relative w-full h-28 sm:h-36 rounded-xl overflow-hidden bg-slate-50 mb-2.5">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-white/90 backdrop-blur-xs text-[9px] font-black text-slate-800 border border-slate-200 flex items-center gap-1">
+                      <Clock className="w-2.5 h-2.5 text-emerald-600" />
+                      <span>{shelf.badge}</span>
+                    </div>
+                    {item.isVeg && (
+                      <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded bg-white flex items-center justify-center border border-emerald-600">
+                        <div className="w-2 h-2 rounded-full bg-emerald-600" />
+                      </div>
+                    )}
+                    {item.isNonVeg && (
+                      <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded bg-white flex items-center justify-center border border-rose-600">
+                        <div className="w-2 h-2 rounded-full bg-rose-600" />
+                      </div>
+                    )}
+                  </div>
+
+                  <h4 className="font-bold text-xs text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-2 leading-snug">
+                    {item.name}
+                  </h4>
+                  <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">
+                    {item.unit}
+                  </span>
+                </div>
+
+                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                  <div>
+                    <div className="text-xs sm:text-sm font-black text-slate-900">
+                      ₹{item.price}
+                    </div>
+                    {item.mrp && item.mrp > item.price && (
+                      <div className="text-[10px] text-slate-400 line-through">
+                        ₹{item.mrp}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Blinkit Green Outline ADD Button */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory({ slug: item.categorySlug, engineType: 'ENGINE_C_COMMERCE' })}
+                    className="px-3 py-1 rounded-xl border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white text-xs font-black transition-all active:scale-95 flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                    <span>ADD</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {/* 5. Hyperlocal Services Directory */}
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -366,7 +890,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Instant on-demand pros, multi-vendor bids, tutors, freelancers & home chefs
+              Instant on-demand pros, multi-vendor bids, tutors, freelancers &amp; home chefs
             </p>
           </div>
 

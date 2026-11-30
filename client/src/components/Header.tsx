@@ -34,10 +34,16 @@ export default function Header({
   onOpenAuthModal,
   onOpenProfileDrawer
 }: HeaderProps) {
-  const { user, lang, setLang, t, userCoords, loginAsDemoUser } = useAuth();
+  const { user, lang, setLang, t, userCoords, loginAsDemoUser, refreshUser } = useAuth();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [cityModalOpen, setCityModalOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+
+  React.useEffect(() => {
+    if (user && user.walletBalance === undefined) {
+      refreshUser();
+    }
+  }, [user]);
 
   const currentLang = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
 
@@ -163,17 +169,19 @@ export default function Header({
             )}
           </div>
 
-          {/* 1-Tap ShortEdge Wallet Button */}
+          {/* 1-Tap ShortEdge Wallet Button with Live Balance */}
           {user && (
             <button
               onClick={() => setWalletOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-900/60 border border-orange-200/80 dark:border-orange-800 text-orange-950 dark:text-orange-200 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-sm"
-              title="ShortEdge Wallet & AutoPay"
+              className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-sm"
+              title="ShortEdge Wallet & Credits"
             >
-              <div className="w-5 h-5 rounded-lg bg-orange-600 text-white flex items-center justify-center">
+              <div className="w-5 h-5 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
                 <Wallet className="w-3 h-3" />
               </div>
-              <span className="font-mono text-orange-800 dark:text-orange-300 font-extrabold hidden xs:inline">Wallet</span>
+              <span className="font-mono text-emerald-800 dark:text-emerald-300 font-black">
+                ₹{typeof user.walletBalance === 'number' ? user.walletBalance.toFixed(0) : '100'}
+              </span>
             </button>
           )}
 

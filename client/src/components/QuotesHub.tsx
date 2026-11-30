@@ -69,18 +69,24 @@ export default function QuotesHub({
   const [categorySlug, setCategorySlug] = useState('painting-services');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [sqft, setSqft] = useState('1650');
-  const [rooms, setRooms] = useState('3BHK (3 Bedrooms + Hall + Kitchen)');
-  const [preferredPaint, setPreferredPaint] = useState('Asian Paints Royale Luxury (Silk)');
+  const [sqft, setSqft] = useState('');
+  const [rooms, setRooms] = useState('');
+  const [preferredPaint, setPreferredPaint] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (targetCategorySlug) {
       setCategorySlug(targetCategorySlug);
-      setTitle(targetCategoryTitle || '');
+      if (targetCategoryTitle) {
+        setTitle(targetCategoryTitle);
+      }
       setShowCreateModal(true);
+      // Immediately clear preselected props so subsequent re-renders don't overwrite user's typing
+      if (onClearTargetCategory) {
+        onClearTargetCategory();
+      }
     }
-  }, [targetCategorySlug, targetCategoryTitle]);
+  }, [targetCategorySlug, targetCategoryTitle, onClearTargetCategory]);
 
   const loadRfqs = async () => {
     try {
