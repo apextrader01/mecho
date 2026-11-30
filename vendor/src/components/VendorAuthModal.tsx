@@ -34,7 +34,7 @@ interface VendorAuthModalProps {
 }
 
 export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login', onCompleteToKyc }: VendorAuthModalProps) {
-  const { login, registerVendor, sendOtp, verifyOtp, loginAsVendor } = useVendorAuth();
+  const { login, registerVendor, sendOtp, verifyOtp } = useVendorAuth();
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
 
   // Login Mode (OTP vs Password)
@@ -470,7 +470,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                       <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                       <input
                         type="text"
-                        placeholder="sharma.rescue@gmail.com"
+                        placeholder="Enter business email or 10-digit mobile"
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -487,7 +487,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                       <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                       <input
                         type="password"
-                        placeholder="••••••••"
+                        placeholder="Enter your account password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -506,31 +506,6 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                   </button>
                 </form>
               )}
-
-              {/* Quick Demo Switcher */}
-              <div className="pt-4 border-t border-slate-800/80">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 text-center">
-                  Or 1-Click Demo Partner Profiles
-                </span>
-                <div className="grid grid-cols-2 gap-1.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => { loginAsVendor('sharma.rescue@gmail.com'); onClose(); }}
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left text-slate-200"
-                  >
-                    <div className="font-bold flex items-center gap-1">⛽ Sharma</div>
-                    <div className="text-[10px] text-slate-400">Roadside & Fuel</div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { loginAsVendor('apollo.pharmacy@gmail.com'); onClose(); }}
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left text-slate-200"
-                  >
-                    <div className="font-bold flex items-center gap-1">💊 Apollo</div>
-                    <div className="text-[10px] text-slate-400">24/7 Chemist</div>
-                  </button>
-                </div>
-              </div>
             </div>
           )}
 

@@ -482,38 +482,6 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
               </button>
             </form>
           )}
-
-          {/* Quick Demo Customer Switcher Footer */}
-          <div className="mt-5 pt-4 border-t border-slate-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2 text-center">
-              Or Instant 1-Click Demo Profiles
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  await loginAsDemoUser('rahul.sharma@gmail.com');
-                  onClose();
-                }}
-                className="p-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-200 text-left transition-colors"
-              >
-                <span className="text-xs font-black text-slate-900 block">👤 Rahul Sharma</span>
-                <span className="text-[10px] text-slate-400 block truncate">rahul.sharma@gmail.com</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  await loginAsDemoUser('priya.iyer@gmail.com');
-                  onClose();
-                }}
-                className="p-2 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-200 text-left transition-colors"
-              >
-                <span className="text-xs font-black text-slate-900 block">👤 Priya Iyer</span>
-                <span className="text-[10px] text-slate-400 block truncate">priya.iyer@gmail.com</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

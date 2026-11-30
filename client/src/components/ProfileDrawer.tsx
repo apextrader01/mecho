@@ -395,44 +395,6 @@ export default function ProfileDrawer({ isOpen, onClose, onOpenLogin }: ProfileD
               </div>
             </div>
 
-            {/* Switch Account / Demo Profiles */}
-            <div>
-              <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-2">
-                Switch Customer Account
-              </h5>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={async () => {
-                    await loginAsDemoUser('rahul.sharma@gmail.com');
-                    onClose();
-                  }}
-                  className={`p-2.5 rounded-2xl border text-left text-xs transition-all ${
-                    user?.email === 'rahul.sharma@gmail.com'
-                      ? 'bg-orange-50 border-orange-300 font-bold text-orange-950'
-                      : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  <span className="font-black block">Rahul Sharma</span>
-                  <span className="text-[10px] text-slate-400 block truncate">+91 98765 43210</span>
-                </button>
-
-                <button
-                  onClick={async () => {
-                    await loginAsDemoUser('priya.iyer@gmail.com');
-                    onClose();
-                  }}
-                  className={`p-2.5 rounded-2xl border text-left text-xs transition-all ${
-                    user?.email === 'priya.iyer@gmail.com'
-                      ? 'bg-orange-50 border-orange-300 font-bold text-orange-950'
-                      : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  <span className="font-black block">Priya Iyer</span>
-                  <span className="text-[10px] text-slate-400 block truncate">+91 98765 43211</span>
-                </button>
-              </div>
-            </div>
-
             {/* ShortEdge Ecosystem / Mode Switcher */}
             <div>
               <h5 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-2">
