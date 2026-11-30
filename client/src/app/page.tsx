@@ -47,9 +47,6 @@ export default function HomePage() {
   const [cityModalOpen, setCityModalOpenState] = useState(false);
   const [foodModalOpen, setFoodModalOpenState] = useState(false);
 
-  // Desktop Mobile Simulator View Toggle
-  const [isMobilePreview, setIsMobilePreview] = useState(false);
-
   // In-App Chat Modal Context
   const [chatOpen, setChatOpenState] = useState(false);
   const [chatContext, setChatContext] = useState<any>(null);
@@ -245,36 +242,20 @@ export default function HomePage() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col selection:bg-orange-500 selection:text-white ${isMobilePreview ? 'bg-slate-200 py-4' : 'bg-slate-50/60'}`}>
+    <div className="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white bg-slate-50/60 dark:bg-slate-950">
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         openSosModal={(type) => setSosModal(type as any)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         onOpenProfileDrawer={() => setProfileDrawerOpen(true)}
-        isMobilePreview={isMobilePreview}
-        onToggleMobilePreview={() => setIsMobilePreview(!isMobilePreview)}
       />
 
       {/* PWA Mobile App Install Banner (compact) */}
       <InstallAppBanner />
 
-      <div className={isMobilePreview ? "max-w-[420px] w-full mx-auto my-4 bg-slate-50 border-[10px] border-slate-900 rounded-[50px] shadow-2xl overflow-hidden relative ring-4 ring-slate-800/20" : "flex-1 w-full"}>
-        {/* Mobile Mock Notch Header */}
-        {isMobilePreview && (
-          <div className="bg-slate-950 text-white px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold">
-            <span>9:41</span>
-            <div className="w-20 h-4 bg-black rounded-full mx-auto flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-slate-800"></span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[10px]">
-              <span>5G</span>
-              <span>100% 🔋</span>
-            </div>
-          </div>
-        )}
-
-        <main className={`flex-1 w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-28 md:pb-8 space-y-4 sm:space-y-6 ${isMobilePreview ? "max-w-md" : "max-w-7xl"}`}>
+      <div className="flex-1 w-full">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-28 md:pb-8 space-y-4 sm:space-y-6">
         {/* Dynamic View Switcher */}
         {activeTab === 'explore' && (
           <div className="space-y-4 sm:space-y-6">
@@ -490,7 +471,7 @@ export default function HomePage() {
       </main>
 
       {/* Real Mobile App Bottom Navigation Bar */}
-      <nav className={`${isMobilePreview ? 'sticky bottom-0' : 'fixed md:hidden'} bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 px-2 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full`}>
+      <nav className="fixed md:hidden bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/90 dark:border-slate-800 px-2 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full">
         <button
           onClick={() => setActiveTab('explore')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
