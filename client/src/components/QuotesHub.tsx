@@ -192,20 +192,20 @@ export default function QuotesHub({
   return (
     <div className="mb-10 space-y-6">
       {/* 1. High-Impact Hero Banner & Explainer */}
-      <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-indigo-800/40 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 rounded-2xl sm:rounded-3xl p-4 sm:p-8 text-white shadow-xl border border-indigo-800/40 relative overflow-hidden">
         <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 px-3 py-1 rounded-full backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
               Engine B: Multi-Vendor Rate Engine
             </span>
-            <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full flex items-center gap-1">
+            <span className="text-[9px] sm:text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
               100% Escrow Protection Active
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight leading-tight">
             Compare Verified Contractor Quotes Side-by-Side
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
@@ -213,17 +213,17 @@ export default function QuotesHub({
           </p>
 
           {/* Quick Metrics Bar */}
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-300 font-semibold border-t border-slate-800">
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-xs text-slate-300 font-semibold border-t border-slate-800">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
               <span>Avg. 3 Itemized Quotes in 30 Mins</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-blue-400" />
+              <Lock className="w-4 h-4 text-blue-400 shrink-0" />
               <span>Advance Protected in Escrow</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
               <span>4.8/5 Avg Verified Rating</span>
             </span>
           </div>
@@ -846,8 +846,8 @@ export default function QuotesHub({
       {/* MODAL 1: ESCROW BOOKING & WORK ORDER MODAL */}
       {/* ==================================================================== */}
       {bookingModalQuote && (
-        <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in duration-200 space-y-5">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
@@ -1012,8 +1012,8 @@ export default function QuotesHub({
       {/* MODAL 2: POST RFQ PROJECT MODAL */}
       {/* ==================================================================== */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="font-black text-lg text-slate-900">

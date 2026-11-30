@@ -432,8 +432,8 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         </div>
       </div>
 
-      {/* Mobile-First App Grid: 3-column native app tiles on mobile, 5-column cards on tablet/desktop */}
-      <div className="grid grid-cols-3 sm:hidden gap-2">
+      {/* Mobile-First App Grid: 2-column rich modern cards on mobile */}
+      <div className="grid grid-cols-2 sm:hidden gap-2.5">
         {filteredCategories.map((cat, idx) => {
           const IconComponent = iconMap[cat.icon] || Sparkles;
           const badge = getEngineBadge(cat);
@@ -442,28 +442,29 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
             <div
               key={cat.slug || cat.id || idx}
               onClick={() => handleCardClick(cat)}
-              className="bg-white rounded-2xl p-2.5 border border-slate-200/90 shadow-xs hover:border-orange-500 flex flex-col items-center text-center justify-between cursor-pointer active:scale-95 transition-all min-h-[110px]"
+              className="bg-white dark:bg-slate-850 rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-orange-500 flex flex-col justify-between cursor-pointer active:scale-95 transition-all min-h-[125px]"
             >
-              <div className="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-xs mb-1 relative">
-                <IconComponent className="w-5 h-5" />
-                {cat.basePrice > 0 ? (
-                  <span className="absolute -bottom-1 -right-1 bg-slate-900 text-[8px] font-black text-white px-1 rounded-full">
-                    ₹{cat.basePrice}
-                  </span>
-                ) : (
-                  <span className="absolute -bottom-1 -right-1 bg-indigo-600 text-[8px] font-black text-white px-1 rounded-full">
-                    RFQ
-                  </span>
-                )}
+              <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 shadow-xs">
+                  <IconComponent className="w-5 h-5" />
+                </div>
+                <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border truncate max-w-[80px] ${badge.bg}`}>
+                  {badge.label}
+                </span>
               </div>
-              <span className="font-extrabold text-[11px] text-slate-800 leading-snug line-clamp-2 px-0.5">
-                {getCategoryName(cat)}
-              </span>
-              <span
-                className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full mt-1 border ${badge.bg}`}
-              >
-                {badge.label}
-              </span>
+              <div className="flex-1 flex items-center">
+                <span className="font-black text-xs text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 block">
+                  {getCategoryName(cat)}
+                </span>
+              </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-black">
+                <span className="text-orange-600 dark:text-orange-400">
+                  {cat.basePrice > 0 ? `₹${cat.basePrice}` : 'Free Bids'}
+                </span>
+                <span className="text-slate-400 text-[10px] flex items-center font-bold">
+                  Book →
+                </span>
+              </div>
             </div>
           );
         })}

@@ -512,8 +512,8 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
       {/* Subscription Creator Modal */}
       {showSubModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col">
             <h3 className="font-extrabold text-lg text-slate-900 mb-1">
               Start Daily Morning Subscription
             </h3>

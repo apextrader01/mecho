@@ -86,18 +86,20 @@ export default function VendorHeader({
 
         {/* Right: Controls & Toggles */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Light / Dark Mode & Font Scale Widget */}
-          <ThemeAndFontToggle />
+          {/* Light / Dark Mode & Font Scale Widget (Hidden on mobile header, available in Profile tab) */}
+          <div className="hidden sm:flex items-center">
+            <ThemeAndFontToggle />
+          </div>
 
-          {/* Multilingual Selector */}
-          <div className="relative">
+          {/* Multilingual Selector (Hidden on mobile header, available in Profile tab) */}
+          <div className="relative hidden sm:block">
             <button
               onClick={() => setLangMenuOpen(!langMenuOpen)}
               className="h-8 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1 transition-colors"
               title="Change Language"
             >
               <Globe className="w-3.5 h-3.5 text-sky-400" />
-              <span className="hidden sm:inline">{currentLang.label}</span>
+              <span>{currentLang.label}</span>
               <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
             </button>
 

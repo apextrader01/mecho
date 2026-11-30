@@ -29,6 +29,8 @@ export interface VendorProfile {
   idProofNumber?: string;
   kycDocumentUrl?: string;
   kycDocuments?: string;
+  rating?: number;
+  reviewCount?: number;
   user?: {
     id: string;
     name: string;

@@ -11,6 +11,7 @@ import OrdersTracker from '../components/OrdersTracker';
 import ChatModal from '../components/ChatModal';
 import AuthModal from '../components/AuthModal';
 import ProfileDrawer from '../components/ProfileDrawer';
+import CustomerAccountView from '../components/CustomerAccountView';
 import InstallAppBanner from '../components/InstallAppBanner';
 import CityAreaModal from '../components/CityAreaModal';
 import PermissionsPromptModal from '../components/PermissionsPromptModal';
@@ -468,6 +469,18 @@ export default function HomePage() {
         {activeTab === 'orders' && (
           <OrdersTracker onOpenChat={handleOpenChat} />
         )}
+
+        {/* Dedicated Full-Page Account & Profile View (Zomato / Blinkit Style) */}
+        {activeTab === 'account' && (
+          <CustomerAccountView
+            onOpenLogin={() => setAuthModalOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            onOpenChat={() => {
+              setChatContext({ type: 'support', title: '24/7 Customer Care' });
+              setChatOpen(true);
+            }}
+          />
+        )}
       </main>
 
       {/* Real Mobile App Bottom Navigation Bar */}
@@ -513,9 +526,9 @@ export default function HomePage() {
         </button>
 
         <button
-          onClick={() => setProfileDrawerOpen(true)}
+          onClick={() => setActiveTab('account')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
-            profileDrawerOpen ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
+            activeTab === 'account' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
           <span className="text-xl">👤</span>

@@ -124,17 +124,19 @@ export default function Header({
             <span>🛵 Become a Partner</span>
           </a>
 
-          {/* Theme & Font Size Controls */}
-          <ThemeAndFontToggle />
+          {/* Theme & Font Size Controls (Shown on tablet/desktop, also available in Account tab) */}
+          <div className="hidden sm:flex items-center">
+            <ThemeAndFontToggle />
+          </div>
 
-          {/* Language Selector */}
-          <div className="relative">
+          {/* Language Selector (Shown on tablet/desktop, also available in Account tab) */}
+          <div className="relative hidden sm:block">
             <button
               onClick={() => setLangMenuOpen(!langMenuOpen)}
               className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
             >
               <Globe className="w-3.5 h-3.5 text-orange-500" />
-              <span className="hidden sm:inline">{currentLang.label}</span>
+              <span>{currentLang.label}</span>
             </button>
 
             {langMenuOpen && (
@@ -178,10 +180,10 @@ export default function Header({
           {/* User Account Button */}
           {user ? (
             <button
-              onClick={onOpenProfileDrawer}
+              onClick={() => setActiveTab('account')}
               className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-all"
             >
-              <div className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">
+              <div className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px] font-black">
                 {user.name?.charAt(0) || 'U'}
               </div>
               <span className="hidden sm:inline truncate max-w-[80px]">{user.name?.split(' ')[0]}</span>

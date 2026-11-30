@@ -19,6 +19,7 @@ export interface User {
   role: string;
   preferredLang: string;
   avatarUrl?: string;
+  walletBalance?: number;
   stats?: UserStats;
 }
 

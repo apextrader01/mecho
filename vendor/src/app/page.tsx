@@ -9,6 +9,7 @@ import EarningsSummary from '../components/EarningsSummary';
 import VendorChatModal from '../components/VendorChatModal';
 import VendorAuthModal from '../components/VendorAuthModal';
 import VendorProfileDrawer from '../components/VendorProfileDrawer';
+import VendorProfileView from '../components/VendorProfileView';
 import VendorInstallAppBanner from '../components/VendorInstallAppBanner';
 import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
@@ -225,6 +226,11 @@ export default function VendorHomePage() {
         {activeTab === 'earnings' && (
           <EarningsSummary />
         )}
+
+        {/* Dedicated Full-Page Partner Profile & Workshop View (Zomato Partner Style) */}
+        {activeTab === 'profile' && (
+          <VendorProfileView onOpenLogin={() => setAuthModalOpen(true)} />
+        )}
       </main>
 
       {/* Real Mobile App Partner Bottom Navigation Bar */}
@@ -270,13 +276,13 @@ export default function VendorHomePage() {
         </button>
 
         <button
-          onClick={() => setProfileDrawerOpen(true)}
+          onClick={() => setActiveTab('profile')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            profileDrawerOpen ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'profile' ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
           <span className="text-xl">⚙️</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.shopTab || 'Shop'}</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.shopTab || 'Profile'}</span>
         </button>
       </nav>
 
