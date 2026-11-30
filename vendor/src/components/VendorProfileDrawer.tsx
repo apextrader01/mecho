@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import {
   X,
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
   Building,
   User,
   Phone,
@@ -75,6 +78,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [submittingKyc, setSubmittingKyc] = useState(false);
   const [kycMsg, setKycMsg] = useState<string | null>(null);
+  const [showKycUploader, setShowKycUploader] = useState(false);
 
   useEffect(() => {
     if (vendor) {
@@ -219,14 +223,19 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col text-white">
           {/* Header */}
-          <div className="bg-slate-950 px-6 py-5 flex items-center justify-between border-b border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-orange-600 flex items-center justify-center font-black text-sm text-white">
-                SE
-              </span>
+          <div className="bg-slate-950 px-4 sm:px-6 py-4 flex items-center justify-between border-b border-slate-800">
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={onClose}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-all flex items-center gap-1 active:scale-95"
+                title="Go Back"
+              >
+                <ArrowLeft className="w-4 h-4 text-orange-400" />
+                <span className="text-xs font-bold">Back</span>
+              </button>
               <div>
-                <h3 className="font-extrabold text-base tracking-tight">Partner Console Account</h3>
-                <p className="text-[11px] text-slate-400">KYC, Pricing & Social Channels</p>
+                <h3 className="font-extrabold text-base tracking-tight">Partner Account</h3>
+                <p className="text-[11px] text-slate-400">KYC, Pricing & Documents</p>
               </div>
             </div>
             <button
@@ -391,8 +400,8 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
               </div>
 
               {/* If Approved, show badge & verified credentials */}
-              {vendor?.kycStatus === 'APPROVED' ? (
-                <div className="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-800/60 text-xs space-y-1.5 text-emerald-200">
+              {vendor?.kycStatus === 'APPROVED' && (
+                <div className="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-800/60 text-xs space-y-2 text-emerald-200">
                   <div className="flex items-center gap-1.5 font-black text-emerald-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     <span>Your account is officially verified!</span>
@@ -408,9 +417,23 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
                       </span>
                     </div>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => setShowKycUploader(!showKycUploader)}
+                    className="w-full mt-2 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-700/60 text-emerald-300 text-xs font-bold flex items-center justify-between transition-all active:scale-98"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>{showKycUploader ? 'Hide Verification Documents' : 'Upload / Manage Verification Documents'}</span>
+                    </span>
+                    {showKycUploader ? <ChevronUp className="w-4 h-4 text-emerald-400" /> : <ChevronDown className="w-4 h-4 text-emerald-400" />}
+                  </button>
                 </div>
-              ) : (
-                /* Verification Submission Form */
+              )}
+
+              {/* Verification Submission Form */}
+              {(vendor?.kycStatus !== 'APPROVED' || showKycUploader) && (
                 <div className="space-y-3 pt-2 border-t border-slate-700/60">
                   {vendor?.kycStatus === 'PENDING' ? (
                     <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs space-y-1">
@@ -529,7 +552,7 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
 
                   <button
                     type="button"
-                    disabled={submittingKyc || !(kycDocsMap['govt_id']?.docNumber?.trim() || idProofNumber.trim())}
+                    disabled={submittingKyc || !(kycDocsMap['govt_id']?.docNumber?.trim() || idProofNumber.trim() || vendor?.idProofNumber)}
                     onClick={handleSubmitKyc}
                     className="w-full bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 hover:from-orange-700 hover:to-amber-700 disabled:opacity-50 text-white font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-600/20 active:scale-95 transition-all"
                   >

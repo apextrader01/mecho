@@ -89,27 +89,33 @@ export default function VendorHeader({
 
         {/* Fast Actions: Register Partner & Language */}
         <div className="flex items-center gap-2">
-          {/* Prominent Partner Sign Up Button */}
-          <button
-            onClick={onOpenAuthModal}
-            className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white px-3 py-1 rounded-lg font-black text-xs shadow-sm transition-all flex items-center gap-1.5 active:scale-95 ring-1 ring-orange-400/30"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>+ Join as Partner (Choose Services)</span>
-          </button>
+          {/* Prominent Partner Sign Up Button (Only show when not logged in) */}
+          {!vendor && (
+            <button
+              onClick={onOpenAuthModal}
+              className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white px-3 py-1 rounded-lg font-black text-xs shadow-sm transition-all flex items-center gap-1.5 active:scale-95 ring-1 ring-orange-400/30"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>+ Join as Partner</span>
+            </button>
+          )}
 
           {/* Language Selector */}
           <div className="relative">
             <button
               onClick={() => setLangMenuOpen(!langMenuOpen)}
-              className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold transition-colors text-slate-300"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold transition-colors text-slate-200"
             >
-              <Globe className="w-3 h-3 text-orange-400" />
-              <span>{currentLang.label}</span>
+              <Globe className="w-3.5 h-3.5 text-orange-400" />
+              <span>{currentLang.nativeLabel}</span>
+              <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-40 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 z-50">
+              <div className="absolute right-0 mt-1.5 w-44 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 z-50">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  Select Language
+                </div>
                 {VENDOR_SUPPORTED_LANGUAGES.map((l) => (
                   <button
                     key={l.code}
@@ -118,10 +124,11 @@ export default function VendorHeader({
                       setLangMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-1.5 text-xs flex items-center justify-between hover:bg-slate-800 ${
-                      lang === l.code ? 'text-orange-400 font-bold' : 'text-slate-300'
+                      lang === l.code ? 'text-orange-400 font-bold bg-slate-800/50' : 'text-slate-300'
                     }`}
                   >
                     <span>{l.nativeLabel}</span>
+                    <span className="text-[10px] text-slate-400">{l.label}</span>
                   </button>
                 ))}
               </div>
@@ -163,11 +170,11 @@ export default function VendorHeader({
         </div>
 
         {/* 24/7 Availability Toggles & Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Settings Trigger */}
           <button
             onClick={onOpenProfileDrawer}
-            className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors flex items-center gap-1.5"
+            className="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors flex items-center justify-center gap-1.5"
           >
             <Building className="w-3.5 h-3.5 text-orange-400" />
             <span>Settings</span>
@@ -176,20 +183,20 @@ export default function VendorHeader({
           {/* Online Toggle */}
           <button
             onClick={() => toggleOnline(!vendor?.isOnline)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 border transition-all active:scale-95 ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all active:scale-95 ${
               vendor?.isOnline
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-500 shadow-md shadow-emerald-500/20'
                 : 'bg-slate-800 text-slate-400 border-slate-700'
             }`}
           >
             <Power className="w-3.5 h-3.5" />
-            <span>{vendor?.isOnline ? 'Online (Active)' : 'Offline'}</span>
+            <span>{vendor?.isOnline ? 'Online' : 'Offline'}</span>
           </button>
 
           {/* 24/7 Night SOS Toggle */}
           <button
             onClick={() => toggleEmergency247(!vendor?.is24x7Emergency)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all active:scale-95 flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all active:scale-95 flex items-center justify-center gap-1.5 ${
               vendor?.is24x7Emergency
                 ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-500 shadow-md shadow-rose-500/20'
                 : 'bg-slate-800 text-slate-400 border-slate-700'

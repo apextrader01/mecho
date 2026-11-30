@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import VendorHeader from '../components/VendorHeader';
 import SosDispatchesFeed from '../components/SosDispatchesFeed';
 import QuoteRequestsFeed from '../components/QuoteRequestsFeed';
@@ -14,14 +14,113 @@ import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
 
 export default function VendorHomePage() {
-  const { vendor } = useVendorAuth();
-  const [activeTab, setActiveTab] = useState<string>('dispatches');
-  const [chatOpen, setChatOpen] = useState(false);
+  const { vendor, t } = useVendorAuth();
+  const [activeTab, setActiveTabState] = useState<string>('dispatches');
+  const [chatOpen, setChatOpenState] = useState(false);
   const [chatContext, setChatContext] = useState<any>(null);
 
   // Vendor Account Modals
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpenState] = useState(false);
+  const [profileDrawerOpen, setProfileDrawerOpenState] = useState(false);
+
+  // Live refs for back navigation
+  const activeTabRef = useRef(activeTab);
+  const chatOpenRef = useRef(chatOpen);
+  const authModalOpenRef = useRef(authModalOpen);
+  const profileDrawerOpenRef = useRef(profileDrawerOpen);
+
+  activeTabRef.current = activeTab;
+  chatOpenRef.current = chatOpen;
+  authModalOpenRef.current = authModalOpen;
+  profileDrawerOpenRef.current = profileDrawerOpen;
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined' && tab !== 'dispatches') {
+      window.history.pushState({ tab }, '', window.location.pathname);
+    }
+  };
+
+  const setChatOpen = (open: boolean) => {
+    setChatOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'chat' }, '', window.location.pathname);
+    }
+  };
+
+  const setAuthModalOpen = (open: boolean) => {
+    setAuthModalOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'auth' }, '', window.location.pathname);
+    }
+  };
+
+  const setProfileDrawerOpen = (open: boolean) => {
+    setProfileDrawerOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'profile' }, '', window.location.pathname);
+    }
+  };
+
+  // Capacitor Native Back Button & Browser Swipe Back Navigation Handler
+  useEffect(() => {
+    let backListenerHandle: any = null;
+
+    const setupCapacitorBack = async () => {
+      try {
+        const { App } = await import('@capacitor/app');
+        backListenerHandle = await App.addListener('backButton', ({ canGoBack }) => {
+          if (profileDrawerOpenRef.current) {
+            setProfileDrawerOpenState(false);
+            return;
+          }
+          if (authModalOpenRef.current) {
+            setAuthModalOpenState(false);
+            return;
+          }
+          if (chatOpenRef.current) {
+            setChatOpenState(false);
+            return;
+          }
+          if (activeTabRef.current !== 'dispatches') {
+            setActiveTabState('dispatches');
+            return;
+          }
+          if (canGoBack) {
+            window.history.back();
+          } else {
+            App.exitApp();
+          }
+        });
+      } catch (err) {
+        // Web fallback
+      }
+    };
+
+    setupCapacitorBack();
+
+    // Standard Browser / WebView Gesture Swipe Back (popstate)
+    const handlePopState = () => {
+      if (profileDrawerOpenRef.current) {
+        setProfileDrawerOpenState(false);
+      } else if (authModalOpenRef.current) {
+        setAuthModalOpenState(false);
+      } else if (chatOpenRef.current) {
+        setChatOpenState(false);
+      } else if (activeTabRef.current !== 'dispatches') {
+        setActiveTabState('dispatches');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      if (backListenerHandle) {
+        backListenerHandle.remove();
+      }
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
 
   const handleOpenChat = (context: any) => {
     setChatContext(context);
@@ -40,10 +139,10 @@ export default function VendorHomePage() {
       {/* PWA Partner Mobile App Install & Siren Alerts Banner */}
       <VendorInstallAppBanner />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-8 space-y-5">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-8 space-y-4 sm:space-y-5">
         {/* Vendor Profile & Verification Summary Banner */}
         {vendor && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-black text-base text-slate-900">{vendor.businessName}</h2>
@@ -57,7 +156,11 @@ export default function VendorHomePage() {
                     ? 'bg-amber-100 text-amber-800 border-amber-300'
                     : 'bg-red-100 text-red-800 border-red-300'
                 }`}>
-                  {vendor.kycStatus === 'APPROVED' ? '✓ Verified Pro' : vendor.kycStatus === 'PENDING' ? '⏳ KYC Pending' : 'Action Needed'}
+                  {vendor.kycStatus === 'APPROVED'
+                    ? (t.verifiedPro || '✓ Verified Pro')
+                    : vendor.kycStatus === 'PENDING'
+                    ? (t.kycPending || '⏳ KYC Pending')
+                    : (t.actionNeeded || 'Action Needed')}
                 </span>
               </div>
               <p className="text-xs text-slate-500">
@@ -67,9 +170,11 @@ export default function VendorHomePage() {
             <button
               type="button"
               onClick={() => setProfileDrawerOpen(true)}
-              className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-extrabold shrink-0 transition-all"
+              className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-extrabold shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
             >
-              {vendor.kycStatus === 'APPROVED' ? '⚙️ Manage Shop & City' : '🛡️ View Details & Upload KYC'}
+              {vendor.kycStatus === 'APPROVED'
+                ? (t.manageShopCity || '⚙️ Manage Shop & City')
+                : (t.viewUploadKyc || '🛡️ View Details & Upload KYC')}
             </button>
           </div>
         )}
@@ -92,53 +197,55 @@ export default function VendorHomePage() {
       </main>
 
       {/* Real Mobile App Partner Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1 shadow-2xl flex items-center justify-around safe-bottom">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full">
         <button
           onClick={() => setActiveTab('dispatches')}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'dispatches' ? 'text-red-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
           <span className="text-xl">🚨</span>
-          <span className="text-[10px] tracking-tight">SOS Feed</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.sosFeedTab || 'SOS Feed'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('quotes')}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'quotes' ? 'text-sky-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
           <span className="text-xl">📋</span>
-          <span className="text-[10px] tracking-tight">RFQs</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.rfqsTab || 'RFQs'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('subscriptions')}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
           <span className="text-xl">🥛</span>
-          <span className="text-[10px] tracking-tight">Daily</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.dailyTab || 'Daily'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('earnings')}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'earnings' ? 'text-amber-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
           <span className="text-xl">💰</span>
-          <span className="text-[10px] tracking-tight">Earnings</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.earningsTab || 'Earnings'}</span>
         </button>
 
         <button
           onClick={() => setProfileDrawerOpen(true)}
-          className="flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all text-slate-400 font-medium hover:text-slate-200"
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
+            profileDrawerOpen ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+          }`}
         >
           <span className="text-xl">⚙️</span>
-          <span className="text-[10px] tracking-tight">Shop</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.shopTab || 'Shop'}</span>
         </button>
       </nav>
 

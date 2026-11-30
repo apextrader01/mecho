@@ -7,9 +7,25 @@ import { Bell, Smartphone, X, Volume2, CheckCircle2, ShieldAlert } from 'lucide-
 export default function VendorInstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showBanner, setShowBanner] = useState(true);
+  const [isNativeApp, setIsNativeApp] = useState(false);
   const [notifGranted, setNotifGranted] = useState(false);
 
   useEffect(() => {
+    // Check if running inside native Android/iOS APK (Capacitor) or standalone PWA
+    if (typeof window !== 'undefined') {
+      const isNative = Boolean(
+        (window as any).Capacitor?.isNativePlatform?.() ||
+        ((window as any).Capacitor?.getPlatform?.() && (window as any).Capacitor.getPlatform() !== 'web') ||
+        window.location.protocol === 'capacitor:' ||
+        /ShortEdgeAndroid|wv|WebView/i.test(navigator.userAgent) ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true
+      );
+      if (isNative) {
+        setIsNativeApp(true);
+      }
+    }
+
     if (typeof window !== 'undefined' && 'Notification' in window) {
       setNotifGranted(Notification.permission === 'granted');
     }
@@ -56,7 +72,7 @@ export default function VendorInstallAppBanner() {
     }
   };
 
-  if (!showBanner) return null;
+  if (isNativeApp || !showBanner) return null;
 
   return (
     <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white text-xs px-4 py-2 border-b border-sky-500/20 shadow-inner">
