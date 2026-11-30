@@ -66,10 +66,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   const [regRadius, setRegRadius] = useState(15);
 
   // Step 2: Multi-Service Selection
-  const [selectedServices, setSelectedServices] = useState<string[]>([
-    'emergency-fuel',
-    'roadside-puncture'
-  ]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [serviceFilter, setServiceFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce' | 'food'>('all');
   const [serviceSearch, setServiceSearch] = useState('');
 
@@ -743,16 +740,28 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
           {/* ========================================================= */}
           {tab === 'register' && regStep === 2 && (
             <div className="space-y-4">
-              <div className="bg-sky-500/10 border border-sky-500/20 rounded-2xl p-3 flex items-start justify-between gap-3">
-                <div className="text-xs text-sky-200">
-                  <strong className="text-sky-300">Step 2: Choose What Services You Provide.</strong>
-                  <p className="text-[11px] text-sky-300/80 mt-0.5">
-                    Select all trades your team or runners handle. You will receive live sirens and RFQs for checked services.
+              <div className={`rounded-2xl p-3.5 border transition-all flex items-start justify-between gap-3 ${
+                selectedServices.length === 0
+                  ? 'bg-slate-800/60 border-slate-700 text-slate-300'
+                  : 'bg-orange-500/10 border-orange-500/30 text-orange-200'
+              }`}>
+                <div className="text-xs">
+                  <strong className={selectedServices.length === 0 ? 'text-white' : 'text-orange-300'}>
+                    Step 2 of 3: Choose What Services You Provide
+                  </strong>
+                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                    {selectedServices.length === 0
+                      ? 'No services selected yet. Tap on any trades below that your business, workshop, kitchen, or vehicle provides.'
+                      : `Great! You will receive live emergency sirens, quote RFQs, and orders for your ${selectedServices.length} selected trades.`}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <span className="inline-block px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-black border border-sky-400/30">
-                    {selectedServices.length} Selected
+                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-black border transition-all ${
+                    selectedServices.length === 0
+                      ? 'bg-slate-800 text-slate-400 border-slate-700'
+                      : 'bg-orange-500/20 text-orange-400 border-orange-500/40 shadow-sm'
+                  }`}>
+                    {selectedServices.length === 0 ? '0 Selected' : `✓ ${selectedServices.length} Selected`}
                   </span>
                 </div>
               </div>
@@ -761,16 +770,16 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Search any of 32 trades (e.g. Fuel, Driver, Auto, AC, Cake, Paint)..."
+                  placeholder="Search any of 32 trades (e.g. Fuel, Driver, Auto, AC, Cake, Paint, Kirana)..."
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all"
                 />
                 {serviceSearch && (
                   <button
                     type="button"
                     onClick={() => setServiceSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center"
                   >
                     ✕
                   </button>
@@ -779,7 +788,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
 
               {/* Service Filter Chips & Quick Actions */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {[
                     { id: 'all', label: `All (${SHORTEDGE_SERVICES.length})` },
                     { id: 'instant', label: '⚡ Rapid SOS (8)' },
@@ -791,10 +800,10 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                       key={f.id}
                       type="button"
                       onClick={() => setServiceFilter(f.id as any)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
                         serviceFilter === f.id
                           ? 'bg-orange-600 text-white shadow-sm ring-1 ring-orange-400'
-                          : 'text-slate-400 hover:text-white bg-slate-800/60'
+                          : 'text-slate-400 hover:text-white bg-slate-800/70 border border-slate-700/60'
                       }`}
                     >
                       {f.label}
@@ -822,52 +831,52 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
               </div>
 
               {/* Grid of Interactive Services */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
                 {filteredServices.map(service => {
                   const isSelected = selectedServices.includes(service.id);
                   return (
                     <div
                       key={service.id}
                       onClick={() => toggleService(service.id)}
-                      className={`p-3 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between text-left select-none ${
+                      className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between text-left select-none relative ${
                         isSelected
-                          ? 'bg-orange-950/30 border-orange-500 ring-2 ring-orange-500/30 shadow-md'
-                          : 'bg-slate-800/50 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+                          ? 'bg-gradient-to-br from-orange-950/40 via-slate-900 to-slate-900 border-orange-500 ring-2 ring-orange-500/40 shadow-md'
+                          : 'bg-slate-800/40 border-slate-700/70 hover:bg-slate-800/80 hover:border-slate-600'
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xl p-1.5 rounded-xl bg-slate-800 shrink-0">
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-2xl p-2 rounded-xl bg-slate-800/80 border border-slate-700/50 shrink-0">
                               {service.emoji}
                             </span>
                             <div>
                               <h4 className="font-extrabold text-xs text-white leading-tight">
                                 {service.name}
                               </h4>
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-orange-400">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-orange-400">
                                 {service.badge}
                               </span>
                             </div>
                           </div>
 
                           <div
-                            className={`w-5 h-5 rounded-lg flex items-center justify-center border transition-all shrink-0 ${
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all shrink-0 ${
                               isSelected
-                                ? 'bg-orange-600 border-orange-500 text-white'
-                                : 'border-slate-600 bg-slate-800'
+                                ? 'bg-gradient-to-tr from-orange-600 to-amber-500 border-orange-400 text-white shadow-sm'
+                                : 'border-slate-600 bg-slate-800/70'
                             }`}
                           >
-                            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            {isSelected && <Check className="w-4 h-4 stroke-[3]" />}
                           </div>
                         </div>
 
-                        <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                        <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed mt-1">
                           {service.description}
                         </p>
                       </div>
 
-                      <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 font-medium">
+                      <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 font-medium">
                         <span>Base rate guideline:</span>
                         <span className="font-bold text-slate-300">{service.typicalFee}</span>
                       </div>
@@ -881,7 +890,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                 <button
                   type="button"
                   onClick={() => setRegStep(1)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5"
+                  className="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
@@ -889,10 +898,19 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
 
                 <button
                   type="button"
+                  disabled={selectedServices.length === 0}
                   onClick={handleNextToRates}
-                  className="flex-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-extrabold py-2.5 rounded-xl text-xs tracking-wide shadow-md active:scale-95 transition-all flex items-center justify-center gap-2"
+                  className={`flex-1 font-black py-3 rounded-xl text-xs tracking-wide shadow-md transition-all flex items-center justify-center gap-2 ${
+                    selectedServices.length === 0
+                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/80'
+                      : 'bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white shadow-orange-500/25 active:scale-95'
+                  }`}
                 >
-                  <span>Continue with ({selectedServices.length}) Services</span>
+                  <span>
+                    {selectedServices.length === 0
+                      ? 'Select at least 1 trade to continue'
+                      : `Continue with (${selectedServices.length}) Services`}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

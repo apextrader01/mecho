@@ -21,12 +21,14 @@ import {
   AlertCircle,
   Truck,
   Car,
-  X
+  X,
+  UtensilsCrossed
 } from 'lucide-react';
+import VendorProductCatalog from './VendorProductCatalog';
 
 export default function SubscriptionManager() {
   const { vendor, t } = useVendorAuth();
-  const [activeSubTab, setActiveSubTab] = useState<'orders' | 'subscriptions'>('orders');
+  const [activeSubTab, setActiveSubTab] = useState<'orders' | 'subscriptions' | 'catalog'>('orders');
 
   // Commerce Product Orders State
   const [orders, setOrders] = useState<any[]>([]);
@@ -174,7 +176,7 @@ export default function SubscriptionManager() {
         </div>
 
         {/* Sub-Tab Selector Chips */}
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
           <button
             onClick={() => setActiveSubTab('orders')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
@@ -197,6 +199,18 @@ export default function SubscriptionManager() {
           >
             <CalendarDays className="w-3.5 h-3.5" />
             <span>Daily Subs ({subscriptions.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveSubTab('catalog')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              activeSubTab === 'catalog'
+                ? 'bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <UtensilsCrossed className="w-3.5 h-3.5" />
+            <span>Products &amp; Menu</span>
           </button>
         </div>
       </div>
@@ -221,12 +235,20 @@ export default function SubscriptionManager() {
               ))}
             </div>
           ) : orders.length === 0 ? (
-            <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-3">
               <Package className="w-10 h-10 text-slate-400 mx-auto opacity-50" />
               <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">No Orders Received Yet</h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                When customers order your homemade pickles, handcrafted pots, cakes, or store items, they will appear here. You can pack them and 1-tap dispatch a Local Genie bike runner!
+                When customers order your homemade dishes, cakes, pots, crafts, or store items, they will appear here. Make sure your menu or catalog items are published!
               </p>
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('catalog')}
+                className="px-4 py-2 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 text-white text-xs font-black shadow-md inline-flex items-center gap-1.5 active:scale-95 transition-all"
+              >
+                <UtensilsCrossed className="w-3.5 h-3.5" />
+                <span>Manage &amp; Upload Dishes / Products</span>
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -663,6 +685,13 @@ export default function SubscriptionManager() {
             </div>
           )}
         </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 3. STORE MENU & PRODUCT CATALOG (Dishes, Kirana, Bakery, Packs) */}
+      {/* ============================================================== */}
+      {activeSubTab === 'catalog' && (
+        <VendorProductCatalog />
       )}
     </div>
   );

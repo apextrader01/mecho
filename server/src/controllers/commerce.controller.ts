@@ -45,7 +45,7 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
       return res.status(403).json({ success: false, error: 'Only vendors can add products' });
     }
 
-    const { name, nameHi, description, price, unit, categorySlug } = req.body;
+    const { name, nameHi, description, price, unit, categorySlug, imageUrl, inStock } = req.body;
     const file = req.file;
 
     const vendor = await prisma.vendorProfile.findUnique({
@@ -53,26 +53,185 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
     });
     if (!vendor) return res.status(404).json({ success: false, error: 'Vendor profile not found' });
 
-    const category = await prisma.serviceCategory.findUnique({
-      where: { slug: categorySlug || 'kirana-grocery' }
-    });
-    if (!category) return res.status(404).json({ success: false, error: 'Category not found' });
+    let category = null;
+    if (categorySlug) {
+      category = await prisma.serviceCategory.findFirst({
+        where: {
+          OR: [
+            { slug: categorySlug },
+            { id: categorySlug }
+          ]
+        }
+      });
+    }
+
+    if (!category) {
+      const vendorCats = (vendor.categories || '').split(',').map((s: string) => s.trim()).filter(Boolean);
+      if (vendorCats.length > 0) {
+        category = await prisma.serviceCategory.findFirst({
+          where: { slug: { in: vendorCats } }
+        });
+      }
+    }
+
+    if (!category) {
+      category = await prisma.serviceCategory.findFirst({
+        where: {
+          OR: [
+            { slug: 'kirana-grocery' },
+            { engineType: EngineType.ENGINE_C_COMMERCE },
+            { engineType: EngineType.ENGINE_A_DISPATCH }
+          ]
+        }
+      });
+    }
+
+    if (!category) {
+      category = await prisma.serviceCategory.create({
+        data: {
+          slug: categorySlug || 'store-catalog',
+          name: 'Store Catalog & Menu',
+          nameHi: 'स्टोर मेनू व उत्पाद',
+          description: 'Products and items available for ordering',
+          icon: 'ShoppingBag',
+          engineType: EngineType.ENGINE_C_COMMERCE,
+          basePrice: 0.0,
+          metadata: '{}'
+        }
+      });
+    }
+
+    const finalImageUrl = file ? `/uploads/${file.filename}` : (imageUrl || null);
+    const parsedStock = inStock !== undefined ? (typeof inStock === 'string' ? inStock === 'true' : Boolean(inStock)) : true;
 
     const product = await prisma.product.create({
       data: {
         vendorId: vendor.id,
         categoryId: category.id,
         name,
-        nameHi,
-        description,
-        price: parseFloat(price),
+        nameHi: nameHi || null,
+        description: description || null,
+        price: parseFloat(price) || 0,
         unit: unit || 'item',
-        imageUrl: file ? `/uploads/${file.filename}` : null,
-        inStock: true
+        imageUrl: finalImageUrl,
+        inStock: parsedStock
+      },
+      include: {
+        category: { select: { id: true, name: true, slug: true } }
       }
     });
 
     return res.status(201).json({ success: true, product });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getVendorProducts(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || req.user.role !== Role.VENDOR) {
+      return res.status(403).json({ success: false, error: 'Only vendors can access catalog' });
+    }
+
+    const vendor = await prisma.vendorProfile.findUnique({
+      where: { userId: req.user.userId }
+    });
+    if (!vendor) return res.status(404).json({ success: false, error: 'Vendor profile not found' });
+
+    const products = await prisma.product.findMany({
+      where: { vendorId: vendor.id },
+      include: {
+        category: { select: { id: true, name: true, slug: true } }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    return res.json({ success: true, products });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function updateProduct(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || req.user.role !== Role.VENDOR) {
+      return res.status(403).json({ success: false, error: 'Only vendors can update products' });
+    }
+
+    const { id } = req.params;
+    const vendor = await prisma.vendorProfile.findUnique({
+      where: { userId: req.user.userId }
+    });
+    if (!vendor) return res.status(404).json({ success: false, error: 'Vendor profile not found' });
+
+    const product = await prisma.product.findUnique({ where: { id } });
+    if (!product) return res.status(404).json({ success: false, error: 'Product not found' });
+    if (product.vendorId !== vendor.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized to update this product' });
+    }
+
+    const { name, nameHi, description, price, unit, inStock, categorySlug, imageUrl } = req.body;
+    const file = req.file;
+
+    const data: any = {};
+    if (name !== undefined) data.name = name;
+    if (nameHi !== undefined) data.nameHi = nameHi;
+    if (description !== undefined) data.description = description;
+    if (price !== undefined) data.price = parseFloat(price);
+    if (unit !== undefined) data.unit = unit;
+    if (inStock !== undefined) {
+      data.inStock = typeof inStock === 'string' ? inStock === 'true' : Boolean(inStock);
+    }
+    if (file) {
+      data.imageUrl = `/uploads/${file.filename}`;
+    } else if (imageUrl !== undefined) {
+      data.imageUrl = imageUrl;
+    }
+
+    if (categorySlug) {
+      const cat = await prisma.serviceCategory.findFirst({
+        where: {
+          OR: [{ slug: categorySlug }, { id: categorySlug }]
+        }
+      });
+      if (cat) data.categoryId = cat.id;
+    }
+
+    const updated = await prisma.product.update({
+      where: { id },
+      data,
+      include: {
+        category: { select: { id: true, name: true, slug: true } }
+      }
+    });
+
+    return res.json({ success: true, product: updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function deleteProduct(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || req.user.role !== Role.VENDOR) {
+      return res.status(403).json({ success: false, error: 'Only vendors can delete products' });
+    }
+
+    const { id } = req.params;
+    const vendor = await prisma.vendorProfile.findUnique({
+      where: { userId: req.user.userId }
+    });
+    if (!vendor) return res.status(404).json({ success: false, error: 'Vendor profile not found' });
+
+    const product = await prisma.product.findUnique({ where: { id } });
+    if (!product) return res.status(404).json({ success: false, error: 'Product not found' });
+    if (product.vendorId !== vendor.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized to delete this product' });
+    }
+
+    await prisma.product.delete({ where: { id } });
+
+    return res.json({ success: true, message: 'Product deleted successfully' });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }

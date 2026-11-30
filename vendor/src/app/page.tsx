@@ -199,15 +199,24 @@ export default function VendorHomePage() {
                 📍 <strong className="text-slate-700 dark:text-slate-200">{vendor.city}</strong> • {vendor.address} • Coverage: <strong className="text-slate-700 dark:text-slate-200">{vendor.serviceRadiusKm} km</strong>
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setProfileDrawerOpen(true)}
-              className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-black dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs font-extrabold shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
-            >
-              {vendor.kycStatus === 'APPROVED'
-                ? (t.manageShopCity || '⚙️ Manage Shop & City')
-                : (t.viewUploadKyc || '🛡️ View Details & Upload KYC')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('subscriptions')}
+                className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-black shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+              >
+                <span>🏷️ Menu &amp; Catalog</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfileDrawerOpen(true)}
+                className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-black dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs font-extrabold shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+              >
+                {vendor.kycStatus === 'APPROVED'
+                  ? (t.manageShopCity || '⚙️ Manage Shop & City')
+                  : (t.viewUploadKyc || '🛡️ View Details & Upload KYC')}
+              </button>
+            </div>
           </div>
         )}
 
@@ -229,7 +238,10 @@ export default function VendorHomePage() {
 
         {/* Dedicated Full-Page Partner Profile & Workshop View (Zomato Partner Style) */}
         {activeTab === 'profile' && (
-          <VendorProfileView onOpenLogin={() => setAuthModalOpen(true)} />
+          <VendorProfileView
+            onOpenLogin={() => setAuthModalOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+          />
         )}
       </main>
 
@@ -261,8 +273,8 @@ export default function VendorHomePage() {
             activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">📦</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Orders &amp; Subs</span>
+          <span className="text-xl">🛍️</span>
+          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Menu &amp; Orders</span>
         </button>
 
         <button

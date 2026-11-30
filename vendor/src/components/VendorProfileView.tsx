@@ -40,9 +40,10 @@ import { VENDOR_SUPPORTED_LANGUAGES } from '../lib/i18n';
 
 interface VendorProfileViewProps {
   onOpenLogin: () => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
-export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProps) {
+export default function VendorProfileView({ onOpenLogin, onNavigateTab }: VendorProfileViewProps) {
   const {
     vendor,
     logout,
@@ -73,7 +74,7 @@ export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProp
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     vendor?.categories
       ? vendor.categories.split(',').map((s: string) => s.trim()).filter(Boolean)
-      : ['emergency-fuel', 'roadside-puncture']
+      : []
   );
   const [catSearch, setCatSearch] = useState('');
   const [catFilter, setCatFilter] = useState<'all' | 'instant' | 'rfq' | 'commerce' | 'food'>('all');
@@ -394,6 +395,32 @@ export default function VendorProfileView({ onOpenLogin }: VendorProfileViewProp
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Store Menu & Product Catalog Quick Launcher */}
+        <div className="bg-gradient-to-r from-orange-950/40 via-slate-900 to-slate-900 border border-orange-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🍲</span>
+              <h4 className="font-extrabold text-sm text-white">Store Menu &amp; Product Catalog</h4>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                Live Dispatched
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">
+              Upload your food dishes, bakery items, kirana groceries, and fresh packs with photos, pricing &amp; live stock controls.
+            </p>
+          </div>
+          {onNavigateTab && (
+            <button
+              type="button"
+              onClick={() => onNavigateTab('subscriptions')}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-black shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-md shadow-orange-500/20"
+            >
+              <span>Manage Products &amp; Menu</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Multi-Facility & Services Dispatch Selector (All 32 Canonical Facilities) */}
