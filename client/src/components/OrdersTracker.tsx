@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { SERVICE_NAME_TRANSLATIONS } from '../lib/i18n';
 import {
   Clock,
   CheckCircle2,
@@ -95,11 +96,11 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
             <span>{t.activeBookings}</span>
             <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-bold">
-              {dispatches.length} Total
+              {dispatches.length} {t.total || 'Total'}
             </span>
           </h2>
           <p className="text-xs text-slate-500">
-            Real-time tracking with 4-digit Start & Completion OTP verification cards
+            {t.realtimeTracking || 'Real-time tracking with 4-digit Start & Completion OTP verification cards'}
           </p>
         </div>
 
@@ -108,7 +109,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
           className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold flex items-center gap-1"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          <span>Refresh</span>
+          <span>{t.refresh || 'Refresh'}</span>
         </button>
       </div>
 
@@ -142,7 +143,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="font-extrabold text-sm text-slate-900">
-                          {lang === 'hi' ? dispatch.category?.nameHi || dispatch.category?.name : dispatch.category?.name}
+                          {SERVICE_NAME_TRANSLATIONS[dispatch.category?.slug]?.[lang] || (lang === 'hi' ? dispatch.category?.nameHi || dispatch.category?.name : dispatch.category?.name)}
                         </h4>
                         <span className="text-[10px] font-bold text-slate-400">
                           #{dispatch.bookingNumber}
@@ -196,7 +197,9 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                           ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-amber-100 text-amber-800'
                       }`}>
-                        {dispatch.status === 'IN_PROGRESS' || dispatch.status === 'COMPLETED' ? '✓ Verified on Arrival' : 'Pending Arrival'}
+                        {dispatch.status === 'IN_PROGRESS' || dispatch.status === 'COMPLETED'
+                          ? (t.verifiedOnArrival || '✓ Verified on Arrival')
+                          : (t.pendingArrival || 'Pending Arrival')}
                       </span>
                     </div>
                   </div>
@@ -216,7 +219,9 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                           ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-slate-200 text-slate-600'
                       }`}>
-                        {dispatch.status === 'COMPLETED' ? '✓ Finished & Audited' : 'Give after work'}
+                        {dispatch.status === 'COMPLETED'
+                          ? (t.finishedAudited || '✓ Finished & Audited')
+                          : (t.giveAfterWork || 'Give after work')}
                       </span>
                     </div>
                   </div>
@@ -230,7 +235,7 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
                     </div>
                     <div>
                       <span className="font-extrabold text-xs text-slate-900 block">
-                        {dispatch.vendor ? dispatch.vendor.businessName : 'Matching with nearby online partner...'}
+                        {dispatch.vendor ? dispatch.vendor.businessName : (t.matchingPartner || 'Matching with nearby online partner...')}
                       </span>
                       {dispatch.vendor && (
                         <span className="text-[10px] text-slate-400">

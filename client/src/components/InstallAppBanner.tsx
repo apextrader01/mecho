@@ -8,10 +8,26 @@ import InstallModal from './InstallModal';
 export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showBanner, setShowBanner] = useState(true);
+  const [isNativeApp, setIsNativeApp] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [notifGranted, setNotifGranted] = useState(false);
 
   useEffect(() => {
+    // Check if running inside native Android APK (Capacitor) or standalone PWA
+    if (typeof window !== 'undefined') {
+      const isNative = Boolean(
+        (window as any).Capacitor?.isNativePlatform?.() ||
+        ((window as any).Capacitor?.getPlatform?.() && (window as any).Capacitor.getPlatform() !== 'web') ||
+        window.location.protocol === 'capacitor:' ||
+        /ShortEdgeAndroid|wv|WebView/i.test(navigator.userAgent) ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true
+      );
+      if (isNative) {
+        setIsNativeApp(true);
+      }
+    }
+
     // Check Notification status
     if (typeof window !== 'undefined' && 'Notification' in window) {
       setNotifGranted(Notification.permission === 'granted');
@@ -64,7 +80,7 @@ export default function InstallAppBanner() {
     }
   };
 
-  if (!showBanner) return null;
+  if (isNativeApp || !showBanner) return null;
 
   return (
     <>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { SERVICE_NAME_TRANSLATIONS } from '../lib/i18n';
 import {
   Fuel,
   Wrench,
@@ -238,62 +239,84 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       if (!commSlugs.includes(cat.slug)) return false;
     }
 
+    const getCategoryName = (item: any) => {
+      const slug = item.slug || '';
+      const localized = SERVICE_NAME_TRANSLATIONS[slug];
+      if (localized && (localized as any)[lang]) {
+        return (localized as any)[lang];
+      }
+      if (lang === 'hi' && item.nameHi) return item.nameHi;
+      return item.name;
+    };
+
     // Search Query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       const matchName = cat.name?.toLowerCase().includes(q);
       const matchNameHi = cat.nameHi?.toLowerCase().includes(q);
+      const localizedTitle = getCategoryName(cat)?.toLowerCase() || '';
+      const matchLocalized = localizedTitle.includes(q);
       const matchDesc = cat.description?.toLowerCase().includes(q);
       const matchSlug = cat.slug?.toLowerCase().includes(q);
-      if (!matchName && !matchNameHi && !matchDesc && !matchSlug) return false;
+      if (!matchName && !matchNameHi && !matchLocalized && !matchDesc && !matchSlug) return false;
     }
 
     return true;
   });
 
+  const getCategoryName = (item: any) => {
+    const slug = item.slug || '';
+    const localized = SERVICE_NAME_TRANSLATIONS[slug];
+    if (localized && (localized as any)[lang]) {
+      return (localized as any)[lang];
+    }
+    if (lang === 'hi' && item.nameHi) return item.nameHi;
+    return item.name;
+  };
+
   const getEngineBadge = (cat: any) => {
     const slug = cat.slug || '';
     if (slug.startsWith('home-tiffin')) {
-      return { label: '🍱 Fresh Dabba', bg: 'bg-orange-50 text-orange-700 border-orange-200' };
+      return { label: t.badgeFreshDabba || '🍱 Fresh Dabba', bg: 'bg-orange-50 text-orange-700 border-orange-200' };
     }
     if (slug.startsWith('home-bakes')) {
-      return { label: '🎂 Home Baker', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
+      return { label: t.badgeHomeBaker || '🎂 Home Baker', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
     }
     if (slug.startsWith('homemade-')) {
-      return { label: '👵 Home Recipe', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: t.badgeHomeRecipe || '👵 Home Recipe', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
     }
     if (slug === 'handmade-home-products') {
-      return { label: '🎨 Handmade Craft', bg: 'bg-teal-50 text-teal-700 border-teal-200' };
+      return { label: t.badgeHandmadeCraft || '🎨 Handmade Craft', bg: 'bg-teal-50 text-teal-700 border-teal-200' };
     }
     if (slug.startsWith('wedding-')) {
-      return { label: '📸 Portfolio Bids', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
+      return { label: t.badgePortfolioBids || '📸 Portfolio Bids', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
     }
     if (slug.startsWith('bridal-')) {
-      return { label: '💄 Artist Quotes', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
+      return { label: t.badgeArtistQuotes || '💄 Artist Quotes', bg: 'bg-pink-50 text-pink-700 border-pink-200' };
     }
     if (slug.startsWith('event-')) {
-      return { label: '🎉 Event Package', bg: 'bg-purple-50 text-purple-700 border-purple-200' };
+      return { label: t.badgeEventPackage || '🎉 Event Package', bg: 'bg-purple-50 text-purple-700 border-purple-200' };
     }
     if (slug.startsWith('home-tuition')) {
-      return { label: '🎓 Free Demo', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
+      return { label: t.badgeFreeDemo || '🎓 Free Demo', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
     }
     if (slug.startsWith('music-')) {
-      return { label: '🎸 1-on-1 Lessons', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: t.badgeOneOnOne || '🎸 1-on-1 Lessons', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
     }
     if (slug.startsWith('home-yoga')) {
-      return { label: '🧘 Personal Coach', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { label: t.badgePersonalCoach || '🧘 Personal Coach', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     }
     if (slug.startsWith('freelance-') || slug === 'tax-gst-bookkeeping') {
-      return { label: '💻 Freelance Gig', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+      return { label: t.badgeFreelanceGig || '💻 Freelance Gig', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
     }
     if (cat.engineType === 'ENGINE_A_DISPATCH') {
-      return { label: '⚡ On-Demand', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
+      return { label: t.badgeOnDemand || '⚡ On-Demand', bg: 'bg-amber-50 text-amber-800 border-amber-200' };
     }
     if (cat.engineType === 'ENGINE_B_QUOTE') {
-      return { label: 'Compare Quotes', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+      return { label: t.badgeCompareQuotes || 'Compare Quotes', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
     }
     if (cat.engineType?.startsWith('ENGINE_C')) {
-      return { label: 'Commerce & Subs', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { label: t.badgeCommerceSubs || 'Commerce & Subs', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     }
     return { label: 'Service', bg: 'bg-slate-50 text-slate-700 border-slate-200' };
   };
@@ -427,7 +450,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
                 )}
               </div>
               <span className="font-extrabold text-[11px] text-slate-800 leading-snug line-clamp-2 px-0.5">
-                {lang === 'hi' ? cat.nameHi : cat.name}
+                {getCategoryName(cat)}
               </span>
               <span
                 className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full mt-1 border ${badge.bg}`}
@@ -466,7 +489,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
 
                 {/* Title */}
                 <h3 className="font-black text-xs sm:text-sm text-slate-900 group-hover:text-orange-600 transition-colors leading-snug line-clamp-2">
-                  {lang === 'hi' ? cat.nameHi : cat.name}
+                  {getCategoryName(cat)}
                 </h3>
 
                 {/* Description */}

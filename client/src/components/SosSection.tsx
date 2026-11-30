@@ -21,6 +21,7 @@ import {
   Upload
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { SERVICE_NAME_TRANSLATIONS } from '../lib/i18n';
 
 export type SosModalType = 'fuel' | 'puncture' | 'pharmacy' | 'genie' | 'truck' | 'driver' | 'electrician' | 'plumber' | null;
 
@@ -320,7 +321,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-slate-900">
-                    {lang === 'hi' ? 'आपातकालीन पेट्रोल/डीजल डिलीवरी' : 'Emergency Highway Fuel Assist'}
+                    {SERVICE_NAME_TRANSLATIONS['emergency-fuel']?.[lang] || (lang === 'hi' ? 'आपातकालीन पेट्रोल/डीजल डिलीवरी' : 'Emergency Highway Fuel Assist')}
                   </h3>
                   <p className="text-xs text-slate-500">Reach-to-Pump Safety Can Delivery</p>
                 </div>
@@ -478,7 +479,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-slate-900">
-                    {lang === 'hi' ? '24/7 रोडसाइड पंक्चर व मैकेनिक' : '24/7 Roadside & Tyre Puncture Assist'}
+                    {SERVICE_NAME_TRANSLATIONS['roadside-puncture']?.[lang] || (lang === 'hi' ? '24/7 रोडसाइड पंक्चर व मैकेनिक' : '24/7 Roadside & Tyre Puncture Assist')}
                   </h3>
                   <p className="text-xs text-slate-500">Immediate On-Site Mobile Mechanic</p>
                 </div>
@@ -525,18 +526,22 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   Vehicle Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {['2-Wheeler', 'Car / Sedan', 'SUV / Mini-Truck'].map((type) => (
+                  {[
+                    { id: '2-Wheeler', label: t.twoWheeler || '2-Wheeler' },
+                    { id: 'Car / Sedan', label: t.carSedan || 'Car / Sedan' },
+                    { id: 'SUV / Mini-Truck', label: t.suvTruck || 'SUV / Mini-Truck' }
+                  ].map((item) => (
                     <button
-                      key={type}
+                      key={item.id}
                       type="button"
-                      onClick={() => setVehicleType(type)}
+                      onClick={() => setVehicleType(item.id)}
                       className={`py-2 px-2 rounded-xl text-xs font-bold border text-center transition-all ${
-                        vehicleType === type
+                        vehicleType === item.id
                           ? 'bg-orange-600 text-white border-orange-600'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
-                      {type}
+                      {item.label}
                     </button>
                   ))}
                 </div>

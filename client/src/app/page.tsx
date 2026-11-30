@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import SosSection, { SosModalType } from '../components/SosSection';
@@ -28,9 +28,9 @@ import {
 } from 'lucide-react';
 
 export default function HomePage() {
-  const { userCoords } = useAuth();
-  const [activeTab, setActiveTab] = useState<string>('explore');
-  const [sosModal, setSosModal] = useState<SosModalType>(null);
+  const { userCoords, t } = useAuth();
+  const [activeTab, setActiveTabState] = useState<string>('explore');
+  const [sosModal, setSosModalState] = useState<SosModalType>(null);
 
   // Engine B (RFQ) Preselected State
   const [rfqPreselectedCategory, setRfqPreselectedCategory] = useState<string | null>(null);
@@ -41,16 +41,145 @@ export default function HomePage() {
   const [triggerSubModal, setTriggerSubModal] = useState<boolean>(false);
 
   // Customer Account & Profile Modals
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
-  const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpenState] = useState(false);
+  const [profileDrawerOpen, setProfileDrawerOpenState] = useState(false);
+  const [cityModalOpen, setCityModalOpenState] = useState(false);
 
   // Desktop Mobile Simulator View Toggle
   const [isMobilePreview, setIsMobilePreview] = useState(false);
 
   // In-App Chat Modal Context
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, setChatOpenState] = useState(false);
   const [chatContext, setChatContext] = useState<any>(null);
+
+  // Keep live references for hardware backButton and popstate handlers
+  const activeTabRef = useRef(activeTab);
+  const sosModalRef = useRef(sosModal);
+  const authModalOpenRef = useRef(authModalOpen);
+  const profileDrawerOpenRef = useRef(profileDrawerOpen);
+  const cityModalOpenRef = useRef(cityModalOpen);
+  const chatOpenRef = useRef(chatOpen);
+
+  activeTabRef.current = activeTab;
+  sosModalRef.current = sosModal;
+  authModalOpenRef.current = authModalOpen;
+  profileDrawerOpenRef.current = profileDrawerOpen;
+  cityModalOpenRef.current = cityModalOpen;
+  chatOpenRef.current = chatOpen;
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined' && tab !== 'explore') {
+      window.history.pushState({ tab }, '', window.location.pathname);
+    }
+  };
+
+  const setSosModal = (modal: SosModalType) => {
+    setSosModalState(modal);
+    if (modal && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'sos', type: modal }, '', window.location.pathname);
+    }
+  };
+
+  const setChatOpen = (open: boolean) => {
+    setChatOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'chat' }, '', window.location.pathname);
+    }
+  };
+
+  const setAuthModalOpen = (open: boolean) => {
+    setAuthModalOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'auth' }, '', window.location.pathname);
+    }
+  };
+
+  const setProfileDrawerOpen = (open: boolean) => {
+    setProfileDrawerOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'profile' }, '', window.location.pathname);
+    }
+  };
+
+  const setCityModalOpen = (open: boolean) => {
+    setCityModalOpenState(open);
+    if (open && typeof window !== 'undefined') {
+      window.history.pushState({ modal: 'city' }, '', window.location.pathname);
+    }
+  };
+
+  // Capacitor Native Back Button & Browser Swipe Back Navigation Handler
+  useEffect(() => {
+    let backListenerHandle: any = null;
+
+    const setupCapacitorBack = async () => {
+      try {
+        const { App } = await import('@capacitor/app');
+        backListenerHandle = await App.addListener('backButton', ({ canGoBack }) => {
+          if (sosModalRef.current) {
+            setSosModalState(null);
+            return;
+          }
+          if (chatOpenRef.current) {
+            setChatOpenState(false);
+            return;
+          }
+          if (authModalOpenRef.current) {
+            setAuthModalOpenState(false);
+            return;
+          }
+          if (profileDrawerOpenRef.current) {
+            setProfileDrawerOpenState(false);
+            return;
+          }
+          if (cityModalOpenRef.current) {
+            setCityModalOpenState(false);
+            return;
+          }
+          if (activeTabRef.current !== 'explore') {
+            setActiveTabState('explore');
+            return;
+          }
+          if (canGoBack) {
+            window.history.back();
+          } else {
+            App.exitApp();
+          }
+        });
+      } catch (err) {
+        // Plain web fallback
+      }
+    };
+
+    setupCapacitorBack();
+
+    // Standard Browser / WebView Gesture Swipe Back (popstate)
+    const handlePopState = () => {
+      if (sosModalRef.current) {
+        setSosModalState(null);
+      } else if (chatOpenRef.current) {
+        setChatOpenState(false);
+      } else if (authModalOpenRef.current) {
+        setAuthModalOpenState(false);
+      } else if (profileDrawerOpenRef.current) {
+        setProfileDrawerOpenState(false);
+      } else if (cityModalOpenRef.current) {
+        setCityModalOpenState(false);
+      } else if (activeTabRef.current !== 'explore') {
+        setActiveTabState('explore');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      if (backListenerHandle) {
+        backListenerHandle.remove();
+      }
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
 
   const handleOpenChat = (context: any) => {
     setChatContext(context);
@@ -342,55 +471,55 @@ export default function HomePage() {
       </main>
 
       {/* Real Mobile App Bottom Navigation Bar */}
-      <nav className={`${isMobilePreview ? 'flex sticky bottom-0' : 'md:hidden fixed'} bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 px-2 py-1 shadow-2xl items-center justify-around safe-bottom`}>
+      <nav className={`${isMobilePreview ? 'sticky bottom-0' : 'fixed md:hidden'} bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 px-2 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full`}>
         <button
           onClick={() => setActiveTab('explore')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             activeTab === 'explore' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
-          <span className="text-lg">⚡</span>
-          <span className="text-[10px]">Services</span>
+          <span className="text-xl">⚡</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.servicesTab || 'Services'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('quotes')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             activeTab === 'quotes' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
-          <span className="text-lg">📝</span>
-          <span className="text-[10px]">Quotes</span>
+          <span className="text-xl">📝</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.quotesTab || 'Quotes'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('commerce')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             activeTab === 'commerce' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
-          <span className="text-lg">🛒</span>
-          <span className="text-[10px]">Kirana</span>
+          <span className="text-xl">🛒</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.kiranaTab || 'Kirana'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('orders')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             activeTab === 'orders' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
-          <span className="text-lg">📦</span>
-          <span className="text-[10px]">Orders</span>
+          <span className="text-xl">📦</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.ordersTab || 'Orders'}</span>
         </button>
 
         <button
           onClick={() => setProfileDrawerOpen(true)}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             profileDrawerOpen ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
           }`}
         >
-          <span className="text-lg">👤</span>
-          <span className="text-[10px]">Account</span>
+          <span className="text-xl">👤</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.accountTab || 'Account'}</span>
         </button>
       </nav>
       </div>
