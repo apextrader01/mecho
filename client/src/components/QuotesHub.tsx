@@ -31,7 +31,10 @@ import {
   Car,
   Image as ImageIcon,
   Globe,
-  Share2
+  Share2,
+  Upload,
+  Paperclip,
+  Trash2
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 import { VerifiedReviewModal, VendorReviewsModal } from './VerifiedReviewModal';
@@ -274,6 +277,12 @@ export default function QuotesHub({
   const [sqft, setSqft] = useState('');
   const [rooms, setRooms] = useState('');
   const [preferredPaint, setPreferredPaint] = useState('');
+  const [lineItems, setLineItems] = useState<{ name: string; qty: string; notes: string }[]>([
+    { name: '', qty: '', notes: '' }
+  ]);
+  const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
+  const [targetMode, setTargetMode] = useState<'all' | 'selected'>('all');
+  const [selectedVendorIds, setSelectedVendorIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [nearbyContractors, setNearbyContractors] = useState<any[]>([]);
   const [loadingContractors, setLoadingContractors] = useState(false);
@@ -360,35 +369,73 @@ export default function QuotesHub({
 
   const handleCategorySelectChange = (nextSlug: string) => {
     setCategorySlug(nextSlug);
+    setSelectedVendorIds([]);
+    setTargetMode('all');
     if (title.endsWith(' - Request for Quotations')) {
       setTitle('');
     }
   };
 
+  const toggleTargetVendor = (vendorId: string) => {
+    setSelectedVendorIds((prev) =>
+      prev.includes(vendorId) ? prev.filter((id) => id !== vendorId) : [...prev, vendorId]
+    );
+  };
+
+  const handleAttachmentPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setAttachmentFiles((prev) => [...prev, ...files].slice(0, 5));
+    e.target.value = '';
+  };
+
   const handleCreateRfq = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (targetMode === 'selected' && selectedVendorIds.length === 0) {
+      alert('Please select at least 1 specific shop/partner or choose Broadcast to All Matching Shops.');
+      return;
+    }
     setSubmitting(true);
 
     try {
+      const cleanedItems = lineItems
+        .map((it) => ({
+          name: it.name.trim(),
+          qty: it.qty.trim(),
+          notes: it.notes.trim()
+        }))
+        .filter((it) => it.name.length > 0 || it.qty.length > 0);
+
+      const specsObj = {
+        field1Label: activeFieldSpec.field1Label,
+        field2Label: activeFieldSpec.field2Label,
+        field3Label: activeFieldSpec.field3Label,
+        carpetAreaSqft: sqft,
+        roomsCoverage: rooms,
+        finishType: preferredPaint,
+        preferredTimeline: 'Within 7 days',
+        lineItems: cleanedItems,
+        targetVendorIds: targetMode === 'selected' ? selectedVendorIds : []
+      };
+
+      const formData = new FormData();
+      formData.append('categorySlug', categorySlug);
+      formData.append('title', title);
+      formData.append('description', description.trim() || activeFieldSpec.defaultDesc);
+      formData.append('locationLat', String(userCoords.lat));
+      formData.append('locationLng', String(userCoords.lng));
+      formData.append('locationAddress', userCoords.address);
+      formData.append('specifications', JSON.stringify(specsObj));
+      if (targetMode === 'selected' && selectedVendorIds.length > 0) {
+        formData.append('targetVendorIds', JSON.stringify(selectedVendorIds));
+      }
+      for (const file of attachmentFiles) {
+        formData.append('attachments', file);
+      }
+
       const res = await apiRequest('/quotes/rfq', {
         method: 'POST',
-        body: JSON.stringify({
-          categorySlug,
-          title,
-          description: description.trim() || activeFieldSpec.defaultDesc,
-          locationLat: userCoords.lat,
-          locationLng: userCoords.lng,
-          locationAddress: userCoords.address,
-          specifications: {
-            field1Label: activeFieldSpec.field1Label,
-            field2Label: activeFieldSpec.field2Label,
-            field3Label: activeFieldSpec.field3Label,
-            carpetAreaSqft: sqft,
-            roomsCoverage: rooms,
-            finishType: preferredPaint,
-            preferredTimeline: 'Within 7 days'
-          }
-        })
+        body: formData
       });
 
       if (res.success && res.rfq) {
@@ -396,6 +443,13 @@ export default function QuotesHub({
         if (onClearTargetCategory) onClearTargetCategory();
         setTitle('');
         setDescription('');
+        setSqft('');
+        setPreferredPaint('');
+        setRooms('');
+        setLineItems([{ name: '', qty: '', notes: '' }]);
+        setAttachmentFiles([]);
+        setTargetMode('all');
+        setSelectedVendorIds([]);
         await loadRfqs();
         loadRfqDetails(res.rfq.id);
       }
@@ -716,6 +770,73 @@ export default function QuotesHub({
                       <span className="font-black text-slate-900 truncate block">{currentSpecs.timeline || currentSpecs.preferredTimeline || 'Within 7 Days'}</span>
                     </div>
                   </div>
+
+                  {Array.isArray(currentSpecs.targetVendorIds) && currentSpecs.targetVendorIds.length > 0 && (
+                    <div className="pt-2">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        🎯 Sent directly to {currentSpecs.targetVendorIds.length} chosen shop(s)
+                      </span>
+                    </div>
+                  )}
+
+                  {Array.isArray(currentSpecs.lineItems) && currentSpecs.lineItems.length > 0 && (
+                    <div className="pt-2 space-y-1.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                        🧾 Typed Products / Materials List ({currentSpecs.lineItems.length})
+                      </span>
+                      <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-[11px]">
+                        {currentSpecs.lineItems.map((item: any, idx: number) => (
+                          <div key={idx} className="px-3 py-2 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="font-bold text-slate-900">{idx + 1}. {item.name}</span>
+                              {item.notes && <span className="text-slate-500 ml-1.5">({item.notes})</span>}
+                            </div>
+                            {item.qty && (
+                              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-black text-[10px] shrink-0">
+                                {item.qty}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(selectedRfq.attachments) && selectedRfq.attachments.length > 0 && (
+                    <div className="pt-2 space-y-1.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                        📎 Uploaded Paper Lists &amp; Estimate Files ({selectedRfq.attachments.length})
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedRfq.attachments.map((url: string, idx: number) => {
+                          const isPdf = url.toLowerCase().endsWith('.pdf');
+                          return isPdf ? (
+                            <a
+                              key={idx}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 text-xs font-bold text-blue-700"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Document #{idx + 1} (PDF)</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          ) : (
+                            <a
+                              key={idx}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 bg-white block"
+                            >
+                              <img src={url} alt={`Estimate ${idx + 1}`} className="w-full h-full object-cover" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1343,17 +1464,46 @@ export default function QuotesHub({
                 </select>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
-                <div className="font-black text-[11px] text-slate-800 dark:text-slate-100">
-                  {loadingContractors
-                    ? `Scanning verified pros near ${userCoords?.area || userCoords?.city || 'you'}...`
-                    : nearbyContractors.filter(v => v.withinRadius).length > 0
-                    ? `🟢 ${nearbyContractors.filter(v => v.withinRadius).length} Local Partner${nearbyContractors.filter(v => v.withinRadius).length > 1 ? 's' : ''} matched in ${userCoords?.city || 'your area'}`
-                    : `📡 Broadcasting to verified pros across ${userCoords?.city || 'your region'}`}
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="font-black text-[11px] text-slate-800 dark:text-slate-100">
+                    {loadingContractors
+                      ? `Scanning verified shops near ${userCoords?.area || userCoords?.city || 'you'}...`
+                      : nearbyContractors.filter(v => v.withinRadius).length > 0
+                      ? `🟢 ${nearbyContractors.filter(v => v.withinRadius).length} Local Shop${nearbyContractors.filter(v => v.withinRadius).length > 1 ? 's' : ''} matched in ${userCoords?.city || 'your area'}`
+                      : `📡 Broadcasting to verified shops across ${userCoords?.city || 'your region'}`}
+                  </div>
+
+                  {/* All Shops vs Specific Shop(s) Switch */}
+                  <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setTargetMode('all')}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all ${
+                        targetMode === 'all'
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      📢 All Related Shops
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTargetMode('selected')}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all ${
+                        targetMode === 'selected'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      🎯 Specific Shop{selectedVendorIds.length > 0 ? ` (${selectedVendorIds.length})` : ''}
+                    </button>
+                  </div>
                 </div>
-                {!loadingContractors && nearbyContractors.length > 0 && (
+
+                {!loadingContractors && nearbyContractors.length > 0 && targetMode === 'all' && (
                   <div className="flex flex-wrap gap-1.5">
-                    {nearbyContractors.slice(0, 3).map((v) => (
+                    {nearbyContractors.slice(0, 4).map((v) => (
                       <span
                         key={v.id}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
@@ -1363,6 +1513,51 @@ export default function QuotesHub({
                         <span className="text-slate-400">• {v.distanceKm} km</span>
                       </span>
                     ))}
+                  </div>
+                )}
+
+                {!loadingContractors && targetMode === 'selected' && (
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
+                    {nearbyContractors.length === 0 ? (
+                      <p className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+                        No registered shops found yet in this category. Switch to &ldquo;All Related Shops&rdquo; to broadcast as soon as shops join.
+                      </p>
+                    ) : (
+                      nearbyContractors.map((v) => {
+                        const picked = selectedVendorIds.includes(v.id);
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => toggleTargetVendor(v.id)}
+                            className={`w-full text-left px-2.5 py-2 rounded-xl border text-[11px] flex items-center justify-between gap-2 transition-all ${
+                              picked
+                                ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-500 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-black truncate flex items-center gap-1.5">
+                                <span>{v.isOnline ? '🟢' : '📍'}</span>
+                                <span>{v.businessName}</span>
+                              </div>
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                {v.address || v.city} • {v.distanceKm} km • ⭐ {v.rating || 4.8}
+                              </div>
+                            </div>
+                            <span
+                              className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
+                                picked
+                                  ? 'bg-indigo-600 border-indigo-600 text-white'
+                                  : 'border-slate-300 dark:border-slate-600'
+                              }`}
+                            >
+                              {picked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
                   </div>
                 )}
               </div>
@@ -1426,7 +1621,7 @@ export default function QuotesHub({
                   Detailed Scope & Special Requirements
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={activeFieldSpec.descPh}
@@ -1434,11 +1629,131 @@ export default function QuotesHub({
                 ></textarea>
               </div>
 
+              {/* Type Products / Materials One-by-One */}
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-xs font-black uppercase text-slate-800 dark:text-slate-100">
+                      🧾 Add Products / Materials One by One (Optional)
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      List each paint shade, hardware, item, or deliverable with quantity &amp; brand
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLineItems((prev) => [...prev, { name: '', qty: '', notes: '' }])}
+                    className="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black flex items-center gap-1 shrink-0 active:scale-95 transition-all"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Item</span>
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  {lineItems.map((item, idx) => (
+                    <div key={idx} className="grid grid-cols-12 gap-1.5 items-center">
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setLineItems((prev) => prev.map((r, i) => (i === idx ? { ...r, name: val } : r)));
+                        }}
+                        placeholder={`Item #${idx + 1} name / spec`}
+                        className="col-span-6 text-[11px] px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <input
+                        type="text"
+                        value={item.qty}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setLineItems((prev) => prev.map((r, i) => (i === idx ? { ...r, qty: val } : r)));
+                        }}
+                        placeholder="Qty / Unit"
+                        className="col-span-3 text-[11px] px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <input
+                        type="text"
+                        value={item.notes}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setLineItems((prev) => prev.map((r, i) => (i === idx ? { ...r, notes: val } : r)));
+                        }}
+                        placeholder="Brand/Note"
+                        className={`${lineItems.length > 1 ? 'col-span-2' : 'col-span-3'} text-[11px] px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500`}
+                      />
+                      {lineItems.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setLineItems((prev) => prev.filter((_, i) => i !== idx))}
+                          className="col-span-1 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 flex items-center justify-center"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Upload Written Paper List / BoQ / Photos / PDF */}
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-xs font-black uppercase text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                      <Paperclip className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Upload Written Paper List / Estimate / Photos (Up to 5)</span>
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Attach handwritten material slip, paint BoQ, site photos, or PDF quotation sheet
+                    </span>
+                  </div>
+                  <label className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-black dark:hover:bg-blue-500 text-white text-[11px] font-black cursor-pointer flex items-center gap-1 shrink-0 active:scale-95 transition-all">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload File</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+                      onChange={handleAttachmentPick}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {attachmentFiles.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {attachmentFiles.map((f, idx) => (
+                      <div
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200"
+                      >
+                        {f.type === 'application/pdf' ? (
+                          <FileText className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        ) : (
+                          <ImageIcon className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                        )}
+                        <span className="truncate max-w-[140px]">{f.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAttachmentFiles((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-slate-400 hover:text-rose-500"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="flex-1 py-3 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  className="flex-1 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
@@ -1447,7 +1762,11 @@ export default function QuotesHub({
                   disabled={submitting}
                   className="flex-2 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/25 active:scale-95 transition-all"
                 >
-                  {submitting ? 'Broadcasting to Contractors...' : 'Broadcast to Local Contractors'}
+                  {submitting
+                    ? 'Sending Quote Request...'
+                    : targetMode === 'selected'
+                    ? `Send Directly to ${selectedVendorIds.length || 0} Selected Shop(s)`
+                    : 'Broadcast to All Related Shops'}
                 </button>
               </div>
             </form>

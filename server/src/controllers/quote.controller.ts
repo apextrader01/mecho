@@ -48,6 +48,35 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
 
     if (!category) return res.status(404).json({ success: false, error: `Category '${categorySlug}' not found` });
 
+    let parsedSpecs: any = {};
+    if (specifications) {
+      if (typeof specifications === 'object') {
+        parsedSpecs = { ...specifications };
+      } else {
+        try {
+          parsedSpecs = JSON.parse(String(specifications));
+        } catch {
+          parsedSpecs = {};
+        }
+      }
+    }
+
+    let targetVendorIds: string[] = [];
+    const rawTargets = req.body.targetVendorIds ?? parsedSpecs.targetVendorIds;
+    if (Array.isArray(rawTargets)) {
+      targetVendorIds = rawTargets.map((id: any) => String(id).trim()).filter(Boolean);
+    } else if (typeof rawTargets === 'string' && rawTargets.trim()) {
+      try {
+        const parsed = JSON.parse(rawTargets);
+        if (Array.isArray(parsed)) targetVendorIds = parsed.map((id: any) => String(id).trim()).filter(Boolean);
+      } catch {
+        targetVendorIds = rawTargets.split(',').map((s) => s.trim()).filter(Boolean);
+      }
+    }
+    if (targetVendorIds.length > 0) {
+      parsedSpecs.targetVendorIds = targetVendorIds;
+    }
+
     const rfqNumber = `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const rfq = await prisma.quotationRequest.create({
@@ -60,7 +89,7 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
         locationLat: parseFloat(locationLat),
         locationLng: parseFloat(locationLng),
         locationAddress,
-        specifications: typeof specifications === 'object' ? JSON.stringify(specifications) : specifications || '{}',
+        specifications: JSON.stringify(parsedSpecs),
         attachments: JSON.stringify(attachmentUrls),
         status: RfqStatus.OPEN
       },
@@ -70,41 +99,48 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
       }
     });
 
-    // Broadcast to nearby vendors
-    const matchingVendors = await prisma.vendorProfile.findMany({
+    // Broadcast to nearby matching vendors (or exclusively selected shops)
+    const approvedVendors = await prisma.vendorProfile.findMany({
       where: {
-        isOnline: true,
         kycStatus: 'APPROVED'
       },
       include: { user: { select: { phone: true, name: true } } }
     });
 
-    const notifiedVendors = matchingVendors.filter(v => {
-      if (!vendorMatchesCategory(v.categories, category.slug) && !vendorMatchesCategory(v.categories, categorySlug)) return false;
-      const dist = calculateDistanceKm(rfq.locationLat, rfq.locationLng, v.latitude, v.longitude);
-      return dist <= v.serviceRadiusKm;
-    });
+    const notifiedVendors = targetVendorIds.length > 0
+      ? approvedVendors.filter(v => targetVendorIds.includes(v.id))
+      : approvedVendors.filter(v => {
+          if (!v.isOnline) return false;
+          if (!vendorMatchesCategory(v.categories, category.slug) && !vendorMatchesCategory(v.categories, categorySlug)) return false;
+          const dist = calculateDistanceKm(rfq.locationLat, rfq.locationLng, v.latitude, v.longitude);
+          return dist <= v.serviceRadiusKm;
+        });
 
-    emitRealtimeEvent('vendors:online', 'rfq:new', {
-      rfqId: rfq.id,
-      rfqNumber: rfq.rfqNumber,
-      categorySlug: category.slug
-    });
-    for (const v of notifiedVendors) {
-      emitRealtimeEvent(`vendor:${v.id}`, 'rfq:new', {
+    if (targetVendorIds.length === 0) {
+      emitRealtimeEvent('vendors:online', 'rfq:new', {
         rfqId: rfq.id,
         rfqNumber: rfq.rfqNumber,
         categorySlug: category.slug
       });
     }
+    for (const v of notifiedVendors) {
+      emitRealtimeEvent(`vendor:${v.id}`, 'rfq:new', {
+        rfqId: rfq.id,
+        rfqNumber: rfq.rfqNumber,
+        categorySlug: category.slug,
+        directInvite: targetVendorIds.length > 0
+      });
+    }
 
     return res.status(201).json({
       success: true,
-      message: 'RFQ created and broadcasted to local contractors & workshops',
+      message: targetVendorIds.length > 0
+        ? `RFQ sent directly to ${notifiedVendors.length} selected shop(s)!`
+        : 'RFQ created and broadcasted to local contractors & workshops',
       rfq: {
         ...rfq,
-        specifications: JSON.parse(rfq.specifications),
-        attachments: JSON.parse(rfq.attachments)
+        specifications: parsedSpecs,
+        attachments: attachmentUrls
       },
       notifiedVendorsCount: notifiedVendors.length
     });
@@ -142,18 +178,39 @@ export async function getVendorRfqInbox(req: AuthenticatedRequest, res: Response
       orderBy: { createdAt: 'desc' }
     });
 
-    const result = openRfqs.filter(rfq => {
-      if (!vendorMatchesCategory(vendor.categories, rfq.category.slug)) return false;
-      const dist = calculateDistanceKm(vendor.latitude, vendor.longitude, rfq.locationLat, rfq.locationLng);
-      return dist <= vendor.serviceRadiusKm;
-    }).map(rfq => ({
-      ...rfq,
-      specifications: JSON.parse(rfq.specifications),
-      attachments: JSON.parse(rfq.attachments),
-      hasSubmittedQuote: rfq.quotes.length > 0,
-      myQuote: rfq.quotes[0] || null,
-      distanceKm: calculateDistanceKm(vendor.latitude, vendor.longitude, rfq.locationLat, rfq.locationLng)
-    }));
+    const safeParse = (val: string | null | undefined, fallback: any) => {
+      if (!val) return fallback;
+      try {
+        return JSON.parse(val);
+      } catch {
+        return fallback;
+      }
+    };
+
+    const result = openRfqs
+      .map(rfq => {
+        const specs = safeParse(rfq.specifications, {});
+        const attachments = safeParse(rfq.attachments, []);
+        return { rfq, specs, attachments };
+      })
+      .filter(({ rfq, specs }) => {
+        const targets: string[] = Array.isArray(specs?.targetVendorIds) ? specs.targetVendorIds : [];
+        if (targets.length > 0) {
+          return targets.includes(vendor.id);
+        }
+        if (!vendorMatchesCategory(vendor.categories, rfq.category.slug)) return false;
+        const dist = calculateDistanceKm(vendor.latitude, vendor.longitude, rfq.locationLat, rfq.locationLng);
+        return dist <= vendor.serviceRadiusKm;
+      })
+      .map(({ rfq, specs, attachments }) => ({
+        ...rfq,
+        specifications: specs,
+        attachments,
+        isDirectTargeted: Array.isArray(specs?.targetVendorIds) && specs.targetVendorIds.includes(vendor.id),
+        hasSubmittedQuote: rfq.quotes.length > 0,
+        myQuote: rfq.quotes[0] || null,
+        distanceKm: parseFloat(calculateDistanceKm(vendor.latitude, vendor.longitude, rfq.locationLat, rfq.locationLng).toFixed(1))
+      }));
 
     return res.json({ success: true, rfqs: result });
   } catch (error: any) {

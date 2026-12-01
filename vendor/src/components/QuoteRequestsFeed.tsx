@@ -138,11 +138,21 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-black text-sm text-slate-900">
                       {rfq.title}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400">#{rfq.rfqNumber}</span>
+                    {rfq.category?.name && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                        {rfq.category.name}
+                      </span>
+                    )}
+                    {rfq.isDirectTargeted && (
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                        🎯 Sent Specifically to Your Shop
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-blue-500" />
@@ -202,6 +212,65 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
                           <strong className="text-slate-500">{item.label}:</strong> {String(item.val)}
                         </span>
                       ))}
+                  </div>
+                )}
+
+                {Array.isArray(rfq.specifications?.lineItems) && rfq.specifications.lineItems.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-[11px] font-black text-slate-700 uppercase tracking-wider">
+                      🧾 Requested Items / Products ({rfq.specifications.lineItems.length})
+                    </p>
+                    <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-[11px]">
+                      {rfq.specifications.lineItems.map((it: any, idx: number) => (
+                        <div key={idx} className="px-3 py-1.5 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="font-bold text-slate-900">{idx + 1}. {it.name}</span>
+                            {it.notes && <span className="text-slate-500 ml-1.5">({it.notes})</span>}
+                          </div>
+                          {it.qty && (
+                            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black text-[10px] shrink-0">
+                              {it.qty}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {Array.isArray(rfq.attachments) && rfq.attachments.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-[11px] font-black text-slate-700 uppercase tracking-wider">
+                      📎 Customer Attached Paper / Estimate Files ({rfq.attachments.length})
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {rfq.attachments.map((url: string, idx: number) => {
+                        const isPdf = String(url).toLowerCase().endsWith('.pdf');
+                        return isPdf ? (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-500 text-xs font-bold text-blue-700"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Estimate PDF #{idx + 1}</span>
+                          </a>
+                        ) : (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 bg-white block"
+                            title="Open full image"
+                          >
+                            <img src={url} alt={`Customer Attachment ${idx + 1}`} className="w-full h-full object-cover" />
+                          </a>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
