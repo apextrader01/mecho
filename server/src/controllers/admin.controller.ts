@@ -9,6 +9,8 @@ import { KycStatus } from '../types';
 import { getCacheMode, getRedisStats } from '../lib/cache';
 import { getSocketMode, getConnectedSocketCount } from '../lib/socket';
 import { getTelemetrySnapshot } from '../lib/telemetry';
+import { calculateDistanceKm } from '../services/haversine';
+import { resolveLocationCoords, vendorMatchesCategory } from '../utils/geo';
 
 // =============================================================================
 // VENDOR PORTAL CONTROLLER METHODS
@@ -93,6 +95,10 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
         ? (typeof kycDocuments === 'string' ? kycDocuments : JSON.stringify(kycDocuments))
         : undefined;
 
+    const autoCoords = (!latitude || !longitude) && (city !== undefined || address !== undefined)
+      ? resolveLocationCoords(city, address)
+      : null;
+
     const updated = await prisma.vendorProfile.update({
       where: { id: req.user.vendorProfileId },
       data: {
@@ -101,8 +107,8 @@ export async function updateVendorSettings(req: AuthenticatedRequest, res: Respo
         description,
         address,
         city: city !== undefined ? city : undefined,
-        latitude: latitude ? parseFloat(latitude) : undefined,
-        longitude: longitude ? parseFloat(longitude) : undefined,
+        latitude: latitude ? parseFloat(latitude) : (autoCoords?.lat ?? undefined),
+        longitude: longitude ? parseFloat(longitude) : (autoCoords?.lng ?? undefined),
         serviceRadiusKm: serviceRadiusKm ? parseFloat(serviceRadiusKm) : undefined,
         dayRunnerFee: dayRunnerFee ? parseFloat(dayRunnerFee) : undefined,
         nightRunnerFee: nightRunnerFee ? parseFloat(nightRunnerFee) : undefined,
@@ -291,7 +297,10 @@ export async function updateKycStatus(req: AuthenticatedRequest, res: Response) 
 
     const updated = await prisma.vendorProfile.update({
       where: { id: vendorId },
-      data: { kycStatus: status }
+      data: {
+        kycStatus: status,
+        ...(status === 'APPROVED' ? { isOnline: true } : {})
+      }
     });
 
     return res.json({ success: true, message: `KYC status updated to ${status}`, vendor: updated });
@@ -554,6 +563,119 @@ export async function getSystemCoreTelemetry(req: AuthenticatedRequest, res: Res
           platform: process.platform
         }
       }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function discoverNearbyVendors(req: Request, res: Response) {
+  try {
+    const { lat, lng, city, categorySlug } = req.query;
+    const userLat = lat ? parseFloat(String(lat)) : null;
+    const userLng = lng ? parseFloat(String(lng)) : null;
+    const userCity = city ? String(city).toLowerCase().trim() : '';
+
+    const vendors = await prisma.vendorProfile.findMany({
+      where: {
+        kycStatus: 'APPROVED'
+      },
+      include: {
+        user: { select: { name: true, phone: true } },
+        products: {
+          where: { inStock: true },
+          include: { category: { select: { slug: true, name: true } } }
+        }
+      }
+    });
+
+    const mapped = vendors.map((v) => {
+      const distanceKm =
+        userLat !== null && userLng !== null && v.latitude && v.longitude
+          ? parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1))
+          : 0;
+
+      const catSet = new Set<string>(
+        (v.categories || '')
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      );
+      for (const p of v.products) {
+        if (p.category?.slug) catSet.add(p.category.slug.toLowerCase());
+      }
+      if (catSet.has('local-genie')) catSet.add('genie-pickup-drop');
+      if (catSet.has('genie-pickup-drop')) catSet.add('local-genie');
+
+      const cityMatch =
+        userCity &&
+        (v.city.toLowerCase().includes(userCity) ||
+          userCity.includes(v.city.toLowerCase()) ||
+          v.address.toLowerCase().includes(userCity) ||
+          (userCity.includes('thiruvananthapuram') && v.city.toLowerCase().includes('trivandrum')) ||
+          (userCity.includes('trivandrum') && v.city.toLowerCase().includes('thiruvananthapuram')));
+
+      const withinRadius =
+        userLat !== null && userLng !== null
+          ? distanceKm <= Math.max(v.serviceRadiusKm || 15, 10) || Boolean(cityMatch)
+          : Boolean(cityMatch) || true;
+
+      return {
+        id: v.id,
+        businessName: v.businessName,
+        description: v.description,
+        city: v.city,
+        address: v.address,
+        latitude: v.latitude,
+        longitude: v.longitude,
+        serviceRadiusKm: v.serviceRadiusKm,
+        isOnline: v.isOnline,
+        is24x7Emergency: v.is24x7Emergency,
+        rating: v.rating,
+        reviewCount: v.reviewCount,
+        dayRunnerFee: v.dayRunnerFee,
+        nightRunnerFee: v.nightRunnerFee,
+        categories: Array.from(catSet),
+        productCount: v.products.length,
+        distanceKm,
+        withinRadius,
+        phone: v.user?.phone
+      };
+    });
+
+    const countsByCategory: Record<string, { online: number; total: number; nearestKm: number | null }> = {};
+    for (const v of mapped) {
+      if (!v.withinRadius) continue;
+      for (const slug of v.categories) {
+        if (!countsByCategory[slug]) {
+          countsByCategory[slug] = { online: 0, total: 0, nearestKm: null };
+        }
+        countsByCategory[slug].total += 1;
+        if (v.isOnline) countsByCategory[slug].online += 1;
+        if (countsByCategory[slug].nearestKm === null || v.distanceKm < countsByCategory[slug].nearestKm) {
+          countsByCategory[slug].nearestKm = v.distanceKm;
+        }
+      }
+    }
+
+    let result = mapped;
+    if (categorySlug && typeof categorySlug === 'string') {
+      const target = categorySlug.trim().toLowerCase();
+      result = mapped.filter(
+        (v) => v.categories.includes(target) || vendorMatchesCategory(v.categories.join(','), target)
+      );
+    }
+
+    result.sort((a, b) => {
+      if (a.withinRadius !== b.withinRadius) return a.withinRadius ? -1 : 1;
+      if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+      return a.distanceKm - b.distanceKm;
+    });
+
+    return res.json({
+      success: true,
+      vendors: result,
+      countsByCategory
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });

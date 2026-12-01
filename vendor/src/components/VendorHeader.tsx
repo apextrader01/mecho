@@ -136,12 +136,12 @@ export default function VendorHeader({
                 className={`h-8 px-2.5 sm:px-3 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-all active:scale-95 shadow-sm ${
                   vendor.isOnline
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-emerald-500/20'
-                    : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border-slate-700'
+                    : 'bg-rose-950 hover:bg-rose-900 text-rose-300 border-rose-700 shadow-rose-500/10'
                 }`}
                 title={vendor.isOnline ? 'Go Offline' : 'Go Online'}
               >
                 <Power className="w-3 h-3" />
-                <span className="hidden xs:inline">{vendor.isOnline ? 'Online' : 'Offline'}</span>
+                <span className="inline">{vendor.isOnline ? 'Online' : 'Offline'}</span>
               </button>
 
               {/* 24/7 SOS Alert Standby Toggle */}

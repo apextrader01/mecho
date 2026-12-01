@@ -73,6 +73,31 @@ export default function QuotesHub({
   const [rooms, setRooms] = useState('');
   const [preferredPaint, setPreferredPaint] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [nearbyContractors, setNearbyContractors] = useState<any[]>([]);
+  const [loadingContractors, setLoadingContractors] = useState(false);
+
+  useEffect(() => {
+    if (!showCreateModal) return;
+    let active = true;
+    async function loadNearbyContractors() {
+      setLoadingContractors(true);
+      try {
+        const lat = userCoords?.lat || 12.9716;
+        const lng = userCoords?.lng || 77.5946;
+        const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
+        const res = await apiRequest(`/vendor/discover?lat=${lat}&lng=${lng}${cityParam}&categorySlug=${categorySlug}`);
+        if (active && res.success) {
+          setNearbyContractors(res.vendors || []);
+        }
+      } catch {
+        if (active) setNearbyContractors([]);
+      } finally {
+        if (active) setLoadingContractors(false);
+      }
+    }
+    loadNearbyContractors();
+    return () => { active = false; };
+  }, [showCreateModal, categorySlug, userCoords?.lat, userCoords?.lng, userCoords?.city]);
 
   useEffect(() => {
     if (targetCategorySlug) {
@@ -1086,6 +1111,30 @@ export default function QuotesHub({
                     <option value="home-bakes-cakes">🎂 Custom Home Bakes & Designer Cakes</option>
                   </optgroup>
                 </select>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+                <div className="font-black text-[11px] text-slate-800 dark:text-slate-100">
+                  {loadingContractors
+                    ? `Scanning verified pros near ${userCoords?.area || userCoords?.city || 'you'}...`
+                    : nearbyContractors.filter(v => v.withinRadius).length > 0
+                    ? `🟢 ${nearbyContractors.filter(v => v.withinRadius).length} Local Partner${nearbyContractors.filter(v => v.withinRadius).length > 1 ? 's' : ''} matched in ${userCoords?.city || 'your area'}`
+                    : `📡 Broadcasting to verified pros across ${userCoords?.city || 'your region'}`}
+                </div>
+                {!loadingContractors && nearbyContractors.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {nearbyContractors.slice(0, 3).map((v) => (
+                      <span
+                        key={v.id}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                      >
+                        <span>{v.isOnline ? '🟢' : '📍'}</span>
+                        <span>{v.businessName}</span>
+                        <span className="text-slate-400">• {v.distanceKm} km</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

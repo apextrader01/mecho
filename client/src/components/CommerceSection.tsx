@@ -28,6 +28,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
   const { user, t, userCoords, lang } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<'catalog' | 'subscriptions'>(initialSubTab || 'subscriptions');
   const [products, setProducts] = useState<any[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -51,7 +52,10 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
   const loadCommerceData = async () => {
     try {
-      const prodsRes = await apiRequest('/commerce/products');
+      const lat = userCoords?.lat || 12.9716;
+      const lng = userCoords?.lng || 77.5946;
+      const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
+      const prodsRes = await apiRequest(`/commerce/products?lat=${lat}&lng=${lng}${cityParam}`);
       if (prodsRes.success) {
         setProducts(prodsRes.products || []);
         if (prodsRes.products?.length > 0 && !subProductId) {
@@ -79,7 +83,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
   useEffect(() => {
     loadCommerceData();
-  }, [user?.id]);
+  }, [user?.id, userCoords?.lat, userCoords?.lng, userCoords?.city]);
 
   const addToCart = (prodId: string) => {
     setCart(prev => ({ ...prev, [prodId]: (prev[prodId] || 0) + 1 }));
@@ -368,9 +372,35 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
       {/* VIEW 2: KIRANA CATALOG & CART */}
       {activeSubTab === 'catalog' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="space-y-4">
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+            {[
+              { id: 'ALL', label: 'All Local Products' },
+              { id: 'kirana-grocery', label: '🛒 Kirana & Grocery' },
+              { id: 'daily-subscriptions', label: '🥛 Milk & Water Subs' },
+              { id: 'food-delivery', label: '🍔 Fresh Food' },
+              { id: 'home-tiffin-dabba', label: '🍱 Home Tiffin' },
+              { id: 'home-bakes-cakes', label: '🎂 Home Bakes' }
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setCategoryFilter(pill.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all ${
+                  categoryFilter === pill.id
+                    ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-orange-400'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {products.map((prod) => (
+            {(categoryFilter === 'ALL' ? products : products.filter((p) => p.category?.slug === categoryFilter)).map((prod) => (
               <div
                 key={prod.id}
                 className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
@@ -386,7 +416,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                       />
                       <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/95 dark:bg-slate-900/90 backdrop-blur-xs text-[9px] font-black text-emerald-800 dark:text-emerald-300 shadow-xs border border-emerald-200 dark:border-emerald-800 flex items-center gap-0.5">
                         <Clock className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-                        12m
+                        {prod.distanceKm !== undefined ? `${prod.distanceKm} km` : '12m'}
                       </span>
                     </div>
                   ) : (
@@ -396,10 +426,14 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                   )}
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                    <div className="flex items-center justify-between gap-1 text-xs text-slate-400 mb-1">
                       <span className="truncate max-w-[110px] text-[11px] font-semibold">{prod.category?.name}</span>
-                      <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full text-[10px] border border-emerald-200 dark:border-emerald-800">
-                        In Stock
+                      <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] border ${
+                        prod.vendor?.isOnline === false
+                          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                          : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                      }`}>
+                        {prod.vendor?.isOnline === false ? '🔴 Offline' : '🟢 In Stock'}
                       </span>
                     </div>
                     <h4 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors leading-snug line-clamp-2">
@@ -408,6 +442,13 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                       {prod.description}
                     </p>
+                    {prod.vendor?.businessName && (
+                      <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-1 truncate">
+                        🏪 {prod.vendor.businessName}
+                        {prod.vendor.address ? ` • ${prod.vendor.address}` : ''}
+                        {prod.distanceKm !== undefined ? ` (${prod.distanceKm} km)` : ''}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -506,6 +547,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
               </div>
             )}
           </div>
+        </div>
         </div>
       )}
 

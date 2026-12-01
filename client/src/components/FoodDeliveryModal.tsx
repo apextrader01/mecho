@@ -61,7 +61,8 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
       setLoading(true);
       const lat = userCoords?.lat || 12.9716;
       const lng = userCoords?.lng || 77.5946;
-      const res = await apiRequest(`/commerce/restaurants?lat=${lat}&lng=${lng}`);
+      const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
+      const res = await apiRequest(`/commerce/restaurants?lat=${lat}&lng=${lng}${cityParam}`);
       if (res.success && res.restaurants) {
         setRestaurants(res.restaurants);
       }
@@ -365,10 +366,22 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                                 <Star className="w-3 h-3 fill-emerald-500 text-emerald-500" />
                                 <span>{r.rating}</span>
                               </span>
+                              <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md border ${
+                                r.isOnline === false
+                                  ? 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                  : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                              }`}>
+                                {r.isOnline === false ? '🔴 Offline' : '🟢 Open'}
+                              </span>
+                              {r.withinRadius && (
+                                <span className="text-[10px] font-black bg-orange-50 dark:bg-orange-950/70 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 px-1.5 py-0.5 rounded-md">
+                                  📍 Nearby Partner
+                                </span>
+                              )}
                             </div>
 
                             <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                              {r.description}
+                              {r.address ? `${r.address} • ` : ''}{r.description}
                             </p>
 
                             <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-2">
@@ -379,7 +392,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                               <span>•</span>
                               <span className="flex items-center gap-1">
                                 <MapPin className="w-3 h-3" />
-                                <span>{r.isOutOfZone ? r.city : `${r.distanceKm} km`}</span>
+                                <span>{r.isOutOfZone ? `${r.distanceKm} km (${r.city})` : `${r.distanceKm} km`}</span>
                               </span>
                               <span>•</span>
                               <span>{r.products.length} Dishes</span>
@@ -685,10 +698,20 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                 ) : (
                   <button
                     onClick={handleCheckout}
-                    disabled={submittingOrder}
-                    className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 hover:from-orange-500 text-white font-black text-sm shadow-xl shadow-orange-600/30 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    disabled={submittingOrder || selectedRestaurant?.isOnline === false}
+                    className={`w-full py-3.5 px-4 rounded-2xl text-white font-black text-sm shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 ${
+                      selectedRestaurant?.isOnline === false
+                        ? 'bg-slate-400 dark:bg-slate-700 cursor-not-allowed shadow-none'
+                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 hover:from-orange-500 shadow-orange-600/30'
+                    }`}
                   >
-                    <span>{submittingOrder ? 'Sending Order to Kitchen...' : `🚀 Place Food Order • ₹${totalPayable}`}</span>
+                    <span>
+                      {selectedRestaurant?.isOnline === false
+                        ? '🔴 Kitchen is Currently Offline — Try Another Open Kitchen'
+                        : submittingOrder
+                        ? 'Sending Order to Kitchen...'
+                        : `🚀 Place Food Order • ₹${totalPayable}`}
+                    </span>
                   </button>
                 )}
               </div>

@@ -168,6 +168,9 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
     setErrorMessage(null);
 
     try {
+      const selectedCityObj = PHASE1_CITIES.find(
+        (c) => c.name.toLowerCase() === regCity.trim().toLowerCase() || c.id.toLowerCase() === regCity.trim().toLowerCase()
+      );
       const res = await registerVendor({
         name: regOwnerName,
         phone: regPhone.replace(/[^0-9]/g, ''),
@@ -177,6 +180,8 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
         categories: selectedServices.join(','),
         city: regCity,
         address: regAddress,
+        latitude: selectedCityObj?.lat,
+        longitude: selectedCityObj?.lng,
         serviceRadiusKm: Number(regRadius),
         dayRunnerFee: Number(regDayFee),
         nightRunnerFee: Number(regNightFee),

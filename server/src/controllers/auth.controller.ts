@@ -5,6 +5,7 @@ import { signToken } from '../utils/jwt';
 import { Role, KycStatus } from '../types';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { LedgerService } from '../services/ledger.service';
+import { resolveLocationCoords } from '../utils/geo';
 
 function normalizeIndianPhone(raw: string): string {
   const digits = raw.replace(/[^0-9]/g, '');
@@ -96,15 +97,17 @@ export async function register(req: Request, res: Response) {
 
     let vendorProfile = null;
     if (assignedRole === Role.VENDOR) {
+      const resolvedCoords = (!latitude || !longitude) ? resolveLocationCoords(req.body.city, address) : null;
       vendorProfile = await prisma.vendorProfile.create({
         data: {
           userId: user.id,
           businessName: businessName || `${name}'s Enterprise`,
           businessType: businessType || 'GENERAL_SERVICES',
           categories: categories || '',
+          city: req.body.city || 'Bangalore',
           address: address || 'Hyperlocal Hub',
-          latitude: latitude ? parseFloat(latitude) : 12.9716,
-          longitude: longitude ? parseFloat(longitude) : 77.5946,
+          latitude: latitude ? parseFloat(latitude) : (resolvedCoords?.lat ?? 12.9716),
+          longitude: longitude ? parseFloat(longitude) : (resolvedCoords?.lng ?? 77.5946),
           serviceRadiusKm: serviceRadiusKm ? parseFloat(serviceRadiusKm) : 10.0,
           kycStatus: KycStatus.PENDING,
           dayRunnerFee: dayRunnerFee ? parseFloat(dayRunnerFee) : 150.0,

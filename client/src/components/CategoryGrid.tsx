@@ -351,8 +351,9 @@ interface CategoryGridProps {
 }
 
 export default function CategoryGrid({ onSelectCategory, openSosModal }: CategoryGridProps) {
-  const { lang, t } = useAuth();
+  const { lang, t, userCoords } = useAuth();
   const [categories, setCategories] = useState<any[]>(CANONICAL_SERVICES);
+  const [countsByCategory, setCountsByCategory] = useState<Record<string, { online: number; total: number; nearestKm: number }>>({});
   const [activeEngineFilter, setActiveEngineFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -437,6 +438,33 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
     }
     loadCategories();
   }, []);
+
+  useEffect(() => {
+    async function loadNearbyDiscovery() {
+      try {
+        const lat = userCoords?.lat || 12.9716;
+        const lng = userCoords?.lng || 77.5946;
+        const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
+        const res = await apiRequest(`/vendor/discover?lat=${lat}&lng=${lng}${cityParam}`);
+        if (res.success && res.countsByCategory) {
+          setCountsByCategory(res.countsByCategory);
+        }
+      } catch (err) {
+        console.error('Failed to discover nearby vendors:', err);
+      }
+    }
+    loadNearbyDiscovery();
+  }, [userCoords?.lat, userCoords?.lng, userCoords?.city]);
+
+  const getVendorCount = (slug: string) => {
+    if (countsByCategory[slug]) return countsByCategory[slug];
+    if (slug === 'local-genie') return countsByCategory['genie-pickup-drop'];
+    if (slug === 'genie-pickup-drop') return countsByCategory['local-genie'];
+    if (slug === 'passenger-auto' || slug === 'heavy-commercial-truck') {
+      return countsByCategory[slug] || countsByCategory['goods-auto-booking'];
+    }
+    return undefined;
+  };
 
   // Filter by Engine & Search Query
   const filteredCategories = categories.filter((cat) => {
@@ -967,6 +995,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         {filteredCategories.map((cat, idx) => {
           const IconComponent = iconMap[cat.icon] || Sparkles;
           const badge = getEngineBadge(cat);
+          const countInfo = getVendorCount(cat.slug);
 
           return (
             <div
@@ -982,10 +1011,18 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
                   {badge.label}
                 </span>
               </div>
-              <div className="flex-1 flex items-center">
+              <div className="flex-1 flex flex-col justify-center">
                 <span className="font-black text-xs text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 block">
                   {getCategoryName(cat)}
                 </span>
+                {countInfo && countInfo.total > 0 && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                    <span>{countInfo.online > 0 ? '🟢' : '📍'}</span>
+                    <span>
+                      {countInfo.online > 0 ? `${countInfo.online} Live` : `${countInfo.total} Local`} • {countInfo.nearestKm} km
+                    </span>
+                  </span>
+                )}
               </div>
               <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-black">
                 <span className="text-orange-600 dark:text-orange-400">
@@ -1005,6 +1042,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         {filteredCategories.map((cat, idx) => {
           const IconComponent = iconMap[cat.icon] || Sparkles;
           const badge = getEngineBadge(cat);
+          const countInfo = getVendorCount(cat.slug);
 
           return (
             <div
@@ -1034,6 +1072,17 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mt-1">
                   {cat.description}
                 </p>
+
+                {countInfo && countInfo.total > 0 && (
+                  <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    <span>{countInfo.online > 0 ? '🟢' : '📍'}</span>
+                    <span>
+                      {countInfo.online > 0
+                        ? `${countInfo.online} Live Nearby • ${countInfo.nearestKm} km`
+                        : `${countInfo.total} Verified in City • ${countInfo.nearestKm} km`}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Bottom Action Footer */}

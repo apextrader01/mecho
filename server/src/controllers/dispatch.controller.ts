@@ -5,7 +5,7 @@ import { calculateDistanceKm } from '../services/haversine';
 import { generate4DigitOtp } from '../services/otp';
 import { PayoutService } from '../services/payout.service';
 import { WhatsAppService } from '../services/whatsapp';
-import { getGeoBoundingBox } from '../utils/geo';
+import { getGeoBoundingBox, vendorMatchesCategory } from '../utils/geo';
 import { emitRealtimeEvent } from '../lib/socket';
 import { DispatchStatus, Role } from '../types';
 
@@ -167,8 +167,8 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       }
     });
 
-    // Hyperlocal Geo-Bounding Box Pre-filter (keeps nearby matching <5ms at 25L+ scale)
-    const box = getGeoBoundingBox(dispatch.pickupLatitude, dispatch.pickupLongitude, 35);
+    // Hyperlocal Geo-Bounding Box Pre-filter (supports up to 100 km heavy cargo & intercity coverage)
+    const box = getGeoBoundingBox(dispatch.pickupLatitude, dispatch.pickupLongitude, 105);
     const allOnlineVendors = await prisma.vendorProfile.findMany({
       where: {
         isOnline: true,
@@ -182,8 +182,9 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
     });
 
     const nearbyVendors = allOnlineVendors.filter(vendor => {
-      const catList = vendor.categories.split(',').map(s => s.trim());
-      if (!catList.includes(categorySlug)) return false;
+      if (!vendorMatchesCategory(vendor.categories, category.slug) && !vendorMatchesCategory(vendor.categories, categorySlug)) {
+        return false;
+      }
 
       const dist = calculateDistanceKm(
         dispatch.pickupLatitude,
@@ -266,9 +267,9 @@ export async function getNearbyDispatchesForVendor(req: AuthenticatedRequest, re
       orderBy: { createdAt: 'desc' }
     });
 
-    // Filter within vendor's radius and category match
+    // Filter within vendor's radius and category match (including slug aliases like local-genie <-> genie-pickup-drop)
     const matchingDispatches = openDispatches.filter(dispatch => {
-      if (!vendorCategories.includes(dispatch.category.slug)) return false;
+      if (!vendorMatchesCategory(vendor.categories, dispatch.category.slug)) return false;
       const distance = calculateDistanceKm(
         vendor.latitude,
         vendor.longitude,

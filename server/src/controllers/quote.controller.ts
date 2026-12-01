@@ -4,6 +4,7 @@ import { AuthenticatedRequest } from '../middleware/auth';
 import { calculateDistanceKm } from '../services/haversine';
 import { WhatsAppService } from '../services/whatsapp';
 import { emitRealtimeEvent } from '../lib/socket';
+import { vendorMatchesCategory } from '../utils/geo';
 import { RfqStatus, QuoteStatus, Role } from '../types';
 
 export async function createRfq(req: AuthenticatedRequest, res: Response) {
@@ -79,8 +80,7 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
     });
 
     const notifiedVendors = matchingVendors.filter(v => {
-      const cats = v.categories.split(',').map(c => c.trim());
-      if (!cats.includes(categorySlug)) return false;
+      if (!vendorMatchesCategory(v.categories, category.slug) && !vendorMatchesCategory(v.categories, categorySlug)) return false;
       const dist = calculateDistanceKm(rfq.locationLat, rfq.locationLng, v.latitude, v.longitude);
       return dist <= v.serviceRadiusKm;
     });
@@ -130,7 +130,7 @@ export async function getVendorRfqInbox(req: AuthenticatedRequest, res: Response
     });
 
     const result = openRfqs.filter(rfq => {
-      if (!vendorCategories.includes(rfq.category.slug)) return false;
+      if (!vendorMatchesCategory(vendor.categories, rfq.category.slug)) return false;
       const dist = calculateDistanceKm(vendor.latitude, vendor.longitude, rfq.locationLat, rfq.locationLng);
       return dist <= vendor.serviceRadiusKm;
     }).map(rfq => ({

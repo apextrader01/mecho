@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   Fuel,
@@ -35,6 +35,82 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
   const { t, userCoords, lang } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nearbyPartners, setNearbyPartners] = useState<any[]>([]);
+  const [loadingPartners, setLoadingPartners] = useState(false);
+
+  const SOS_SLUG_MAP: Record<Exclude<SosModalType, null>, string> = {
+    fuel: 'emergency-fuel',
+    puncture: 'roadside-puncture',
+    pharmacy: 'emergency-pharmacy',
+    genie: 'local-genie',
+    truck: 'goods-auto-booking',
+    driver: 'acting-drivers',
+    electrician: 'electrician-services',
+    plumber: 'plumbing-services'
+  };
+
+  useEffect(() => {
+    if (!sosModal) return;
+    let active = true;
+    const slug = SOS_SLUG_MAP[sosModal];
+    async function loadPartners() {
+      setLoadingPartners(true);
+      try {
+        const lat = userCoords?.lat || 12.9716;
+        const lng = userCoords?.lng || 77.5946;
+        const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
+        const res = await apiRequest(`/vendor/discover?lat=${lat}&lng=${lng}${cityParam}&categorySlug=${slug}`);
+        if (active && res.success) {
+          setNearbyPartners(res.vendors || []);
+        }
+      } catch {
+        if (active) setNearbyPartners([]);
+      } finally {
+        if (active) setLoadingPartners(false);
+      }
+    }
+    loadPartners();
+    return () => { active = false; };
+  }, [sosModal, userCoords?.lat, userCoords?.lng, userCoords?.city]);
+
+  const renderNearbyPartnersBanner = () => {
+    const localList = nearbyPartners.filter((v) => v.withinRadius);
+    const displayList = (localList.length > 0 ? localList : nearbyPartners).slice(0, 3);
+    return (
+      <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-black text-[11px] text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <span>{localList.length > 0 ? '🟢' : '📡'}</span>
+            <span>
+              {loadingPartners
+                ? `Scanning verified pros near ${userCoords?.area || userCoords?.city || 'you'}...`
+                : localList.length > 0
+                ? `${localList.length} Verified Local Pro${localList.length > 1 ? 's' : ''} near ${userCoords?.area || userCoords?.city || 'you'}`
+                : `No dedicated local shop yet in ${userCoords?.area || userCoords?.city || 'this area'} — broadcasting city-wide`}
+            </span>
+          </span>
+        </div>
+        {!loadingPartners && displayList.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {displayList.map((v) => (
+              <span
+                key={v.id}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-bold border ${
+                  v.isOnline
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                <span>{v.isOnline ? '🟢' : '⚪'}</span>
+                <span className="truncate max-w-[140px]">{v.businessName}</span>
+                <span className="text-slate-400">• {v.distanceKm} km</span>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // 1. Fuel Assist State
   const [fuelType, setFuelType] = useState<'PETROL' | 'DIESEL'>('PETROL');
@@ -336,6 +412,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -494,6 +572,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -618,6 +698,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -722,6 +804,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {renderNearbyPartnersBanner()}
 
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
@@ -920,6 +1004,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -1099,6 +1185,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -1216,6 +1304,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
               </button>
             </div>
 
+            {renderNearbyPartnersBanner()}
+
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
                 {error}
@@ -1311,6 +1401,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {renderNearbyPartnersBanner()}
 
             {error && (
               <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">

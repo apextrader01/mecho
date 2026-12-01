@@ -58,6 +58,8 @@ interface VendorContextType {
     categories?: string;
     city?: string;
     address?: string;
+    latitude?: number;
+    longitude?: number;
     serviceRadiusKm?: number;
     dayRunnerFee?: number;
     nightRunnerFee?: number;

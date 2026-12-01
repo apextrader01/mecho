@@ -59,6 +59,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
   const [businessName, setBusinessName] = useState(vendor?.businessName || '');
   const [city, setCity] = useState(vendor?.city || 'Bangalore');
   const [address, setAddress] = useState(vendor?.address || '');
+  const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [serviceRadiusKm, setServiceRadiusKm] = useState(vendor?.serviceRadiusKm || 15);
   const [dayRunnerFee, setDayRunnerFee] = useState(vendor?.dayRunnerFee || 150);
   const [nightRunnerFee, setNightRunnerFee] = useState(vendor?.nightRunnerFee || 250);
@@ -133,6 +134,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
       const loc = await detectDeviceLocation();
       setAddress(loc.address);
       setCity(loc.city);
+      setGpsCoords({ lat: loc.lat, lng: loc.lng });
       setStatusMsg(`📍 Shop location updated to GPS: ${loc.address}`);
     } catch (err) {
       setStatusMsg('Could not detect GPS. Please ensure location is enabled.');
@@ -146,10 +148,15 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
     setSaving(true);
     setStatusMsg(null);
 
+    const selectedCityObj = PHASE1_CITIES.find(
+      (c) => c.name.toLowerCase() === city.trim().toLowerCase() || c.id.toLowerCase() === city.trim().toLowerCase()
+    );
     const res = await updateSettings({
       businessName,
       city,
       address,
+      latitude: gpsCoords?.lat ?? selectedCityObj?.lat,
+      longitude: gpsCoords?.lng ?? selectedCityObj?.lng,
       categories: selectedCategories.join(','),
       serviceRadiusKm: Number(serviceRadiusKm),
       dayRunnerFee: Number(dayRunnerFee),
@@ -321,7 +328,10 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
             <label className="block text-xs font-bold text-slate-300 mb-1">Operating City</label>
             <select
               value={city}
-              onChange={(e) => setCity(e.target.value)}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setGpsCoords(null);
+              }}
               className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               {PHASE1_CITIES.map((c) => (

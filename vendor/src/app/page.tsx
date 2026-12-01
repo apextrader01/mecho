@@ -16,7 +16,7 @@ import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
 
 export default function VendorHomePage() {
-  const { vendor, t } = useVendorAuth();
+  const { vendor, toggleOnline, t } = useVendorAuth();
   const [activeTab, setActiveTabState] = useState<string>('dispatches');
   const [chatOpen, setChatOpenState] = useState(false);
   const [chatContext, setChatContext] = useState<any>(null);
@@ -218,6 +218,29 @@ export default function VendorHomePage() {
                   : (t.viewUploadKyc || '🛡️ View Details & Upload KYC')}
               </button>
             </div>
+          </div>
+        )}
+
+        {vendor && !vendor.isOnline && (
+          <div className="bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-700 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <span className="text-lg shrink-0">🔴</span>
+              <div>
+                <p className="text-xs sm:text-sm font-black text-rose-900 dark:text-rose-200">
+                  Your Shop is Currently Offline
+                </p>
+                <p className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                  Customers browsing in {vendor.city || 'your area'} may not receive instant dispatches or online orders while you are offline.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleOnline(true)}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 shadow-md shadow-emerald-600/25 active:scale-95 transition-all"
+            >
+              🟢 Go Online Now
+            </button>
           </div>
         )}
 

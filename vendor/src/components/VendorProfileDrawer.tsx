@@ -206,7 +206,9 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
     setSaving(true);
     setStatusMsg(null);
 
-    const selectedCityObj = PHASE1_CITIES.find((c) => c.name === city);
+    const selectedCityObj = PHASE1_CITIES.find(
+      (c) => c.name.toLowerCase() === city.trim().toLowerCase() || c.id.toLowerCase() === city.trim().toLowerCase()
+    );
     const res = await updateSettings({
       businessName,
       city,

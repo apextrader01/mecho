@@ -13,7 +13,10 @@ import { emitRealtimeEvent } from '../lib/socket';
 
 export async function getProducts(req: AuthenticatedRequest, res: Response) {
   try {
-    const { categorySlug, vendorId } = req.query;
+    const { categorySlug, vendorId, lat, lng, city } = req.query;
+    const userLat = lat ? parseFloat(String(lat)) : null;
+    const userLng = lng ? parseFloat(String(lng)) : null;
+    const userCity = city ? String(city).toLowerCase() : '';
 
     const where: any = { inStock: true };
     if (vendorId && typeof vendorId === 'string') {
@@ -27,13 +30,61 @@ export async function getProducts(req: AuthenticatedRequest, res: Response) {
     const products = await prisma.product.findMany({
       where,
       include: {
-        vendor: { select: { businessName: true, rating: true, city: true } },
+        vendor: {
+          select: {
+            id: true,
+            businessName: true,
+            rating: true,
+            city: true,
+            address: true,
+            latitude: true,
+            longitude: true,
+            serviceRadiusKm: true,
+            isOnline: true,
+            kycStatus: true
+          }
+        },
         category: { select: { name: true, slug: true } }
       },
       orderBy: { createdAt: 'desc' }
     });
 
-    return res.json({ success: true, products });
+    const enriched = products.map((p) => {
+      const v = p.vendor;
+      const distanceKm =
+        userLat !== null && userLng !== null && v?.latitude && v?.longitude
+          ? parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1))
+          : null;
+      const cityMatch =
+        userCity &&
+        v?.city &&
+        (v.city.toLowerCase().includes(userCity) ||
+          userCity.includes(v.city.toLowerCase()) ||
+          (userCity.includes('thiruvananthapuram') && v.city.toLowerCase().includes('trivandrum')) ||
+          (userCity.includes('trivandrum') && v.city.toLowerCase().includes('thiruvananthapuram')));
+      const isNearby =
+        distanceKm !== null
+          ? distanceKm <= Math.max(v?.serviceRadiusKm || 15, 35) || Boolean(cityMatch)
+          : Boolean(cityMatch);
+
+      return {
+        ...p,
+        distanceKm,
+        isNearby
+      };
+    });
+
+    if (userLat !== null && userLng !== null) {
+      enriched.sort((a, b) => {
+        if (a.isNearby !== b.isNearby) return a.isNearby ? -1 : 1;
+        if ((a.vendor?.isOnline ?? true) !== (b.vendor?.isOnline ?? true)) {
+          return a.vendor?.isOnline ? -1 : 1;
+        }
+        return (a.distanceKm ?? 9999) - (b.distanceKm ?? 9999);
+      });
+    }
+
+    return res.json({ success: true, products: enriched });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }
@@ -120,6 +171,21 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
         category: { select: { id: true, name: true, slug: true } }
       }
     });
+
+    // Automatically ensure vendor's active categories include this product's category slug
+    if (category.slug) {
+      const currentCats = (vendor.categories || '')
+        .split(',')
+        .map((s: string) => s.trim())
+        .filter(Boolean);
+      if (!currentCats.includes(category.slug)) {
+        currentCats.push(category.slug);
+        await prisma.vendorProfile.update({
+          where: { id: vendor.id },
+          data: { categories: currentCats.join(',') }
+        });
+      }
+    }
 
     return res.status(201).json({ success: true, product });
   } catch (error: any) {
@@ -243,15 +309,30 @@ export async function deleteProduct(req: AuthenticatedRequest, res: Response) {
 
 export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
   try {
-    const { lat, lng } = req.query;
+    const { lat, lng, city } = req.query;
     const userLat = lat ? parseFloat(lat as string) : null;
     const userLng = lng ? parseFloat(lng as string) : null;
+    const userCity = city ? String(city).toLowerCase() : '';
 
-    // Find all restaurants offering food delivery
+    // Find all approved food/restaurant/tiffin/cake vendors (or vendors with active food products)
     const vendors = await prisma.vendorProfile.findMany({
       where: {
-        categories: { contains: 'food-delivery' },
-        isOnline: true
+        kycStatus: 'APPROVED',
+        OR: [
+          { categories: { contains: 'food-delivery' } },
+          { categories: { contains: 'home-tiffin-dabba' } },
+          { categories: { contains: 'home-bakes-cakes' } },
+          {
+            products: {
+              some: {
+                inStock: true,
+                category: {
+                  slug: { in: ['food-delivery', 'home-tiffin-dabba', 'home-bakes-cakes', 'homemade-pickles-snacks'] }
+                }
+              }
+            }
+          }
+        ]
       },
       include: {
         products: {
@@ -262,53 +343,78 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
       }
     });
 
-    const restaurants = vendors.map(v => {
-      let distanceKm = 2.4;
-      if (userLat && userLng && v.latitude && v.longitude) {
-        distanceKm = parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1));
-      }
-      const isOutOfZone = distanceKm > 50;
-      const estTimeMinutes = isOutOfZone ? 30 : Math.max(15, Math.round(15 + distanceKm * 3));
+    const restaurants = vendors
+      .filter((v) => v.products.length > 0 || v.isOnline)
+      .map((v) => {
+        let distanceKm = 2.4;
+        if (userLat && userLng && v.latitude && v.longitude) {
+          distanceKm = parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1));
+        }
+        const cityMatch =
+          userCity &&
+          (v.city.toLowerCase().includes(userCity) ||
+            userCity.includes(v.city.toLowerCase()) ||
+            (userCity.includes('thiruvananthapuram') && v.city.toLowerCase().includes('trivandrum')) ||
+            (userCity.includes('trivandrum') && v.city.toLowerCase().includes('thiruvananthapuram')));
+        const withinRadius = distanceKm <= Math.max(v.serviceRadiusKm || 15, 35) || Boolean(cityMatch);
+        const isOutOfZone = !withinRadius && distanceKm > 50;
+        const estTimeMinutes = isOutOfZone ? 30 : Math.max(15, Math.round(15 + distanceKm * 3));
 
-      return {
-        id: v.id,
-        businessName: v.businessName,
-        description: v.description,
-        address: v.address,
-        city: v.city,
-        rating: v.rating || 4.7,
-        reviewCount: v.reviewCount || 150,
-        distanceKm,
-        isOutOfZone,
-        deliveryTime: isOutOfZone ? `Partner Hub • ${v.city}` : `${estTimeMinutes}-${estTimeMinutes + 10} mins`,
-        latitude: v.latitude,
-        longitude: v.longitude,
-        phone: v.user?.phone,
-        products: v.products.map(p => {
-          const desc = (p.description || '').toLowerCase();
-          const nameLower = p.name.toLowerCase();
-          const isNonVeg = desc.includes('non-veg') || desc.includes('chicken') || desc.includes('mutton') || desc.includes('kebab') || nameLower.includes('chicken') || nameLower.includes('mutton');
-          const isEgg = desc.includes('egg') || nameLower.includes('egg');
-          const isVeg = !isNonVeg && !isEgg;
+        return {
+          id: v.id,
+          businessName: v.businessName,
+          description: v.description || 'Local kitchen & freshly prepared meals',
+          address: v.address,
+          city: v.city,
+          isOnline: v.isOnline,
+          withinRadius,
+          rating: v.rating || 4.7,
+          reviewCount: v.reviewCount || 150,
+          distanceKm,
+          isOutOfZone,
+          deliveryTime: !v.isOnline
+            ? 'Currently Offline'
+            : isOutOfZone
+            ? `Partner Hub • ${v.city}`
+            : `${estTimeMinutes}-${estTimeMinutes + 10} mins`,
+          latitude: v.latitude,
+          longitude: v.longitude,
+          phone: v.user?.phone,
+          products: v.products.map((p) => {
+            const desc = (p.description || '').toLowerCase();
+            const nameLower = p.name.toLowerCase();
+            const isNonVeg =
+              desc.includes('non-veg') ||
+              desc.includes('chicken') ||
+              desc.includes('mutton') ||
+              desc.includes('kebab') ||
+              nameLower.includes('chicken') ||
+              nameLower.includes('mutton');
+            const isEgg = desc.includes('egg') || nameLower.includes('egg');
+            const isVeg = !isNonVeg && !isEgg;
 
-          return {
-            id: p.id,
-            name: p.name,
-            nameHi: p.nameHi,
-            description: p.description,
-            price: p.price,
-            unit: p.unit,
-            imageUrl: p.imageUrl,
-            isVeg,
-            isNonVeg,
-            isEgg,
-            category: p.category.name
-          };
-        })
-      };
+            return {
+              id: p.id,
+              name: p.name,
+              nameHi: p.nameHi,
+              description: p.description,
+              price: p.price,
+              unit: p.unit,
+              imageUrl: p.imageUrl,
+              isVeg,
+              isNonVeg,
+              isEgg,
+              category: p.category.name
+            };
+          })
+        };
+      });
+
+    restaurants.sort((a, b) => {
+      if (a.withinRadius !== b.withinRadius) return a.withinRadius ? -1 : 1;
+      if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+      return a.distanceKm - b.distanceKm;
     });
-
-    restaurants.sort((a, b) => a.distanceKm - b.distanceKm);
 
     return res.json({ success: true, restaurants });
   } catch (error: any) {
