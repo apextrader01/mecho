@@ -355,6 +355,8 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
   const [categories, setCategories] = useState<any[]>(CANONICAL_SERVICES);
   const [countsByCategory, setCountsByCategory] = useState<Record<string, { online: number; total: number; nearestKm: number }>>({});
   const [activeEngineFilter, setActiveEngineFilter] = useState<string>('ALL');
+  const [budgetLimit, setBudgetLimit] = useState<number | null>(null);
+  const [liveProducts, setLiveProducts] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -445,12 +447,18 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         const lat = userCoords?.lat || 12.9716;
         const lng = userCoords?.lng || 77.5946;
         const cityParam = userCoords?.city ? `&city=${encodeURIComponent(userCoords.city)}` : '';
-        const res = await apiRequest(`/vendor/discover?lat=${lat}&lng=${lng}${cityParam}`);
-        if (res.success && res.countsByCategory) {
-          setCountsByCategory(res.countsByCategory);
+        const [discRes, prodRes] = await Promise.all([
+          apiRequest(`/vendor/discover?lat=${lat}&lng=${lng}${cityParam}`),
+          apiRequest(`/commerce/products?lat=${lat}&lng=${lng}${cityParam}`)
+        ]);
+        if (discRes.success && discRes.countsByCategory) {
+          setCountsByCategory(discRes.countsByCategory);
+        }
+        if (prodRes.success && Array.isArray(prodRes.products)) {
+          setLiveProducts(prodRes.products);
         }
       } catch (err) {
-        console.error('Failed to discover nearby vendors:', err);
+        console.error('Failed to discover nearby vendors/products:', err);
       }
     }
     loadNearbyDiscovery();
@@ -819,8 +827,138 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
         </div>
       </div>
 
-      {/* 4. Blinkit Interactive Product Shelves (Dairy & Kitchen Cravings) */}
-      {FEATURED_SHELVES.map((shelf, sIdx) => (
+      {/* 4. Quick Budget Filter Bar (Under ₹100 / ₹500 / ₹1,000 / ₹10,000) */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors">
+        <div className="flex items-center gap-2">
+          <span className="text-base">🏷️</span>
+          <div>
+            <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight">
+              Shop by Budget
+            </h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              Filter nearby food, dairy, kirana &amp; local essentials by max price
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden">
+          {[
+            { label: 'All Prices', limit: null },
+            { label: 'Under ₹100', limit: 100 },
+            { label: 'Under ₹500', limit: 500 },
+            { label: 'Under ₹1,000', limit: 1000 },
+            { label: 'Under ₹10,000', limit: 10000 }
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              onClick={() => setBudgetLimit(b.limit)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all active:scale-95 ${
+                budgetLimit === b.limit
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
+              }`}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Live Budget Picks Grid (When Under ₹100 / ₹500 / ₹1,000 / ₹10,000 is Active) */}
+      {budgetLimit !== null && (() => {
+        const pool = liveProducts.length > 0
+          ? liveProducts
+          : FEATURED_SHELVES.flatMap((s) => s.items.map((it) => ({ ...it, category: { slug: it.categorySlug } })));
+        const matched = pool.filter((p) => Number(p.price) <= budgetLimit);
+        return (
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-800/70 shadow-sm space-y-3 transition-colors">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  🏷️ Top Picks Under ₹{budgetLimit.toLocaleString('en-IN')}
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  {matched.length} Items
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBudgetLimit(null)}
+                className="text-xs font-bold text-slate-500 hover:text-orange-600 shrink-0"
+              >
+                Reset
+              </button>
+            </div>
+
+            {matched.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+                No products found under ₹{budgetLimit.toLocaleString('en-IN')}. Try choosing a higher budget tier.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {matched.slice(0, 8).map((prod: any, idx: number) => (
+                  <div
+                    key={prod.id || idx}
+                    className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between hover:border-emerald-500 transition-all group"
+                  >
+                    <div>
+                      <div className="relative w-full h-28 sm:h-32 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 mb-2 flex items-center justify-center">
+                        {prod.imageUrl ? (
+                          <img
+                            src={prod.imageUrl}
+                            alt={prod.name}
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <span className="text-3xl">🛍️</span>
+                        )}
+                        {prod.distanceKm !== undefined && (
+                          <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-white/95 dark:bg-slate-900/90 text-[9px] font-black text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            {prod.distanceKm} km
+                          </div>
+                        )}
+                      </div>
+                      <h4 className="font-bold text-xs text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                        {prod.name}
+                      </h4>
+                      <span className="text-[10px] text-slate-400 font-semibold block mt-0.5 truncate">
+                        {prod.vendor?.businessName ? `🏪 ${prod.vendor.businessName}` : prod.unit}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-1.5">
+                      <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                        ₹{prod.price}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectCategory({
+                            slug: prod.category?.slug || prod.categorySlug || 'kirana-grocery',
+                            engineType: 'ENGINE_C_COMMERCE'
+                          })
+                        }
+                        className="px-2.5 py-1 rounded-xl border-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white text-[11px] font-black transition-all active:scale-95 flex items-center gap-1"
+                      >
+                        <Plus className="w-3 h-3 stroke-[3]" />
+                        <span>ADD</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* 4B. Blinkit Interactive Product Shelves (Dairy & Kitchen Cravings) */}
+      {FEATURED_SHELVES.map((shelf, sIdx) => {
+        const shelfItems = budgetLimit === null
+          ? shelf.items
+          : shelf.items.filter((it) => it.price <= budgetLimit);
+        if (shelfItems.length === 0) return null;
+        return (
         <div key={sIdx} className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3 transition-colors">
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -843,7 +981,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
 
           {/* Horizontal Product Cards Row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            {shelf.items.map((item, itemIdx) => (
+            {shelfItems.map((item, itemIdx) => (
               <div
                 key={itemIdx}
                 className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
@@ -907,7 +1045,8 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
             ))}
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {/* 5. Hyperlocal Services Directory */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 transition-colors">

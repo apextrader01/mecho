@@ -29,6 +29,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
   const [activeSubTab, setActiveSubTab] = useState<'catalog' | 'subscriptions'>(initialSubTab || 'subscriptions');
   const [products, setProducts] = useState<any[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [budgetFilter, setBudgetFilter] = useState<number | null>(null);
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -373,34 +374,62 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       {/* VIEW 2: KIRANA CATALOG & CART */}
       {activeSubTab === 'catalog' && (
         <div className="space-y-4">
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
-            {[
-              { id: 'ALL', label: 'All Local Products' },
-              { id: 'kirana-grocery', label: '🛒 Kirana & Grocery' },
-              { id: 'daily-subscriptions', label: '🥛 Milk & Water Subs' },
-              { id: 'food-delivery', label: '🍔 Fresh Food' },
-              { id: 'home-tiffin-dabba', label: '🍱 Home Tiffin' },
-              { id: 'home-bakes-cakes', label: '🎂 Home Bakes' }
-            ].map((pill) => (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setCategoryFilter(pill.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all ${
-                  categoryFilter === pill.id
-                    ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-orange-400'
-                }`}
-              >
-                {pill.label}
-              </button>
-            ))}
+          {/* Category & Budget Filter Pills */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+              {[
+                { id: 'ALL', label: 'All Local Products' },
+                { id: 'kirana-grocery', label: '🛒 Kirana & Grocery' },
+                { id: 'daily-subscriptions', label: '🥛 Milk & Water Subs' },
+                { id: 'food-delivery', label: '🍔 Fresh Food' },
+                { id: 'home-tiffin-dabba', label: '🍱 Home Tiffin' },
+                { id: 'home-bakes-cakes', label: '🎂 Home Bakes' }
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(pill.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all ${
+                    categoryFilter === pill.id
+                      ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-orange-400'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+              {[
+                { label: 'All Prices', limit: null },
+                { label: 'Under ₹100', limit: 100 },
+                { label: 'Under ₹500', limit: 500 },
+                { label: 'Under ₹1,000', limit: 1000 },
+                { label: 'Under ₹10,000', limit: 10000 }
+              ].map((b) => (
+                <button
+                  key={b.label}
+                  type="button"
+                  onClick={() => setBudgetFilter(b.limit)}
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-black whitespace-nowrap border transition-all ${
+                    budgetFilter === b.limit
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
+                  }`}
+                >
+                  🏷️ {b.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {(categoryFilter === 'ALL' ? products : products.filter((p) => p.category?.slug === categoryFilter)).map((prod) => (
+            {products
+              .filter((p) => categoryFilter === 'ALL' || p.category?.slug === categoryFilter)
+              .filter((p) => budgetFilter === null || Number(p.price) <= budgetFilter)
+              .map((prod) => (
               <div
                 key={prod.id}
                 className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"

@@ -38,6 +38,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCuisine, setSelectedCuisine] = useState<string>('ALL');
   const [vegOnly, setVegOnly] = useState(false);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   // Active View: 'restaurants' | 'menu' | 'cart'
   const [view, setView] = useState<'restaurants' | 'menu' | 'cart'>('restaurants');
@@ -175,8 +176,9 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
       r.businessName.toLowerCase().includes(selectedCuisine.toLowerCase());
 
     const matchesVeg = !vegOnly || r.products.some((p: any) => p.isVeg);
+    const matchesBudget = maxPrice === null || r.products.some((p: any) => Number(p.price) <= maxPrice);
 
-    return matchesSearch && matchesCuisine && matchesVeg;
+    return matchesSearch && matchesCuisine && matchesVeg && matchesBudget;
   });
 
   return (
@@ -326,6 +328,30 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                       <span>Pure Veg</span>
                     </button>
                   </div>
+
+                  {/* Budget Filter Bar */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden text-[11px]">
+                    {[
+                      { label: 'All Prices', limit: null },
+                      { label: 'Under ₹100', limit: 100 },
+                      { label: 'Under ₹500', limit: 500 },
+                      { label: 'Under ₹1,000', limit: 1000 },
+                      { label: 'Under ₹10,000', limit: 10000 }
+                    ].map((b) => (
+                      <button
+                        key={b.label}
+                        type="button"
+                        onClick={() => setMaxPrice(b.limit)}
+                        className={`px-2.5 py-1 rounded-xl font-extrabold whitespace-nowrap border transition-all ${
+                          maxPrice === b.limit
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
+                        }`}
+                      >
+                        🏷️ {b.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Restaurants List */}
@@ -431,7 +457,9 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
 
                 {/* Dishes List */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                  {selectedRestaurant.products.map((prod: any) => {
+                  {selectedRestaurant.products
+                    .filter((prod: any) => maxPrice === null || Number(prod.price) <= maxPrice)
+                    .map((prod: any) => {
                     const cartQty = cart[prod.id]?.qty || 0;
 
                     return (
