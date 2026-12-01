@@ -213,6 +213,7 @@ model Product {
   description String?
   price       Float
   unit        String
+  maxOrderQty Int?
   inStock     Boolean         @default(true)
   imageUrl    String?
 
