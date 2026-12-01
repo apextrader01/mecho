@@ -37,12 +37,12 @@ export default function VendorHeader({
 
   return (
     <header className="sticky top-0 z-40 bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-xl transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand & Partner Identity */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
           <div
             onClick={onOpenProfileDrawer}
-            className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-black text-lg text-white shadow-md shadow-sky-500/20 shrink-0 cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-black text-base sm:text-lg text-white shadow-md shadow-sky-500/20 shrink-0 cursor-pointer hover:scale-105 active:scale-95 transition-transform"
           >
             {vendor?.businessName?.charAt(0) || 'SE'}
           </div>
@@ -51,7 +51,7 @@ export default function VendorHeader({
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
                 onClick={onOpenProfileDrawer}
-                className="font-black text-sm sm:text-base text-white hover:text-sky-400 cursor-pointer truncate max-w-[160px] xs:max-w-[200px] sm:max-w-xs transition-colors"
+                className="font-black text-sm sm:text-base text-white hover:text-sky-400 cursor-pointer truncate max-w-[140px] sm:max-w-xs transition-colors"
               >
                 {vendor?.businessName || 'ShortEdge Partner'}
               </span>
@@ -65,7 +65,7 @@ export default function VendorHeader({
                   KYC {vendor.kycStatus || 'APPROVED'}
                 </span>
               ) : (
-                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800">
+                <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800">
                   Partner Portal
                 </span>
               )}
@@ -74,7 +74,7 @@ export default function VendorHeader({
             <button
               type="button"
               onClick={onOpenProfileDrawer}
-              className="text-[11px] text-slate-400 hover:text-sky-300 flex items-center gap-1 font-semibold truncate max-w-[180px] xs:max-w-[220px] sm:max-w-xs transition-colors"
+              className="text-[11px] text-slate-400 hover:text-sky-300 flex items-center gap-1 font-semibold truncate max-w-[145px] sm:max-w-xs transition-colors"
               title="View & Edit Partner Profile"
             >
               <MapPin className="w-3 h-3 text-sky-400 shrink-0" />

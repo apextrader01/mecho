@@ -50,30 +50,30 @@ export default function Header({
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand & Address Pin */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 group">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
+          <div className="flex items-center gap-2 group min-w-0">
             <div
               onClick={() => setActiveTab('explore')}
-              className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-black text-white text-base shadow-md group-hover:scale-105 transition-transform cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-black text-white text-sm sm:text-base shadow-md group-hover:scale-105 transition-transform cursor-pointer shrink-0"
             >
               SE
             </div>
-            <div>
+            <div className="min-w-0">
               <div
                 onClick={() => setActiveTab('explore')}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
-                <span className="font-black text-slate-900 dark:text-white text-lg tracking-tight">ShortEdge</span>
-                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950/70 text-orange-700 dark:text-orange-400">
+                <span className="font-black text-slate-900 dark:text-white text-base sm:text-lg tracking-tight truncate">ShortEdge</span>
+                <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950/70 text-orange-700 dark:text-orange-400 shrink-0">
                   Super-App
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="text-[11px] text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 flex items-center gap-1 font-semibold truncate max-w-[210px] sm:max-w-xs transition-colors"
+                className="text-[11px] text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 flex items-center gap-1 font-semibold truncate max-w-[145px] sm:max-w-xs transition-colors"
                 title="Change City & Locality"
               >
                 <MapPin className="w-3 h-3 text-orange-500 shrink-0" />

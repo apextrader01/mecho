@@ -24,8 +24,8 @@ export default function ThemeAndFontToggle() {
         )}
       </button>
 
-      {/* Font Size Selector (Small, Medium, Large) */}
-      <div className="relative">
+      {/* Font Size Selector (Small, Medium, Large) - hidden on very small mobile header to avoid overflow, available in Account */}
+      <div className="relative hidden sm:block">
         <button
           onClick={() => setFontMenuOpen(!fontMenuOpen)}
           className="h-8 px-2 rounded-xl flex items-center gap-1 border transition-all active:scale-95 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold"

@@ -196,11 +196,11 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
   if (!vendor) {
     return (
       <div className="max-w-xl mx-auto p-6 text-center space-y-4 animate-in fade-in">
-        <div className="w-16 h-16 rounded-3xl bg-slate-800 text-orange-400 flex items-center justify-center text-3xl mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-slate-200 dark:bg-slate-800 text-orange-600 dark:text-orange-400 flex items-center justify-center text-3xl mx-auto">
           🛵
         </div>
-        <h2 className="text-xl font-black text-white">Partner Access Required</h2>
-        <p className="text-xs text-slate-400">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white">Partner Access Required</h2>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           Sign in to your ShortEdge Partner account to manage dispatches, service coverage, and payouts.
         </p>
         <button
