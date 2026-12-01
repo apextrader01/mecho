@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
+import { io } from 'socket.io-client';
 import {
   FileText,
   Clock,
@@ -56,7 +57,19 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
 
   useEffect(() => {
     loadRfqs();
-  }, [vendor]);
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor?.id) return;
+    const interval = setInterval(loadRfqs, 25000);
+    const socket = io('/', { transports: ['websocket', 'polling'] });
+    socket.emit('join:vendors_broadcast');
+    socket.emit('join:vendor', vendor.id);
+    socket.on('rfq:new', () => loadRfqs());
+    socket.on('quote:accepted', () => loadRfqs());
+    return () => {
+      clearInterval(interval);
+      socket.disconnect();
+    };
+  }, [vendor?.id]);
 
   const handleSubmitQuote = async (rfqId: string) => {
     try {

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
+import { io } from 'socket.io-client';
 import {
   CalendarDays,
   CheckCircle2,
@@ -89,7 +90,18 @@ export default function SubscriptionManager() {
   useEffect(() => {
     loadOrders();
     loadSubscriptions();
-  }, [vendor]);
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor?.id) return;
+    const interval = setInterval(loadOrders, 25000);
+    const socket = io('/', { transports: ['websocket', 'polling'] });
+    socket.emit('join:vendor', vendor.id);
+    socket.on('order:new', () => loadOrders());
+    socket.on('order:status_update', () => loadOrders());
+    return () => {
+      clearInterval(interval);
+      socket.disconnect();
+    };
+  }, [vendor?.id]);
 
   // Vendor Action: Call Multi-Vehicle Delivery Fleet
   const handleDispatchRunner = async (orderId: string, vehicleType: string = 'bike', notes: string = '') => {

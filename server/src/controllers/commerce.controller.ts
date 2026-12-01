@@ -556,6 +556,14 @@ export async function updateOrderStatus(req: AuthenticatedRequest, res: Response
       }
     });
 
+    const statusPayload = {
+      orderId: updated.id,
+      orderNumber: updated.orderNumber,
+      status: updated.status
+    };
+    emitRealtimeEvent(`user:${order.customerId}`, 'order:status_update', statusPayload);
+    emitRealtimeEvent(`vendor:${order.vendorId}`, 'order:status_update', statusPayload);
+
     return res.json({
       success: true,
       order: {
@@ -592,14 +600,16 @@ export async function acceptKitchenOrder(req: AuthenticatedRequest, res: Respons
       data: { status: OrderStatus.PREPARING }
     });
 
-    // Notify customer in real-time
-    emitRealtimeEvent('orders:update', 'order:status_update', {
+    // Notify customer and vendor in real-time
+    const prepPayload = {
       orderId: order.id,
       orderNumber: order.orderNumber,
       status: OrderStatus.PREPARING,
       prepMinutes: Number(prepMinutes),
       restaurantName: order.vendor.businessName
-    });
+    };
+    emitRealtimeEvent(`user:${order.customerId}`, 'order:status_update', prepPayload);
+    emitRealtimeEvent(`vendor:${order.vendorId}`, 'order:status_update', prepPayload);
 
     return res.json({
       success: true,
@@ -790,6 +800,17 @@ export async function dispatchLocalGenieForOrder(req: AuthenticatedRequest, res:
     await prisma.commerceOrder.update({
       where: { id: order.id },
       data: { status: OrderStatus.OUT_FOR_DELIVERY }
+    });
+
+    emitRealtimeEvent(`user:${order.customerId}`, 'order:status_update', {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: OrderStatus.OUT_FOR_DELIVERY
+    });
+    emitRealtimeEvent(`vendor:${order.vendorId}`, 'order:status_update', {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: OrderStatus.OUT_FOR_DELIVERY
     });
 
     // Broadcast instant siren to all online runners/drivers in the city

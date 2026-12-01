@@ -764,7 +764,7 @@ export default function QuotesHub({
                                 onClick={() =>
                                   onOpenChat({
                                     rfqId: selectedRfq.id,
-                                    receiverId: quote.vendor.user?.id || quote.vendorId,
+                                    receiverId: quote.vendor.user?.id || quote.vendor.userId || quote.vendorId,
                                     receiverName: quote.vendor.businessName
                                   })
                                 }
@@ -776,7 +776,7 @@ export default function QuotesHub({
 
                               {/* Direct Phone Call */}
                               <a
-                                href="tel:+919876555144"
+                                href={`tel:${quote.vendor.user?.phone || '+919876555144'}`}
                                 className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center"
                                 title="Call Contractor"
                               >

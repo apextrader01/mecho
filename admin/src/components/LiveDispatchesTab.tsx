@@ -48,7 +48,7 @@ export default function LiveDispatchesTab() {
             Citywide Live On-Demand Dispatches & Orders ({liveDispatches.length})
           </h3>
           <p className="text-xs text-slate-500">
-            Real-time GPS tracker across Bangalore corridor (Outer Ring Road, Koramangala, Indiranagar)
+            Real-time GPS &amp; 4-digit OTP telemetry across all active Indian city hubs
           </p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function LiveDispatchesTab() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
             <span className="text-xs font-mono font-bold tracking-wider text-slate-300">
-              BANGALORE_LIVE_GPS_NETWORK • ACTIVE NODES: {liveDispatches.length}
+              PAN_INDIA_LIVE_GPS_NETWORK • ACTIVE NODES: {liveDispatches.length}
             </span>
           </div>
           <span className="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">
@@ -77,7 +77,7 @@ export default function LiveDispatchesTab() {
               All Dispatches Monitored with 4-Digit OTP Security
             </div>
             <p className="text-[11px] text-slate-400 max-w-md">
-              Indiranagar (12.9784, 77.6408) • Koramangala (12.9352, 77.6245) • Electronic City Corridor
+              Trivandrum • Kochi • Bangalore • Chennai • Hyderabad • Mumbai • Delhi NCR
             </p>
           </div>
         </div>

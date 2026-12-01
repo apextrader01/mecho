@@ -342,6 +342,10 @@ export async function acceptDispatch(req: AuthenticatedRequest, res: Response) {
       }
     });
 
+    emitRealtimeEvent(`user:${updated.customerId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    emitRealtimeEvent(`vendor:${vendor.id}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    emitRealtimeEvent('vendors:online', 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+
     // Alert Customer that Partner is on the way
     WhatsAppService.sendAlert({
       toPhone: updated.customer.phone,
@@ -382,6 +386,12 @@ export async function updateDispatchStatus(req: AuthenticatedRequest, res: Respo
       include: { category: true, customer: true, vendor: true }
     });
 
+    emitRealtimeEvent(`user:${updated.customerId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    if (updated.vendorId) {
+      emitRealtimeEvent(`vendor:${updated.vendorId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    }
+    emitRealtimeEvent('vendors:online', 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+
     return res.json({
       success: true,
       dispatch: {
@@ -418,6 +428,11 @@ export async function verifyStartOtp(req: AuthenticatedRequest, res: Response) {
       },
       include: { category: true, customer: true, vendor: true }
     });
+
+    emitRealtimeEvent(`user:${updated.customerId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    if (updated.vendorId) {
+      emitRealtimeEvent(`vendor:${updated.vendorId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    }
 
     return res.json({
       success: true,
@@ -476,6 +491,11 @@ export async function completeDispatch(req: AuthenticatedRequest, res: Response)
       },
       include: { category: true, customer: true, vendor: true }
     });
+
+    emitRealtimeEvent(`user:${updated.customerId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    if (updated.vendorId) {
+      emitRealtimeEvent(`vendor:${updated.vendorId}`, 'dispatch:updated', { dispatchId: updated.id, status: updated.status });
+    }
 
     // Real-Time Instant Split Settlement (10% platform fee, 90% vendor payout)
     let settlementResult: any = null;

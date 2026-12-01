@@ -85,6 +85,19 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
       return dist <= v.serviceRadiusKm;
     });
 
+    emitRealtimeEvent('vendors:online', 'rfq:new', {
+      rfqId: rfq.id,
+      rfqNumber: rfq.rfqNumber,
+      categorySlug: category.slug
+    });
+    for (const v of notifiedVendors) {
+      emitRealtimeEvent(`vendor:${v.id}`, 'rfq:new', {
+        rfqId: rfq.id,
+        rfqNumber: rfq.rfqNumber,
+        categorySlug: category.slug
+      });
+    }
+
     return res.status(201).json({
       success: true,
       message: 'RFQ created and broadcasted to local contractors & workshops',
@@ -256,6 +269,7 @@ export async function getRfqDetails(req: AuthenticatedRequest, res: Response) {
             vendor: {
               select: {
                 id: true,
+                userId: true,
                 businessName: true,
                 kycStatus: true,
                 rating: true,
@@ -265,7 +279,7 @@ export async function getRfqDetails(req: AuthenticatedRequest, res: Response) {
                 youtubeUrl: true,
                 facebookUrl: true,
                 websiteUrl: true,
-                user: { select: { phone: true } }
+                user: { select: { id: true, phone: true } }
               }
             }
           },
@@ -334,6 +348,14 @@ export async function acceptQuote(req: AuthenticatedRequest, res: Response) {
         category: true
       }
     });
+
+    for (const q of updatedRfq.quotes) {
+      emitRealtimeEvent(`vendor:${q.vendorId}`, 'quote:accepted', {
+        rfqId,
+        quoteId,
+        won: q.id === quoteId
+      });
+    }
 
     return res.json({
       success: true,

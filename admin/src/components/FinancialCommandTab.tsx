@@ -267,13 +267,13 @@ export default function FinancialCommandTab() {
       {/* Top Banner & Status */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
             <span>Financial Command &amp; Multi-Gateway Switch</span>
-            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
               Live Double-Entry Ledger
             </span>
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 mt-0.5">
             Real-time platform float, circuit-breaker gateway router &amp; mathematical reconciliation
           </p>
         </div>
@@ -369,7 +369,7 @@ export default function FinancialCommandTab() {
         </div>
 
         {/* Action Prompt Guide for Adding Gateway Credentials */}
-        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-orange-950/70 via-slate-850 to-slate-900 border border-orange-500/40 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-inner">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-orange-950/70 via-slate-800 to-slate-900 border border-orange-500/40 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-inner">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30">
               <Key className="w-4 h-4" />
@@ -513,8 +513,8 @@ export default function FinancialCommandTab() {
           </div>
 
           {/* Search bar */}
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 min-w-0 sm:flex-initial">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -522,7 +522,7 @@ export default function FinancialCommandTab() {
                 value={customerSearch}
                 onChange={(e) => setCustomerSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && fetchCustomers(customerSearch)}
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:ring-1 focus:ring-orange-500 w-56 sm:w-64"
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:ring-1 focus:ring-orange-500 w-full sm:w-64"
               />
             </div>
             <button

@@ -89,20 +89,20 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
       </div>
 
       {/* Desktop Tabs Header (Hidden on Mobile, handled by Bottom Nav) */}
-      <div className="hidden md:flex max-w-7xl mx-auto px-4 sm:px-6 items-center gap-1.5 overflow-x-auto text-xs font-extrabold pb-0">
+      <div className="hidden md:flex flex-wrap max-w-7xl mx-auto px-4 sm:px-6 items-center gap-1 text-[11px] font-extrabold pb-0">
         {[
           { id: 'kyc', label: 'Vendor KYC Approvals', icon: '🛡️' },
           { id: 'dispatches', label: 'Live Operations & Map', icon: '🗺️' },
           { id: 'customers', label: 'Customer Database', icon: '👥' },
           { id: 'vendors', label: 'Vendor Roster & Fleet', icon: '🏪' },
-          { id: 'categories', label: 'Dynamic Category & Fees Manager', icon: '⚙️' },
-          { id: 'financials', label: 'Financials & Multi-Gateway', icon: '💳', badge: 'LEDGER' },
+          { id: 'categories', label: 'Category & Fees Manager', icon: '⚙️' },
+          { id: 'financials', label: 'Financials & Gateways', icon: '💳', badge: 'LEDGER' },
           { id: 'core', label: 'System Core', icon: '🖥️', badge: 'LIVE' }
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`py-2.5 px-3.5 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            className={`py-2 px-2.5 border-b-2 whitespace-nowrap transition-all flex items-center gap-1 ${
               activeTab === tab.id
                 ? 'border-violet-500 text-violet-300 bg-slate-900/80 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-white'

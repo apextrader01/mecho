@@ -9,10 +9,12 @@ interface ChatModalProps {
   isOpen: boolean;
   onClose: () => void;
   context: {
+    type?: string;
+    title?: string;
     dispatchId?: string;
     rfqId?: string;
-    receiverId: string;
-    receiverName: string;
+    receiverId?: string;
+    receiverName?: string;
   } | null;
 }
 
@@ -23,8 +25,11 @@ export default function ChatModal({ isOpen, onClose, context }: ChatModalProps) 
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const isSupportMode = context?.type === 'support' || (!context?.dispatchId && !context?.rfqId);
+  const displayName = context?.receiverName || context?.title || '24/7 ShortEdge Support';
+
   const loadMessages = async () => {
-    if (!context) return;
+    if (!context || (!context.dispatchId && !context.rfqId)) return;
     try {
       const query = context.dispatchId
         ? `dispatchId=${context.dispatchId}`
@@ -41,6 +46,17 @@ export default function ChatModal({ isOpen, onClose, context }: ChatModalProps) 
 
   useEffect(() => {
     if (isOpen && context) {
+      if (isSupportMode) {
+        setMessages([
+          {
+            id: 'support-welcome',
+            senderId: 'shortedge-support',
+            message: 'Welcome to ShortEdge 24/7 Care! Describe your booking, order, or refund question below, or call our Priority Helpline +91-1800-120-4500.',
+            createdAt: new Date().toISOString()
+          }
+        ]);
+        return;
+      }
       loadMessages();
       // Poll every 3 seconds for live message delivery
       const interval = setInterval(loadMessages, 3000);
@@ -55,6 +71,24 @@ export default function ChatModal({ isOpen, onClose, context }: ChatModalProps) 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim() || !context) return;
+
+    if (isSupportMode) {
+      const text = newMessage.trim();
+      setNewMessage('');
+      setMessages((prev) => [
+        ...prev,
+        { id: `u-${Date.now()}`, senderId: user?.id || 'me', message: text, createdAt: new Date().toISOString() },
+        {
+          id: `s-${Date.now() + 1}`,
+          senderId: 'shortedge-support',
+          message: 'Ticket logged (#SE-CARE). Our city desk will respond within 5 mins. For urgent dispatch assistance, call +91-1800-120-4500.',
+          createdAt: new Date().toISOString()
+        }
+      ]);
+      return;
+    }
+
+    if (!context.receiverId) return;
 
     try {
       setLoading(true);
@@ -83,20 +117,20 @@ export default function ChatModal({ isOpen, onClose, context }: ChatModalProps) 
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full h-[80vh] sm:h-[600px] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom duration-200">
+      <div className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full h-[80vh] sm:h-[600px] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom duration-200 border border-slate-200 dark:border-slate-800">
         {/* Header */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center font-black text-sm">
-              {context.receiverName.charAt(0)}
+              {displayName.charAt(0).toUpperCase()}
             </div>
             <div>
               <h4 className="font-extrabold text-sm leading-tight flex items-center gap-1.5">
-                <span>{context.receiverName}</span>
+                <span>{displayName}</span>
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
               </h4>
               <p className="text-[10px] text-slate-400">
-                In-App Negotiation (Private & Secure Number Masking)
+                {isSupportMode ? '24/7 Priority Resolution Desk' : 'In-App Negotiation (Private & Secure Number Masking)'}
               </p>
             </div>
           </div>

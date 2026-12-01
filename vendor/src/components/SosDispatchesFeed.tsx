@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
 import { io } from 'socket.io-client';
@@ -31,6 +31,8 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
   const { vendor, t, lang } = useVendorAuth();
   const [nearbyDispatches, setNearbyDispatches] = useState<any[]>([]);
   const [myDispatches, setMyDispatches] = useState<any[]>([]);
+  const myDispatchesRef = useRef<any[]>([]);
+  myDispatchesRef.current = myDispatches;
   const [loading, setLoading] = useState(true);
 
   // Forms State for Start OTP & Completion
@@ -80,7 +82,7 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
-          myDispatches
+          myDispatchesRef.current
             .filter((d) => ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'].includes(d.status))
             .forEach((d) => {
               socket.emit('vendor:location', {

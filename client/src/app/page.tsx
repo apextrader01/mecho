@@ -215,7 +215,7 @@ export default function HomePage() {
       setSosModal('pharmacy');
     } else if (category.slug === 'local-genie' || category.slug === 'genie-pickup-drop') {
       setSosModal('genie');
-    } else if (category.slug === 'goods-auto-booking') {
+    } else if (category.slug === 'goods-auto-booking' || category.slug === 'passenger-auto' || category.slug === 'heavy-commercial-truck') {
       setSosModal('truck');
     } else if (category.slug === 'acting-drivers') {
       setSosModal('driver');
@@ -227,9 +227,13 @@ export default function HomePage() {
       setRfqPreselectedCategory(category.slug);
       setRfqPreselectedTitle(`${category.name} - Request for Quotations`);
       setActiveTab('quotes');
-    } else if (category.slug === 'food-delivery') {
+    } else if (
+      category.slug === 'food-delivery' ||
+      category.slug === 'home-tiffin-dabba' ||
+      category.slug === 'home-bakes-cakes'
+    ) {
       setFoodModalOpen(true);
-    } else if (category.slug === 'kirana-grocery') {
+    } else if (category.slug === 'kirana-grocery' || category.slug === 'homemade-pickles-snacks') {
       setCommerceInitialSubTab('catalog');
       setTriggerSubModal(false);
       setActiveTab('commerce');
@@ -238,6 +242,8 @@ export default function HomePage() {
       setTriggerSubModal(true);
       setActiveTab('commerce');
     } else if (category.engineType?.startsWith('ENGINE_C')) {
+      setCommerceInitialSubTab('catalog');
+      setTriggerSubModal(false);
       setActiveTab('commerce');
     }
   };

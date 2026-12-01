@@ -22,12 +22,14 @@ import {
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 
 export default function KycVerificationTab() {
-  const { refreshStats } = useAdminAuth();
+  const { refreshStats, token } = useAdminAuth();
   const [vendors, setVendors] = useState<any[]>([]);
   const [filter, setFilter] = useState<string>('ALL');
   const [loading, setLoading] = useState(true);
 
   const loadVendors = async () => {
+    const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('shortedge_admin_token') : null);
+    if (!activeToken) return;
     try {
       setLoading(true);
       const query = filter !== 'ALL' ? `?kycStatus=${filter}` : '';
@@ -44,7 +46,7 @@ export default function KycVerificationTab() {
 
   useEffect(() => {
     loadVendors();
-  }, [filter]);
+  }, [filter, token]);
 
   const handleUpdateKyc = async (vendorId: string, status: string) => {
     try {
@@ -91,7 +93,7 @@ export default function KycVerificationTab() {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 text-xs font-bold overflow-x-auto pb-1 no-scrollbar w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold w-full sm:w-auto">
           {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map((st) => (
             <button
               key={st}
