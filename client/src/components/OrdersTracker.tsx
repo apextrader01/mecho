@@ -43,6 +43,13 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
   const [partnerLocations, setPartnerLocations] = useState<Record<string, { lat: number; lng: number }>>({});
 
   const loadAllData = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
+    if (!token) {
+      setDispatches([]);
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [dispRes, ordRes] = await Promise.all([
@@ -70,6 +77,8 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
 
   useEffect(() => {
     loadAllData();
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
+    if (!token) return;
     const interval = setInterval(loadAllData, 20000); // Polling sync every 20s
     const socket = io('/', { transports: ['websocket', 'polling'] });
     if (user?.id) {

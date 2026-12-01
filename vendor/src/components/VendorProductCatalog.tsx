@@ -127,7 +127,7 @@ export const POPULAR_PRESETS = [
     categorySlug: 'daily-subscriptions',
     price: 80,
     unit: '20L Can',
-    imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&auto=format&fit=crop&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=600&auto=format&fit=crop&q=80',
     description: 'Factory-sealed hygienic 20L mineral water jar delivered to your doorstep with empty can replacement.',
     dietType: 'general' as const,
     emoji: '💧'
@@ -160,7 +160,8 @@ export default function VendorProductCatalog() {
   const { vendor, t } = useVendorAuth();
 
   const [products, setProducts] = useState<VendorProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [brokenImgIds, setBrokenImgIds] = useState<Record<string, boolean>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'instock' | 'outstock'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -212,6 +213,9 @@ export default function VendorProductCatalog() {
   useEffect(() => {
     if (vendor) {
       loadProducts();
+    } else {
+      setProducts([]);
+      setLoading(false);
     }
   }, [vendor]);
 
@@ -541,7 +545,7 @@ export default function VendorProductCatalog() {
           </div>
           <span className="text-[10px] text-slate-400 font-bold">Tap any item to prefill &amp; publish</span>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {POPULAR_PRESETS.map((preset, idx) => (
             <button
               key={idx}
@@ -666,23 +670,23 @@ export default function VendorProductCatalog() {
                   <div className="flex items-start gap-3">
                     {/* Thumbnail Image */}
                     <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
-                      {p.imageUrl ? (
+                      {p.imageUrl && !brokenImgIds[p.id] ? (
                         <img
                           src={p.imageUrl}
                           alt={p.name}
                           className="w-full h-full object-cover"
-                          onError={e => {
-                            (e.target as any).style.display = 'none';
+                          onError={() => {
+                            setBrokenImgIds(prev => ({ ...prev, [p.id]: true }));
                           }}
                         />
                       ) : (
                         <span className="text-3xl">
-                          {p.category?.slug?.includes('food') || p.category?.slug?.includes('homemade')
+                          {p.category?.slug?.includes('food') || p.category?.slug?.includes('tiffin') || p.category?.slug?.includes('pickle')
                             ? '🍛'
-                            : p.category?.slug?.includes('bakery')
+                            : p.category?.slug?.includes('bake') || p.category?.slug?.includes('cake')
                             ? '🎂'
-                            : p.category?.slug?.includes('organic')
-                            ? '🥬'
+                            : p.category?.slug?.includes('sub')
+                            ? '🥛'
                             : '📦'}
                         </span>
                       )}
@@ -1015,11 +1019,21 @@ export default function VendorProductCatalog() {
                       {c.emoji} {c.name}
                     </option>
                   ))}
-                  <option value="kirana-grocery">🛒 Local Kirana & Supermarket</option>
-                  <option value="food-delivery">🍔 Restaurant Food Delivery</option>
-                  <option value="homemade-food">🍱 Authentic Homemade Food & Tiffin</option>
-                  <option value="bakery-pastry">🎂 Fresh Bakery & Custom Cakes</option>
-                  <option value="organic-farming">🥬 Organic Farming & Fresh Veggies</option>
+                  {!vendorCategories.some(c => c.id === 'kirana-grocery') && (
+                    <option value="kirana-grocery">🛒 Local Kirana &amp; Supermarket Delivery</option>
+                  )}
+                  {!vendorCategories.some(c => c.id === 'food-delivery') && (
+                    <option value="food-delivery">🍔 Restaurants &amp; Hot Food Delivery</option>
+                  )}
+                  {!vendorCategories.some(c => c.id === 'home-tiffin-dabba') && (
+                    <option value="home-tiffin-dabba">🍱 Daily Home-Cooked Tiffins &amp; Dabbas</option>
+                  )}
+                  {!vendorCategories.some(c => c.id === 'home-bakes-cakes') && (
+                    <option value="home-bakes-cakes">🎂 Custom Home Bakes &amp; Designer Cakes</option>
+                  )}
+                  {!vendorCategories.some(c => c.id === 'daily-subscriptions') && (
+                    <option value="daily-subscriptions">🥛 Daily Water (20L Can) &amp; Milk</option>
+                  )}
                 </select>
               </div>
 

@@ -89,6 +89,13 @@ export default function QuotesHub({
   }, [targetCategorySlug, targetCategoryTitle, onClearTargetCategory]);
 
   const loadRfqs = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
+    if (!token) {
+      setRfqs([]);
+      setSelectedRfq(null);
+      setLoading(false);
+      return;
+    }
     try {
       const res = await apiRequest('/quotes/my-rfqs');
       if (res.success && res.rfqs) {
@@ -117,7 +124,7 @@ export default function QuotesHub({
 
   useEffect(() => {
     loadRfqs();
-  }, []);
+  }, [user?.id]);
 
   const handleCreateRfq = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -484,7 +491,7 @@ export default function QuotesHub({
                     <div>
                       <p className="font-black text-sm text-slate-800">Your RFQ is broadcasting to nearby verified contractors</p>
                       <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                        Licensed contractors in Indiranagar are inspecting your specifications. Quotes with itemized materials and labor will appear here shortly.
+                        Licensed contractors in {userCoords?.area || userCoords?.city || 'your area'} are inspecting your specifications. Quotes with itemized materials and labor will appear here shortly.
                       </p>
                     </div>
                   </div>
@@ -1025,16 +1032,18 @@ export default function QuotesHub({
                 <h3 className="font-black text-lg text-slate-900">
                   Post Request for Quotation (RFQ)
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Broadcast specifications to verified contractors in Indiranagar.
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Broadcast specifications to verified contractors in {userCoords?.area || userCoords?.city || 'your area'}.
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close"
                 onClick={() => {
                   setShowCreateModal(false);
                   if (onClearTargetCategory) onClearTargetCategory();
                 }}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-700"
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>

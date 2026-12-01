@@ -6,6 +6,30 @@ import { Role, KycStatus } from '../types';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { LedgerService } from '../services/ledger.service';
 
+function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith('91')) return `+${digits}`;
+  return raw.trim();
+}
+
+function buildPhoneVariants(raw: string): string[] {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/[^0-9]/g, '');
+  const variants = new Set<string>([trimmed]);
+  if (digits.length === 10) {
+    variants.add(digits);
+    variants.add(`+91${digits}`);
+    variants.add(`91${digits}`);
+  } else if (digits.length === 12 && digits.startsWith('91')) {
+    const ten = digits.slice(2);
+    variants.add(ten);
+    variants.add(`+91${ten}`);
+    variants.add(digits);
+  }
+  return Array.from(variants);
+}
+
 export async function register(req: Request, res: Response) {
   try {
     const {
@@ -37,10 +61,13 @@ export async function register(req: Request, res: Response) {
       });
     }
 
+    const normalizedPhone = normalizeIndianPhone(phone);
+    const phoneVariants = buildPhoneVariants(phone);
+
     const existingUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { phone },
+          ...phoneVariants.map((p) => ({ phone: p })),
           ...(email ? [{ email }] : [])
         ]
       }
@@ -59,7 +86,7 @@ export async function register(req: Request, res: Response) {
     const user = await prisma.user.create({
       data: {
         name,
-        phone,
+        phone: normalizedPhone,
         email,
         passwordHash,
         role: assignedRole,
@@ -135,11 +162,12 @@ export async function login(req: Request, res: Response) {
       });
     }
 
+    const idVariants = buildPhoneVariants(identifier);
     const user = await prisma.user.findFirst({
       where: {
         OR: [
-          { phone: identifier },
-          { email: identifier }
+          ...idVariants.map((p) => ({ phone: p })),
+          { email: identifier.trim() }
         ]
       },
       include: {
@@ -238,13 +266,13 @@ export async function sendOtp(req: Request, res: Response) {
 
 export async function verifyOtp(req: Request, res: Response) {
   try {
-    const { phone, otp, name } = req.body;
+    const { phone, otp, name, portal } = req.body;
     if (!phone || !otp) {
       return res.status(400).json({ success: false, error: 'Phone and OTP are required' });
     }
 
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
-    const normalizedPhone = cleanPhone.length === 10 ? `+91${cleanPhone}` : cleanPhone.startsWith('91') ? `+${cleanPhone}` : phone;
+    const normalizedPhone = normalizeIndianPhone(phone);
+    const phoneVariants = buildPhoneVariants(phone);
 
     const stored = otpStore[normalizedPhone];
     const isValid = otp === '1234' || (stored && stored.otp === otp && stored.expiresAt > Date.now());
@@ -253,9 +281,28 @@ export async function verifyOtp(req: Request, res: Response) {
       return res.status(400).json({ success: false, error: 'Invalid or expired OTP' });
     }
 
-    let user = await prisma.user.findFirst({
-      where: { phone: normalizedPhone }
+    const matchedUsers = await prisma.user.findMany({
+      where: {
+        OR: phoneVariants.map((p) => ({ phone: p }))
+      },
+      include: {
+        vendorProfile: true
+      }
     });
+
+    let user =
+      portal === 'VENDOR'
+        ? matchedUsers.find((u) => u.role === Role.VENDOR && u.vendorProfile) || matchedUsers[0]
+        : matchedUsers.find((u) => u.role === Role.USER) || matchedUsers[0];
+
+    if (portal === 'VENDOR') {
+      if (!user || user.role !== Role.VENDOR || !user.vendorProfile) {
+        return res.status(400).json({
+          success: false,
+          error: 'No Partner account found for this number. Please tap "Join as Partner" to register your shop or service.'
+        });
+      }
+    }
 
     let isNewUser = false;
     if (!user) {
@@ -269,6 +316,9 @@ export async function verifyOtp(req: Request, res: Response) {
           passwordHash: defaultHash,
           role: Role.USER,
           preferredLang: 'en'
+        },
+        include: {
+          vendorProfile: true
         }
       });
     }
@@ -282,7 +332,7 @@ export async function verifyOtp(req: Request, res: Response) {
       email: user.email
     });
 
-    const wallet = await LedgerService.getOrCreateWallet(user.id, 'CUSTOMER');
+    const wallet = await LedgerService.getOrCreateWallet(user.id, user.role === Role.VENDOR ? 'VENDOR' : 'CUSTOMER');
 
     return res.json({
       success: true,
@@ -297,7 +347,8 @@ export async function verifyOtp(req: Request, res: Response) {
         role: user.role,
         preferredLang: user.preferredLang,
         avatarUrl: user.avatarUrl,
-        walletBalance: wallet.balance
+        walletBalance: wallet.balance,
+        vendorProfile: user.vendorProfile || undefined
       }
     });
   } catch (error: any) {

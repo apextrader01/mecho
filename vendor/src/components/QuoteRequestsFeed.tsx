@@ -35,6 +35,12 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
   const [submitting, setSubmitting] = useState(false);
 
   const loadRfqs = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) {
+      setRfqs([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await vendorApiRequest('/quotes/vendor-inbox');
@@ -89,10 +95,10 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
+          <h3 className="font-extrabold text-base text-slate-900 dark:text-white tracking-tight">
             Quotation Requests (RFQs) in your Category ({rfqs.length})
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Submit competitive, itemized quotes to win house painting, renovation, and vehicle servicing contracts
           </p>
         </div>
@@ -101,12 +107,14 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
       {loading ? (
         <div className="space-y-3">
           {[1, 2].map(i => (
-            <div key={i} className="h-32 bg-slate-100 rounded-2xl animate-pulse"></div>
+            <div key={i} className="h-32 bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse"></div>
           ))}
         </div>
       ) : rfqs.length === 0 ? (
-        <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-          No new RFQs broadcasted in your categories at this time.
+        <div className="p-8 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+          {vendor
+            ? 'No new RFQs broadcasted in your categories at this time.'
+            : 'Sign in as a Partner to view and bid on live customer RFQ requests in your area.'}
         </div>
       ) : (
         <div className="space-y-4">

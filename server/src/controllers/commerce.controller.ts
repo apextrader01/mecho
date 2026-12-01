@@ -267,7 +267,8 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
       if (userLat && userLng && v.latitude && v.longitude) {
         distanceKm = parseFloat(calculateDistanceKm(userLat, userLng, v.latitude, v.longitude).toFixed(1));
       }
-      const estTimeMinutes = Math.max(15, Math.round(15 + distanceKm * 3));
+      const isOutOfZone = distanceKm > 50;
+      const estTimeMinutes = isOutOfZone ? 30 : Math.max(15, Math.round(15 + distanceKm * 3));
 
       return {
         id: v.id,
@@ -278,7 +279,8 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
         rating: v.rating || 4.7,
         reviewCount: v.reviewCount || 150,
         distanceKm,
-        deliveryTime: `${estTimeMinutes}-${estTimeMinutes + 10} mins`,
+        isOutOfZone,
+        deliveryTime: isOutOfZone ? `Partner Hub • ${v.city}` : `${estTimeMinutes}-${estTimeMinutes + 10} mins`,
         latitude: v.latitude,
         longitude: v.longitude,
         phone: v.user?.phone,
@@ -305,6 +307,8 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
         })
       };
     });
+
+    restaurants.sort((a, b) => a.distanceKm - b.distanceKm);
 
     return res.json({ success: true, restaurants });
   } catch (error: any) {

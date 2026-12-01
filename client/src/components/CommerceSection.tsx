@@ -51,16 +51,24 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
   const loadCommerceData = async () => {
     try {
-      const [prodsRes, subsRes] = await Promise.all([
-        apiRequest('/commerce/products'),
-        apiRequest('/commerce/subscriptions/my')
-      ]);
+      const prodsRes = await apiRequest('/commerce/products');
+      if (prodsRes.success) {
+        setProducts(prodsRes.products || []);
+        if (prodsRes.products?.length > 0 && !subProductId) {
+          setSubProductId(prodsRes.products[0].id);
+        }
+      }
 
-      if (prodsRes.success) setProducts(prodsRes.products);
-      if (subsRes.success) setSubscriptions(subsRes.subscriptions);
-
-      if (prodsRes.products?.length > 0 && !subProductId) {
-        setSubProductId(prodsRes.products[0].id);
+      const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
+      if (token) {
+        try {
+          const subsRes = await apiRequest('/commerce/subscriptions/my');
+          if (subsRes.success) setSubscriptions(subsRes.subscriptions || []);
+        } catch (subErr) {
+          console.warn('Subscriptions load skipped:', subErr);
+        }
+      } else {
+        setSubscriptions([]);
       }
     } catch (err) {
       console.error('Error fetching commerce data:', err);
@@ -71,7 +79,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
   useEffect(() => {
     loadCommerceData();
-  }, []);
+  }, [user?.id]);
 
   const addToCart = (prodId: string) => {
     setCart(prev => ({ ...prev, [prodId]: (prev[prodId] || 0) + 1 }));
@@ -210,13 +218,13 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       </div>
 
       {/* Toggle View */}
-      <div className="flex items-center gap-2 mb-6 border-b border-slate-200 pb-3">
+      <div className="flex items-center gap-2 mb-6 border-b border-slate-200 dark:border-slate-800 pb-3">
         <button
           onClick={() => setActiveSubTab('subscriptions')}
           className={`pb-1 text-sm font-extrabold flex items-center gap-1.5 border-b-2 transition-all ${
             activeSubTab === 'subscriptions'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
+              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <CalendarDays className="w-4 h-4" />
@@ -226,12 +234,12 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
           onClick={() => setActiveSubTab('catalog')}
           className={`pb-1 text-sm font-extrabold flex items-center gap-1.5 border-b-2 transition-all ${
             activeSubTab === 'catalog'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
+              ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <ShoppingBag className="w-4 h-4" />
-          <span>Kirana Catalog & Cart ({Object.keys(cart).length})</span>
+          <span>Kirana Catalog &amp; Cart ({Object.keys(cart).length})</span>
         </button>
       </div>
 
@@ -239,9 +247,11 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       {activeSubTab === 'subscriptions' && (
         <div className="space-y-4">
           {subscriptions.length === 0 ? (
-            <div className="p-10 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
-              <CalendarDays className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              No active subscriptions. Tap "Subscribe Daily" to automate your morning 20L water cans or fresh milk!
+            <div className="p-10 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+              <CalendarDays className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+              {user
+                ? 'No active subscriptions. Tap "Subscribe Now" to automate your morning 20L water cans or fresh milk!'
+                : 'Browse our Kirana & Daily Subscriptions catalog or sign in to manage your automated morning deliveries.'}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -252,7 +262,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                 return (
                   <div
                     key={sub.id}
-                    className="p-5 rounded-3xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between"
+                    className="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between mb-3">
@@ -363,23 +373,24 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
             {products.map((prod) => (
               <div
                 key={prod.id}
-                className="bg-white rounded-3xl border border-slate-200/90 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
+                className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
               >
                 <div className="flex gap-3">
                   {prod.imageUrl ? (
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 relative shadow-xs">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 relative shadow-xs">
                       <img
                         src={prod.imageUrl}
                         alt={prod.name}
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/95 backdrop-blur-xs text-[9px] font-black text-emerald-800 shadow-xs border border-emerald-200 flex items-center gap-0.5">
-                        <Clock className="w-2.5 h-2.5 text-emerald-600" />
+                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/95 dark:bg-slate-900/90 backdrop-blur-xs text-[9px] font-black text-emerald-800 dark:text-emerald-300 shadow-xs border border-emerald-200 dark:border-emerald-800 flex items-center gap-0.5">
+                        <Clock className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
                         12m
                       </span>
                     </div>
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-black text-2xl shrink-0 border border-orange-100">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 flex items-center justify-center font-black text-2xl shrink-0 border border-orange-100 dark:border-orange-900">
                       🛍️
                     </div>
                   )}
@@ -387,22 +398,22 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
                       <span className="truncate max-w-[110px] text-[11px] font-semibold">{prod.category?.name}</span>
-                      <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full text-[10px] border border-emerald-200">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full text-[10px] border border-emerald-200 dark:border-emerald-800">
                         In Stock
                       </span>
                     </div>
-                    <h4 className="font-black text-xs sm:text-sm text-slate-900 group-hover:text-orange-600 transition-colors leading-snug line-clamp-2">
+                    <h4 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors leading-snug line-clamp-2">
                       {lang === 'hi' ? prod.nameHi || prod.name : prod.name}
                     </h4>
-                    <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                       {prod.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <div>
-                    <span className="font-black text-sm sm:text-base text-slate-900">₹{prod.price}</span>
+                    <span className="font-black text-sm sm:text-base text-slate-900 dark:text-white">₹{prod.price}</span>
                     <span className="text-[11px] text-slate-400 font-semibold"> / {prod.unit}</span>
                   </div>
 
@@ -535,36 +546,40 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       {showSubModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col">
-            <h3 className="font-extrabold text-lg text-slate-900 mb-1">
+            <h3 className="font-extrabold text-lg text-slate-900 dark:text-white mb-1">
               Start Daily Morning Subscription
             </h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Get factory-sealed 20L mineral water cans and fresh dairy milk delivered before 8:00 AM.
             </p>
 
             <form onSubmit={handleCreateSubscription} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Select Product</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Select Product</label>
                 <select
                   value={subProductId}
                   onChange={(e) => setSubProductId(e.target.value)}
-                  className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  {products.map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} (₹{p.price} / {p.unit})
-                    </option>
-                  ))}
+                  {products.length === 0 ? (
+                    <option value="">Loading products...</option>
+                  ) : (
+                    products.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} (₹{p.price} / {p.unit})
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Frequency</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Frequency</label>
                   <select
                     value={frequency}
                     onChange={(e) => setFrequency(e.target.value)}
-                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200"
+                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                   >
                     <option value="DAILY">Daily (Every Day)</option>
                     <option value="ALTERNATE_DAYS">Alternate Days</option>
@@ -573,20 +588,20 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Quantity</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Quantity</label>
                   <input
                     type="number"
                     min="1"
                     max="10"
                     value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value))}
-                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200"
+                    onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Time Slot</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Time Slot</label>
                 <div className="grid grid-cols-2 gap-2">
                   {['06:00 AM - 08:00 AM', '06:00 PM - 08:00 PM'].map((slot) => (
                     <button
@@ -596,7 +611,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                       className={`py-2 px-3 rounded-xl text-xs font-bold border text-center transition-all ${
                         timeSlot === slot
                           ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                     >
                       {slot}
@@ -609,7 +624,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                 <button
                   type="button"
                   onClick={() => setShowSubModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>

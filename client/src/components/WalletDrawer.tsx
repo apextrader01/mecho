@@ -285,7 +285,7 @@ export default function WalletDrawer({ isOpen, onClose }: WalletDrawerProps) {
             )}
 
             {/* Wallet Balance Hero Card */}
-            <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-orange-950 text-white rounded-3xl p-6 border border-slate-800 shadow-xl relative overflow-hidden">
+            <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-orange-950 text-white rounded-3xl p-6 border border-slate-800 shadow-xl relative overflow-hidden">
               <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl pointer-events-none" />
               <div className="flex justify-between items-start mb-2">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">

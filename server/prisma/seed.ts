@@ -381,7 +381,7 @@ async function main() {
       description: 'Factory sealed hygienic 20L mineral water jar delivered to your doorstep.',
       price: 80.0,
       unit: '20L Can',
-      imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&auto=format&fit=crop&q=80',
+      imageUrl: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=600&auto=format&fit=crop&q=80',
       inStock: true
     }
   });
@@ -655,7 +655,7 @@ async function main() {
         description: 'Crispy golden french fries dusted with spicy peri peri mix and smothered in warm melted cheese. (Veg)',
         price: 99.0,
         unit: 'Large Tub',
-        imageUrl: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80',
+        imageUrl: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&auto=format&fit=crop&q=80',
         inStock: true
       }
     ]

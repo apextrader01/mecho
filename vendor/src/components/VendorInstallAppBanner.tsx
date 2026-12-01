@@ -105,23 +105,25 @@ export default function VendorInstallAppBanner() {
                 VendorDeviceSensorService.playSirenAlert();
                 VendorDeviceSensorService.triggerVibration();
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-bold transition-all text-[11px]"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-bold transition-all text-[11px] whitespace-nowrap shrink-0"
               title="Test Siren"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>Siren Active (Test 🔊)</span>
             </button>
           )}
 
           <button
             onClick={handleInstallClick}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0"
           >
             <Smartphone className="w-3.5 h-3.5 text-sky-400" />
             <span>Install Partner App</span>
           </button>
 
           <button
+            type="button"
+            aria-label="Dismiss"
             onClick={() => {
               setShowBanner(false);
               try { localStorage.setItem('shortedge_hide_partner_banner', 'true'); } catch (e) {}

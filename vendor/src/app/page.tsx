@@ -251,15 +251,16 @@ export default function VendorHomePage() {
       </main>
 
       {/* Real Mobile App Partner Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-1 sm:px-4 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full">
         <button
           onClick={() => setActiveTab('dispatches')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
             activeTab === 'dispatches' ? 'text-red-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">🚨</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.sosFeedTab || 'SOS Feed'}</span>
+          <span className="text-lg sm:text-xl">🚨</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap sm:hidden">SOS</span>
+          <span className="text-[11px] tracking-tight whitespace-nowrap hidden sm:inline">{t.sosFeedTab || 'SOS Feed'}</span>
         </button>
 
         <button
@@ -268,8 +269,8 @@ export default function VendorHomePage() {
             activeTab === 'quotes' ? 'text-sky-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">📋</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.rfqsTab || 'RFQs'}</span>
+          <span className="text-lg sm:text-xl">📋</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap">{t.rfqsTab || 'RFQs'}</span>
         </button>
 
         <button
@@ -278,8 +279,9 @@ export default function VendorHomePage() {
             activeTab === 'catalog' ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">🍔</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Products &amp; Menu</span>
+          <span className="text-lg sm:text-xl">🍔</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap sm:hidden">Menu</span>
+          <span className="text-[11px] tracking-tight whitespace-nowrap hidden sm:inline">Products &amp; Menu</span>
         </button>
 
         <button
@@ -288,8 +290,9 @@ export default function VendorHomePage() {
             activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">📦</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">Orders &amp; Subs</span>
+          <span className="text-lg sm:text-xl">📦</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap sm:hidden">Orders</span>
+          <span className="text-[11px] tracking-tight whitespace-nowrap hidden sm:inline">Orders &amp; Subs</span>
         </button>
 
         <button
@@ -298,8 +301,19 @@ export default function VendorHomePage() {
             activeTab === 'earnings' ? 'text-amber-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
           }`}
         >
-          <span className="text-xl">💰</span>
-          <span className="text-[11px] tracking-tight truncate max-w-[70px]">{t.earningsTab || 'Earnings'}</span>
+          <span className="text-lg sm:text-xl">💰</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap sm:hidden">Wallet</span>
+          <span className="text-[11px] tracking-tight whitespace-nowrap hidden sm:inline">{t.earningsTab || 'Earnings'}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
+            activeTab === 'profile' ? 'text-sky-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+          }`}
+        >
+          <span className="text-lg sm:text-xl">⚙️</span>
+          <span className="text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap">{t.shopTab || 'Profile'}</span>
         </button>
       </nav>
 

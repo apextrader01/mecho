@@ -139,7 +139,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
         body: JSON.stringify({
           vendorId: restaurantId,
           items: formattedItems,
-          deliveryAddress: userCoords?.address || 'Indiranagar, Bangalore',
+          deliveryAddress: userCoords?.address || 'Current Location',
           deliveryLat: userCoords?.lat || 12.9716,
           deliveryLng: userCoords?.lng || 77.5946,
           paymentMode
@@ -209,12 +209,14 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
               </div>
               <p className="text-xs text-orange-100 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                <span>25-30 Min Delivery • Kitchen Ready & Local Genie Runner</span>
+                <span>Freshly Prepared • Local Kitchens &amp; Live Runner</span>
               </p>
             </div>
           </div>
 
           <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
             className="p-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors"
           >
@@ -289,7 +291,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                     />
                   </div>
 
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {[
                       { id: 'ALL', label: 'All Cuisines' },
                       { id: 'Biryani', label: '🍗 Biryani & Tandoor' },
@@ -377,7 +379,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                               <span>•</span>
                               <span className="flex items-center gap-1">
                                 <MapPin className="w-3 h-3" />
-                                <span>{r.distanceKm} km</span>
+                                <span>{r.isOutOfZone ? r.city : `${r.distanceKm} km`}</span>
                               </span>
                               <span>•</span>
                               <span>{r.products.length} Dishes</span>
@@ -475,14 +477,19 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                                 alt={prod.name}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
-                                  (e.target as any).style.display = 'none';
+                                  const el = e.currentTarget as HTMLImageElement;
+                                  el.style.display = 'none';
+                                  const sibling = el.nextElementSibling as HTMLElement | null;
+                                  if (sibling) sibling.style.display = 'flex';
                                 }}
                               />
-                            ) : (
-                              <span className="text-3xl">
-                                {prod.isNonVeg ? '🍗' : prod.name?.toLowerCase().includes('biryani') ? '🍛' : prod.name?.toLowerCase().includes('dosa') ? '🥞' : prod.name?.toLowerCase().includes('burger') ? '🍔' : '🍲'}
-                              </span>
-                            )}
+                            ) : null}
+                            <span
+                              style={{ display: prod.imageUrl ? 'none' : 'flex' }}
+                              className="text-3xl items-center justify-center"
+                            >
+                              {prod.isNonVeg ? '🍗' : prod.name?.toLowerCase().includes('biryani') ? '🍛' : prod.name?.toLowerCase().includes('dosa') ? '🥞' : prod.name?.toLowerCase().includes('burger') ? '🍔' : '🍲'}
+                            </span>
                           </div>
 
                           {/* Add to Cart Stepper Button Overlapping Photo */}
@@ -538,7 +545,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                     <span className="text-[10px] font-bold text-orange-600">📍 Live GPS Pin</span>
                   </div>
                   <p className="font-medium text-slate-800 dark:text-slate-200">
-                    {userCoords?.address || 'Indiranagar, Bangalore'}
+                    {userCoords?.address || 'Current Location'}
                   </p>
                 </div>
 

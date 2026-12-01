@@ -407,37 +407,37 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+                <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between text-amber-500 font-bold text-xs">
                     <span>⭐⭐⭐⭐⭐</span>
                     <span className="text-slate-400 text-[10px]">100ft Road</span>
                   </div>
-                  <p className="text-slate-600 text-[11px] leading-relaxed italic">
+                  <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed italic">
                     &ldquo;My car stalled near the flyover at 11 PM. Sharma Roadside runner reached in 12 minutes with 3L petrol. Truly a lifesaver!&rdquo;
                   </p>
-                  <span className="font-bold text-slate-900 block text-[11px]">— Rahul S., Honda City Owner</span>
+                  <span className="font-bold text-slate-900 dark:text-white block text-[11px]">— Rahul S., Honda City Owner</span>
                 </div>
 
-                <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+                <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between text-amber-500 font-bold text-xs">
                     <span>⭐⭐⭐⭐⭐</span>
                     <span className="text-slate-400 text-[10px]">CMH Road</span>
                   </div>
-                  <p className="text-slate-600 text-[11px] leading-relaxed italic">
+                  <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed italic">
                     &ldquo;Posted my 3BHK painting requirement and got 2 competitive quotes. Saved ₹5,000 using the escrow rate comparison matrix.&rdquo;
                   </p>
-                  <span className="font-bold text-slate-900 block text-[11px]">— Priya I., Homeowner</span>
+                  <span className="font-bold text-slate-900 dark:text-white block text-[11px]">— Priya I., Homeowner</span>
                 </div>
 
-                <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+                <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between text-amber-500 font-bold text-xs">
                     <span>⭐⭐⭐⭐⭐</span>
                     <span className="text-slate-400 text-[10px]">Koramangala</span>
                   </div>
-                  <p className="text-slate-600 text-[11px] leading-relaxed italic">
+                  <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed italic">
                     &ldquo;Daily 20L Bisleri water can arrives at 6:30 AM before I wake up. Paused it for 4 days during my Goa trip with zero hassle.&rdquo;
                   </p>
-                  <span className="font-bold text-slate-900 block text-[11px]">— Karthik M., Daily Subscriber</span>
+                  <span className="font-bold text-slate-900 dark:text-white block text-[11px]">— Karthik M., Daily Subscriber</span>
                 </div>
               </div>
             </div>

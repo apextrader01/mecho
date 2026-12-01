@@ -28,7 +28,7 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
   const [selectedCity, setSelectedCity] = useState<CityHub>(() =>
     findCityByName(userCoords?.city || 'Bangalore')
   );
-  const [selectedArea, setSelectedArea] = useState<string>(userCoords?.area || 'Indiranagar');
+  const [selectedArea, setSelectedArea] = useState<string>(userCoords?.area || 'Current Area');
   const [areaSearch, setAreaSearch] = useState('');
   const [landmark, setLandmark] = useState('');
   const [locating, setLocating] = useState(false);
@@ -42,15 +42,18 @@ export default function CustomerOnboardingModal({ isOpen, onComplete }: Customer
   );
 
   const handleFinish = () => {
+    const useGps = detectedLoc && detectedLoc.area === selectedArea;
     const fullAddress = landmark.trim()
       ? `${landmark.trim()}, ${selectedArea}, ${selectedCity.name}`
+      : useGps
+      ? detectedLoc.address
       : `${selectedArea}, ${selectedCity.name}`;
 
     setUserCoords({
-      lat: selectedCity.lat,
-      lng: selectedCity.lng,
+      lat: useGps ? detectedLoc.lat : selectedCity.lat,
+      lng: useGps ? detectedLoc.lng : selectedCity.lng,
       address: fullAddress,
-      city: selectedCity.name,
+      city: useGps ? detectedLoc.city : selectedCity.name,
       area: selectedArea
     });
     onComplete();

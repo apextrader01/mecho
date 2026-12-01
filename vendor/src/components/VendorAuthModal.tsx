@@ -62,7 +62,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regCity, setRegCity] = useState('Bangalore');
-  const [regAddress, setRegAddress] = useState('Indiranagar, Bangalore');
+  const [regAddress, setRegAddress] = useState('');
   const [regRadius, setRegRadius] = useState(15);
 
   // Step 2: Multi-Service Selection
@@ -297,6 +297,8 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
           </div>
 
           <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
           >

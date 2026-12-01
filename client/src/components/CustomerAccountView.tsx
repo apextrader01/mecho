@@ -117,7 +117,7 @@ export default function CustomerAccountView({
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-12 animate-in fade-in duration-150">
       {/* 1. Header Profile Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-slate-800">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-slate-800">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {user ? (
@@ -217,7 +217,7 @@ export default function CustomerAccountView({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         <button
           onClick={() => onNavigateTab('orders')}
-          className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
         >
           <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center text-lg mb-2">
             📦
@@ -234,7 +234,7 @@ export default function CustomerAccountView({
 
         <button
           onClick={() => onNavigateTab('quotes')}
-          className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
         >
           <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg mb-2">
             📋
@@ -251,7 +251,7 @@ export default function CustomerAccountView({
 
         <button
           onClick={() => onNavigateTab('commerce')}
-          className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
         >
           <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg mb-2">
             🥛
@@ -270,7 +270,7 @@ export default function CustomerAccountView({
           onClick={() => {
             if (onOpenChat) onOpenChat();
           }}
-          className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500 text-left transition-all shadow-xs flex flex-col justify-between group active:scale-95"
         >
           <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg mb-2">
             💬

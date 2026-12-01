@@ -78,7 +78,7 @@ export default function VendorHeader({
               title="View & Edit Partner Profile"
             >
               <MapPin className="w-3 h-3 text-sky-400 shrink-0" />
-              <span className="truncate">{vendor?.address || vendor?.city || 'Detecting Area...'}</span>
+              <span className="truncate">{vendor?.address || vendor?.city || 'Partner Network • Login'}</span>
               <ChevronDown className="w-2.5 h-2.5 text-slate-500 shrink-0" />
             </button>
           </div>
@@ -86,8 +86,8 @@ export default function VendorHeader({
 
         {/* Right: Controls & Toggles */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Light / Dark Mode & Font Scale Widget (Hidden on mobile header, available in Profile tab) */}
-          <div className="hidden sm:flex items-center">
+          {/* Light / Dark Mode & Font Scale Widget */}
+          <div className="flex items-center">
             <ThemeAndFontToggle />
           </div>
 

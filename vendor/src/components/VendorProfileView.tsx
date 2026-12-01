@@ -84,6 +84,28 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
   const [submittingKyc, setSubmittingKyc] = useState(false);
   const [kycMsg, setKycMsg] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (vendor) {
+      setBusinessName(vendor.businessName || '');
+      setCity(vendor.city || 'Bangalore');
+      setAddress(vendor.address || '');
+      setServiceRadiusKm(vendor.serviceRadiusKm || 15);
+      setDayRunnerFee(vendor.dayRunnerFee || 150);
+      setNightRunnerFee(vendor.nightRunnerFee || 250);
+      setInstagramUrl(vendor.instagramUrl || '');
+      setYoutubeUrl(vendor.youtubeUrl || '');
+      setFacebookUrl(vendor.facebookUrl || '');
+      setWebsiteUrl(vendor.websiteUrl || '');
+      setIdProofNumber(vendor.idProofNumber || '');
+      setKycDocumentUrl(vendor.kycDocumentUrl || '');
+      setSelectedCategories(
+        vendor.categories
+          ? vendor.categories.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : []
+      );
+    }
+  }, [vendor]);
+
   const toggleCategory = (slug: string) => {
     setSelectedCategories(prev =>
       prev.includes(slug) ? prev.filter(id => id !== slug) : [...prev, slug]
@@ -128,7 +150,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
       businessName,
       city,
       address,
-      categories: selectedCategories.join(', '),
+      categories: selectedCategories.join(','),
       serviceRadiusKm: Number(serviceRadiusKm),
       dayRunnerFee: Number(dayRunnerFee),
       nightRunnerFee: Number(nightRunnerFee),
@@ -194,7 +216,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-16 animate-in fade-in duration-150">
       {/* 1. Partner Header Banner (Zomato Partner Style) */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-800 relative overflow-hidden text-white">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-800 relative overflow-hidden text-white">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -207,7 +229,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
                 <h2 className="font-black text-xl text-white tracking-tight">
                   {vendor.businessName}
                 </h2>
-                {vendor.kycStatus === 'VERIFIED' ? (
+                {vendor.kycStatus === 'APPROVED' || vendor.kycStatus === 'VERIFIED' ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" />
                     Verified Partner
@@ -414,7 +436,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
           {onNavigateTab && (
             <button
               type="button"
-              onClick={() => onNavigateTab('subscriptions')}
+              onClick={() => onNavigateTab('catalog')}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-black shrink-0 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-md shadow-orange-500/20"
             >
               <span>Manage Products &amp; Menu</span>

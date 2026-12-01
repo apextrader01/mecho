@@ -74,7 +74,7 @@ interface VendorContextType {
   logout: () => void;
   toggleOnline: (isOnline: boolean) => Promise<void>;
   toggleEmergency247: (is24x7Emergency: boolean) => Promise<void>;
-  refreshProfile: () => Promise<void>;
+  refreshProfile: () => Promise<VendorProfile | null>;
 }
 
 const VendorAuthContext = createContext<VendorContextType | undefined>(undefined);
@@ -98,14 +98,17 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
     }
   };
 
-  const refreshProfile = async () => {
+  const refreshProfile = async (): Promise<VendorProfile | null> => {
     try {
       const res = await vendorApiRequest('/vendor/profile');
       if (res.success && res.vendor) {
         setVendor(res.vendor);
+        return res.vendor;
       }
+      return null;
     } catch (err) {
       console.warn('Failed to refresh vendor profile:', err);
+      return null;
     }
   };
 
@@ -117,8 +120,18 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
       });
 
       if (res.success && res.token && res.user) {
+        if (res.user.role !== 'VENDOR' && !res.user.vendorProfile) {
+          return {
+            success: false,
+            error: 'This account is a Customer account. Please tap "Join as Partner" to create a Partner shop.'
+          };
+        }
         saveVendorSession(res.token);
-        await refreshProfile();
+        const prof = await refreshProfile();
+        if (!prof) {
+          logout();
+          return { success: false, error: 'Partner profile not found for this account.' };
+        }
         return { success: true };
       }
       return { success: false, error: res.error || 'Login failed' };
@@ -167,12 +180,19 @@ export function VendorAuthProvider({ children }: { children: React.ReactNode }) 
     try {
       const res = await vendorApiRequest('/auth/verify-otp', {
         method: 'POST',
-        body: JSON.stringify({ phone, otp, name: businessName })
+        body: JSON.stringify({ phone, otp, name: businessName, portal: 'VENDOR' })
       });
 
       if (res.success && res.token) {
         saveVendorSession(res.token);
-        await refreshProfile();
+        const prof = await refreshProfile();
+        if (!prof) {
+          logout();
+          return {
+            success: false,
+            error: 'No Partner account found for this number. Please tap "Join as Partner" to register.'
+          };
+        }
         return { success: true };
       }
       return { success: false, error: res.error || 'Invalid OTP' };

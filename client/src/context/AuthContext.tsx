@@ -61,11 +61,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const savedLoc = localStorage.getItem('shortedge_location_v1');
       if (savedLoc) {
         try {
-          setUserCoordsState(JSON.parse(savedLoc));
+          const parsed = JSON.parse(savedLoc);
+          if (parsed && parsed.address) {
+            setUserCoordsState(parsed);
+            return; // Respect user's saved or previously detected location instead of overwriting on reload
+          }
         } catch {}
       }
 
-      // Proactively detect real device GPS location with Nominatim reverse-geocoding
+      // Proactively detect real device GPS location on first visit
       detectDeviceLocation()
         .then((loc) => {
           if (loc && loc.address) {

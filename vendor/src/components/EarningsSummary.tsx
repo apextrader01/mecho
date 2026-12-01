@@ -29,6 +29,13 @@ export default function EarningsSummary() {
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadVendorWallet = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) {
+      setWallet(null);
+      setTransactions([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await vendorApiRequest('/wallet/vendor');
@@ -93,7 +100,7 @@ export default function EarningsSummary() {
       )}
 
       {/* Hero Vendor Wallet Balance & Instant Payout Card */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-orange-950 text-white rounded-3xl p-6 border border-slate-800 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-orange-950 text-white rounded-3xl p-6 border border-slate-800 shadow-xl relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
@@ -201,7 +208,7 @@ export default function EarningsSummary() {
               return (
                 <div
                   key={txn.id}
-                  className="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/90 hover:bg-slate-850 transition-colors flex items-center justify-between text-xs shadow-sm"
+                  className="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/90 hover:bg-slate-800 transition-colors flex items-center justify-between text-xs shadow-sm"
                 >
                   <div className="flex items-center gap-3">
                     <div

@@ -40,6 +40,13 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
   const [receiptFiles, setReceiptFiles] = useState<Record<string, File | null>>({});
 
   const loadDispatches = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) {
+      setNearbyDispatches([]);
+      setMyDispatches([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [nearbyRes, myRes] = await Promise.all([
@@ -58,6 +65,8 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
   useEffect(() => {
     loadDispatches();
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) return;
     const interval = setInterval(loadDispatches, 25000);
     const socket = io('/', { transports: ['websocket', 'polling'] });
     socket.emit('join:vendors_broadcast');
@@ -290,23 +299,25 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-red-100 text-red-600">
+            <span className="p-2 rounded-xl bg-red-100 dark:bg-red-950/70 text-red-600 dark:text-red-400">
               <ShieldAlert className="w-5 h-5 animate-bounce" />
             </span>
             <div>
-              <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
+              <h3 className="font-extrabold text-base text-slate-900 dark:text-white tracking-tight">
                 Live Open SOS Dispatches ({nearbyDispatches.length})
               </h3>
-              <p className="text-xs text-slate-500">
-                Incoming broadcast requests within your {vendor?.serviceRadiusKm} km coverage
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Incoming broadcast requests within your {vendor?.serviceRadiusKm || 15} km coverage
               </p>
             </div>
           </div>
         </div>
 
         {nearbyDispatches.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-            No pending SOS requests in your area right now. Keep &quot;Online 24/7&quot; toggle ON to receive emergency requests!
+          <div className="p-8 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+            {vendor
+              ? 'No pending SOS requests in your area right now. Keep "Online 24/7" toggle ON to receive emergency requests!'
+              : 'Sign in or register your business above to view live nearby SOS emergency dispatches.'}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -365,13 +376,13 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
       </div>
 
       {/* SECTION 2: MY ASSIGNED & ACTIVE DISPATCHES */}
-      <div className="pt-6 border-t border-slate-200">
-        <h3 className="font-extrabold text-base text-slate-900 mb-3">
-          My Active & Assigned Workflows ({myDispatches.length})
+      <div className="pt-6 border-t border-slate-200 dark:border-slate-800">
+        <h3 className="font-extrabold text-base text-slate-900 dark:text-white mb-3">
+          My Active &amp; Assigned Workflows ({myDispatches.length})
         </h3>
 
         {myDispatches.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
+          <div className="p-8 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
             No active jobs in your queue.
           </div>
         ) : (

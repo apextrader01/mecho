@@ -49,7 +49,7 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
         {/* Left: Brand & Address Pin */}
         <div className="flex items-center gap-3">
@@ -103,17 +103,23 @@ export default function Header({
             📝 Compare Quotes (RFQ)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('commerce')}
             className={`px-3 py-1.5 rounded-lg transition-all ${
-              activeTab === 'commerce' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'commerce'
+                ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            🛒 Kirana & Daily Subs
+            🛒 Kirana &amp; Daily Subs
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('orders')}
             className={`px-3 py-1.5 rounded-lg transition-all ${
-              activeTab === 'orders' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'orders'
+                ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             📦 My Active Bookings
@@ -125,13 +131,13 @@ export default function Header({
           {/* Partner Onboarding Link */}
           <a
             href="/vendor"
-            className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold transition-all"
+            className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/60 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 text-xs font-bold transition-all"
           >
             <span>🛵 Become a Partner</span>
           </a>
 
-          {/* Theme & Font Size Controls (Shown on tablet/desktop, also available in Account tab) */}
-          <div className="hidden sm:flex items-center">
+          {/* Theme & Font Size Controls (Visible on mobile and desktop) */}
+          <div className="flex items-center">
             <ThemeAndFontToggle />
           </div>
 

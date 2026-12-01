@@ -12,23 +12,23 @@ const PRODUCT_IMAGE_MAP: Record<string, string> = {
   'Traditional Kumbakonam Degree Coffee': 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
   'Crispy Crunchy Chicken Burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80',
   'Farmhouse Veggie Supreme Burger': 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&auto=format&fit=crop&q=80',
-  'Peri-Peri Loaded Cheesy Fries': 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80',
+  'Peri-Peri Loaded Cheesy Fries': 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&auto=format&fit=crop&q=80',
 
   // Daily Essentials & Subscriptions (Blinkit)
-  'Bisleri 20 Litre Mineral Water Can': 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&auto=format&fit=crop&q=80',
+  'Bisleri 20 Litre Mineral Water Can': 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=600&auto=format&fit=crop&q=80',
   'Nandini GoodLife Toned Milk 500ml': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&auto=format&fit=crop&q=80',
   'Aashirvaad Shudh Chakki Atta 5kg': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80',
   'Fortune Sunlite Refined Sunflower Oil 1L': 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80'
 };
 
 async function main() {
-  console.log('🖼️ Updating database products with high-resolution food & grocery images...');
+  console.log('🖼️ Updating database products with verified high-resolution food & grocery images...');
   const products = await prisma.product.findMany();
 
   let updatedCount = 0;
   for (const p of products) {
     const matchedUrl = PRODUCT_IMAGE_MAP[p.name];
-    if (matchedUrl && (!p.imageUrl || p.imageUrl.startsWith('/uploads/null'))) {
+    if (matchedUrl && p.imageUrl !== matchedUrl) {
       await prisma.product.update({
         where: { id: p.id },
         data: { imageUrl: matchedUrl }

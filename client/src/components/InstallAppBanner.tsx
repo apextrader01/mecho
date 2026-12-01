@@ -98,7 +98,7 @@ export default function InstallAppBanner() {
               ShortEdge App
             </span>
             <span className="text-slate-400 hidden sm:inline text-xs">
-              – On-demand home services, multi-vendor quotes & daily essentials
+              · On-demand home services, multi-vendor quotes &amp; daily essentials
             </span>
           </div>
 

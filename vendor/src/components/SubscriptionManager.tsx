@@ -47,6 +47,12 @@ export default function SubscriptionManager() {
   const [deliveryOtps, setDeliveryOtps] = useState<Record<string, string>>({});
 
   const loadOrders = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) {
+      setOrders([]);
+      setOrdersLoading(false);
+      return;
+    }
     try {
       setOrdersLoading(true);
       const res = await vendorApiRequest('/commerce/orders/my');
@@ -61,6 +67,12 @@ export default function SubscriptionManager() {
   };
 
   const loadSubscriptions = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_vendor_token') : null;
+    if (!token || !vendor) {
+      setSubscriptions([]);
+      setSubsLoading(false);
+      return;
+    }
     try {
       setSubsLoading(true);
       const res = await vendorApiRequest('/commerce/subscriptions/my');

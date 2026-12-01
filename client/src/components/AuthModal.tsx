@@ -192,6 +192,8 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
         {/* Header */}
         <div className="bg-gradient-to-r from-orange-600 to-amber-600 px-6 py-5 text-white relative">
           <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
           >
