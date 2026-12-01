@@ -33,6 +33,7 @@ export interface VendorProduct {
   description?: string | null;
   price: number;
   unit: string;
+  maxOrderQty?: number | null;
   inStock: boolean;
   imageUrl?: string | null;
   createdAt: string;
@@ -180,6 +181,7 @@ export default function VendorProductCatalog() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [unit, setUnit] = useState('1 item');
+  const [maxOrderQty, setMaxOrderQty] = useState('');
   const [inStock, setInStock] = useState(true);
   const [categorySlug, setCategorySlug] = useState('kirana-grocery');
   const [imageUrl, setImageUrl] = useState('');
@@ -244,6 +246,7 @@ export default function VendorProductCatalog() {
     setDescription('');
     setPrice('');
     setUnit('1 item');
+    setMaxOrderQty('');
     setInStock(true);
     setCategorySlug(vendorCategories[0]?.id || 'kirana-grocery');
     setImageUrl('');
@@ -262,6 +265,7 @@ export default function VendorProductCatalog() {
     setDescription(preset.description);
     setPrice(preset.price.toString());
     setUnit(preset.unit);
+    setMaxOrderQty('10');
     setInStock(true);
     setCategorySlug(preset.categorySlug);
     setImageUrl(preset.imageUrl);
@@ -299,6 +303,7 @@ export default function VendorProductCatalog() {
     setDescription(p.description || '');
     setPrice(p.price.toString());
     setUnit(p.unit || '1 item');
+    setMaxOrderQty(p.maxOrderQty ? String(p.maxOrderQty) : '');
     setInStock(p.inStock);
     setCategorySlug(p.category?.slug || 'kirana-grocery');
     setImageUrl(p.imageUrl || '');
@@ -408,6 +413,7 @@ export default function VendorProductCatalog() {
       formData.append('description', finalDescription);
       formData.append('price', numPrice.toString());
       formData.append('unit', unit.trim() || '1 item');
+      formData.append('maxOrderQty', maxOrderQty.trim());
       formData.append('inStock', inStock ? 'true' : 'false');
       formData.append('categorySlug', categorySlug);
 
@@ -777,6 +783,11 @@ export default function VendorProductCatalog() {
                           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
                             {p.unit}
                           </span>
+                          {p.maxOrderQty && p.maxOrderQty > 0 && (
+                            <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-lg border border-amber-200 dark:border-amber-800">
+                              Max {p.maxOrderQty}/order
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1001,6 +1012,50 @@ export default function VendorProductCatalog() {
                     <option value="1 Box">1 Box / Jar</option>
                     <option value="1 Tiffin (Full Meal)">1 Tiffin (Full Meal)</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Maximum Order Quantity Per Customer Limit */}
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-black text-slate-800 dark:text-slate-100">
+                      Max Quantity Per Order (Customer Limit)
+                    </label>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Set maximum units a customer can add per order (leave blank for unlimited)
+                    </p>
+                  </div>
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="No limit"
+                    value={maxOrderQty}
+                    onChange={(e) => setMaxOrderQty(e.target.value)}
+                    className="w-24 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    { label: 'No Limit', val: '' },
+                    { label: 'Max 2', val: '2' },
+                    { label: 'Max 5', val: '5' },
+                    { label: 'Max 10', val: '10' },
+                    { label: 'Max 20', val: '20' }
+                  ].map((q) => (
+                    <button
+                      key={q.label}
+                      type="button"
+                      onClick={() => setMaxOrderQty(q.val)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black border transition-all ${
+                        maxOrderQty === q.val
+                          ? 'bg-orange-600 text-white border-orange-600'
+                          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-orange-400'
+                      }`}
+                    >
+                      {q.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

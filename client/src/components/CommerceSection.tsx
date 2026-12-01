@@ -87,7 +87,16 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
   }, [user?.id, userCoords?.lat, userCoords?.lng, userCoords?.city]);
 
   const addToCart = (prodId: string) => {
-    setCart(prev => ({ ...prev, [prodId]: (prev[prodId] || 0) + 1 }));
+    const prod = products.find((p) => p.id === prodId);
+    const maxLimit = prod?.maxOrderQty && prod.maxOrderQty > 0 ? Number(prod.maxOrderQty) : null;
+    setCart(prev => {
+      const nextQty = (prev[prodId] || 0) + 1;
+      if (maxLimit !== null && nextQty > maxLimit) {
+        alert(`Maximum order limit for "${prod.name}" is ${maxLimit} per order.`);
+        return prev;
+      }
+      return { ...prev, [prodId]: nextQty };
+    });
   };
 
   const removeFromCart = (prodId: string) => {
@@ -485,6 +494,11 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                   <div>
                     <span className="font-black text-sm sm:text-base text-slate-900 dark:text-white">₹{prod.price}</span>
                     <span className="text-[11px] text-slate-400 font-semibold"> / {prod.unit}</span>
+                    {prod.maxOrderQty && prod.maxOrderQty > 0 && (
+                      <span className="ml-1.5 text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">
+                        Max {prod.maxOrderQty}/order
+                      </span>
+                    )}
                   </div>
 
                   {cart[prod.id] ? (
@@ -500,7 +514,9 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                       </span>
                       <button
                         onClick={() => addToCart(prod.id)}
-                        className="p-1 rounded text-emerald-700 hover:bg-emerald-100"
+                        disabled={Boolean(prod.maxOrderQty && prod.maxOrderQty > 0 && cart[prod.id] >= prod.maxOrderQty)}
+                        title={prod.maxOrderQty && cart[prod.id] >= prod.maxOrderQty ? `Limit: Max ${prod.maxOrderQty} per order` : 'Add one more'}
+                        className="p-1 rounded text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Plus className="w-3.5 h-3.5 stroke-[3]" />
                       </button>

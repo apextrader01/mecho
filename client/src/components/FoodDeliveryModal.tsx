@@ -85,6 +85,7 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
   const totalPayable = itemsSubtotal + packagingFee + deliveryFee;
 
   const handleAddToCart = (product: any, restaurant: any) => {
+    const maxLimit = product.maxOrderQty && product.maxOrderQty > 0 ? Number(product.maxOrderQty) : null;
     // If cart already has items from another restaurant, confirm switch
     const existingRestId = cartItems[0]?.restaurantId;
     if (existingRestId && existingRestId !== restaurant.id) {
@@ -92,6 +93,12 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
         return;
       }
       setCart({ [product.id]: { product, qty: 1, restaurantId: restaurant.id } });
+      return;
+    }
+
+    const currentQty = cart[product.id]?.qty || 0;
+    if (maxLimit !== null && currentQty + 1 > maxLimit) {
+      alert(`Maximum allowed quantity for "${product.name}" is ${maxLimit} per order.`);
       return;
     }
 
@@ -500,8 +507,15 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                             {prod.name}
                           </h5>
 
-                          <div className="font-mono font-black text-sm text-slate-900 dark:text-white">
-                            ₹{prod.price}
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono font-black text-sm text-slate-900 dark:text-white">
+                              ₹{prod.price}
+                            </span>
+                            {prod.maxOrderQty && prod.maxOrderQty > 0 && (
+                              <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">
+                                Max {prod.maxOrderQty}/order
+                              </span>
+                            )}
                           </div>
 
                           <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
@@ -557,7 +571,9 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                                 </span>
                                 <button
                                   onClick={() => handleAddToCart(prod, selectedRestaurant)}
-                                  className="p-0.5 hover:bg-emerald-700 rounded active:scale-90 transition-all"
+                                  disabled={Boolean(prod.maxOrderQty && prod.maxOrderQty > 0 && cartQty >= prod.maxOrderQty)}
+                                  title={prod.maxOrderQty && cartQty >= prod.maxOrderQty ? `Limit: Max ${prod.maxOrderQty} per order` : 'Add one more'}
+                                  className="p-0.5 hover:bg-emerald-700 rounded active:scale-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                   <Plus className="w-3.5 h-3.5 stroke-[3]" />
                                 </button>
@@ -613,6 +629,11 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                           <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
                             {product.name}
                           </span>
+                          {product.maxOrderQty && product.maxOrderQty > 0 && (
+                            <span className="text-[9px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 shrink-0">
+                              Max {product.maxOrderQty}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-3 shrink-0">
@@ -621,7 +642,12 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
                               <Minus className="w-3 h-3" />
                             </button>
                             <span className="font-mono font-bold">{qty}</span>
-                            <button onClick={() => handleAddToCart(product, { id: cartItems[0].restaurantId })} className="text-slate-500 hover:text-black">
+                            <button
+                              onClick={() => handleAddToCart(product, { id: cartItems[0].restaurantId })}
+                              disabled={Boolean(product.maxOrderQty && product.maxOrderQty > 0 && qty >= product.maxOrderQty)}
+                              title={product.maxOrderQty && qty >= product.maxOrderQty ? `Limit: Max ${product.maxOrderQty} per order` : 'Add one more'}
+                              className="text-slate-500 hover:text-black disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>

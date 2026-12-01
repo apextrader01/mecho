@@ -96,7 +96,7 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
       return res.status(403).json({ success: false, error: 'Only vendors can add products' });
     }
 
-    const { name, nameHi, description, price, unit, categorySlug, imageUrl, inStock } = req.body;
+    const { name, nameHi, description, price, unit, maxOrderQty, categorySlug, imageUrl, inStock } = req.body;
     const file = req.file;
 
     const vendor = await prisma.vendorProfile.findUnique({
@@ -154,6 +154,8 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
 
     const finalImageUrl = file ? `/uploads/${file.filename}` : (imageUrl || null);
     const parsedStock = inStock !== undefined ? (typeof inStock === 'string' ? inStock === 'true' : Boolean(inStock)) : true;
+    const rawMax = maxOrderQty !== undefined && maxOrderQty !== null ? parseInt(String(maxOrderQty).trim(), 10) : NaN;
+    const parsedMaxOrderQty = !isNaN(rawMax) && rawMax > 0 ? rawMax : null;
 
     const product = await prisma.product.create({
       data: {
@@ -164,6 +166,7 @@ export async function createProduct(req: AuthenticatedRequest, res: Response) {
         description: description || null,
         price: parseFloat(price) || 0,
         unit: unit || 'item',
+        maxOrderQty: parsedMaxOrderQty,
         imageUrl: finalImageUrl,
         inStock: parsedStock
       },
@@ -236,7 +239,7 @@ export async function updateProduct(req: AuthenticatedRequest, res: Response) {
       return res.status(403).json({ success: false, error: 'Unauthorized to update this product' });
     }
 
-    const { name, nameHi, description, price, unit, inStock, categorySlug, imageUrl } = req.body;
+    const { name, nameHi, description, price, unit, maxOrderQty, inStock, categorySlug, imageUrl } = req.body;
     const file = req.file;
 
     const data: any = {};
@@ -245,6 +248,15 @@ export async function updateProduct(req: AuthenticatedRequest, res: Response) {
     if (description !== undefined) data.description = description;
     if (price !== undefined) data.price = parseFloat(price);
     if (unit !== undefined) data.unit = unit;
+    if (maxOrderQty !== undefined) {
+      const trimmed = String(maxOrderQty).trim();
+      if (trimmed === '') {
+        data.maxOrderQty = null;
+      } else {
+        const parsed = parseInt(trimmed, 10);
+        data.maxOrderQty = !isNaN(parsed) && parsed > 0 ? parsed : null;
+      }
+    }
     if (inStock !== undefined) {
       data.inStock = typeof inStock === 'string' ? inStock === 'true' : Boolean(inStock);
     }
@@ -400,6 +412,7 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
               description: p.description,
               price: p.price,
               unit: p.unit,
+              maxOrderQty: p.maxOrderQty ?? null,
               imageUrl: p.imageUrl,
               isVeg,
               isNonVeg,
@@ -447,6 +460,27 @@ export async function createOrder(req: AuthenticatedRequest, res: Response) {
     }
 
     const itemsList = Array.isArray(items) ? items : (typeof items === 'string' ? JSON.parse(items) : [items]);
+
+    // Enforce vendor per-product maximum order quantity limits
+    const orderedIds = itemsList.map((it: any) => it.productId).filter(Boolean);
+    if (orderedIds.length > 0) {
+      const dbProducts = await prisma.product.findMany({
+        where: { id: { in: orderedIds } },
+        select: { id: true, name: true, maxOrderQty: true }
+      });
+      const productMap = new Map(dbProducts.map((p) => [p.id, p]));
+      for (const it of itemsList) {
+        const prod = productMap.get(it.productId);
+        const qty = Number(it.qty || it.quantity || 1);
+        if (prod && prod.maxOrderQty && prod.maxOrderQty > 0 && qty > prod.maxOrderQty) {
+          return res.status(400).json({
+            success: false,
+            error: `Maximum allowed limit for "${prod.name}" is ${prod.maxOrderQty} per order.`
+          });
+        }
+      }
+    }
+
     let computedSubtotal = 0;
     for (const item of itemsList) {
       const itemQty = Number(item.qty || item.quantity || 1);
