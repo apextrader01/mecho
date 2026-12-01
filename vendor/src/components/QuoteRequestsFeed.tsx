@@ -177,9 +177,31 @@ export default function QuoteRequestsFeed({ onOpenChat }: QuoteRequestsFeedProps
               <div className="my-3 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl">
                 <p className="font-semibold text-slate-800 mb-1">Customer Requirements:</p>
                 <p className="italic">"{rfq.description}"</p>
-                {rfq.specifications && (
-                  <div className="mt-2 text-[11px] text-slate-500 font-mono">
-                    Specs: {JSON.stringify(rfq.specifications)}
+                {rfq.specifications && typeof rfq.specifications === 'object' && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                    {[
+                      {
+                        label: rfq.specifications.field1Label || 'Scope / Size',
+                        val: rfq.specifications.carpetAreaSqft || rfq.specifications.carpetArea
+                      },
+                      {
+                        label: rfq.specifications.field2Label || 'Material / Tier',
+                        val: rfq.specifications.finishType
+                      },
+                      {
+                        label: rfq.specifications.field3Label || 'Coverage / Timeline',
+                        val: rfq.specifications.roomsCoverage || rfq.specifications.rooms
+                      }
+                    ]
+                      .filter((item) => Boolean(item.val))
+                      .map((item, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold"
+                        >
+                          <strong className="text-slate-500">{item.label}:</strong> {String(item.val)}
+                        </span>
+                      ))}
                   </div>
                 )}
               </div>

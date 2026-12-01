@@ -57,6 +57,11 @@ export default function CustomerAccountView({
   const [langMenuOpen, setLangMenuOpen] = useState(false);
 
   const fetchLiveWallet = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
+    if (!token) {
+      setWalletBalance(null);
+      return;
+    }
     try {
       const res = await apiRequest('/wallet');
       if (res.success && res.wallet) {

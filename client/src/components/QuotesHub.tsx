@@ -36,6 +36,208 @@ import {
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 import { VerifiedReviewModal, VendorReviewsModal } from './VerifiedReviewModal';
 
+const DEFAULT_RFQ_FIELD_SPEC = {
+  titlePh: 'e.g. Custom Service Requirement Title',
+  field1Label: 'Scope / Size',
+  field1Ph: 'e.g. Quantity, dimensions, or duration',
+  field2Label: 'Quality / Material Tier',
+  field2Ph: 'e.g. Standard, Premium, or preferred brand',
+  field3Label: 'Coverage / Timeline',
+  field3Ph: 'e.g. Rooms, deliverables, or target date',
+  descPh: 'Describe exact requirements, preferred schedule, and any special conditions...',
+  defaultDesc: 'Detailed custom service request awaiting itemized contractor proposals.'
+};
+
+const RFQ_CATEGORY_FIELDS: Record<string, typeof DEFAULT_RFQ_FIELD_SPEC> = {
+  'painting-services': {
+    titlePh: 'e.g. Complete 3BHK Repainting with Asian Paints Royale',
+    field1Label: 'Carpet Area / Size',
+    field1Ph: 'e.g. 1,650 sq.ft.',
+    field2Label: 'Finish / Paint Brand',
+    field2Ph: 'e.g. Asian Paints Royale Luxury',
+    field3Label: 'Rooms / Coverage Scope',
+    field3Ph: 'e.g. 3 Bedrooms + Living Room + Kitchen',
+    descPh: 'Mention surface conditions, wall dampness/putty repair, or accent wall textures...',
+    defaultDesc: 'Complete painting and surface prep execution with primer coat and premium finish.'
+  },
+  'furniture-interiors': {
+    titlePh: 'e.g. Modular Kitchen & 3-Door Wardrobe Carpentry',
+    field1Label: 'Room / Area Dimensions',
+    field1Ph: 'e.g. 10x12 ft L-Shaped Kitchen',
+    field2Label: 'Wood / Laminate Grade',
+    field2Ph: 'e.g. BWR Marine Ply + Matte Laminate',
+    field3Label: 'Units / Scope',
+    field3Ph: 'e.g. Kitchen Cabinets + 2 Wardrobes',
+    descPh: 'Mention hinges/channels (Hettich/Ebco), loft storage, or reference design details...',
+    defaultDesc: 'Custom carpentry and modular interior fabrication with hardware fitting.'
+  },
+  'vehicle-servicing': {
+    titlePh: 'e.g. Front Bumper Denting & Pearl White Repaint',
+    field1Label: 'Car / Vehicle Model & Year',
+    field1Ph: 'e.g. Hyundai Creta 2022 SX',
+    field2Label: 'Paint / Repair Type',
+    field2Ph: 'e.g. Oven Booth 2K Paint + Tinkering',
+    field3Label: 'Affected Panels / Parts',
+    field3Ph: 'e.g. Left Fender, Front Bumper & Door',
+    descPh: 'Mention scratch depth, panel replacement vs dent pull, or insurance claim needs...',
+    defaultDesc: 'Vehicle denting, painting, and bodyshop restoration assessment.'
+  },
+  'ac-appliance-repair': {
+    titlePh: 'e.g. 2 Split AC Foam Jet Cleaning & R32 Gas Refill',
+    field1Label: 'Appliance Type & Count',
+    field1Ph: 'e.g. 1.5 Ton Split Inverter AC (x2)',
+    field2Label: 'Issue / Service Needed',
+    field2Ph: 'e.g. Deep Foam Wash + Full Gas Top-up',
+    field3Label: 'Brand & Age',
+    field3Ph: 'e.g. LG Dual Inverter (3 yrs old)',
+    descPh: 'Mention low cooling, indoor water leakage, noise, or PCB error codes...',
+    defaultDesc: 'AC / appliance inspection, deep service, and cooling diagnostics.'
+  },
+  'cleaning-pest-control': {
+    titlePh: 'e.g. Occupied 3BHK Deep Kitchen & Bathroom Sanitization',
+    field1Label: 'Property Size / Area',
+    field1Ph: 'e.g. 1,500 sq.ft. / 3BHK',
+    field2Label: 'Cleaning / Treatment Tier',
+    field2Ph: 'e.g. Deep Clean + Odorless Gel Pest Control',
+    field3Label: 'Rooms / Focus Zones',
+    field3Ph: 'e.g. 3 Bathrooms, Kitchen Chimney & Sofa',
+    descPh: 'Mention floor type (marble/wood), hard-water stains, or pest problem zones...',
+    defaultDesc: 'Full property deep sanitization and pest control treatment.'
+  },
+  'wedding-photography': {
+    titlePh: 'e.g. 2-Day Candid Wedding & Haldi Coverage with Drone',
+    field1Label: 'Event Duration & Dates',
+    field1Ph: 'e.g. 2 Days (Haldi + Wedding Reception)',
+    field2Label: 'Deliverables Package',
+    field2Ph: 'e.g. 4K Highlight Film + 500 Edited Photos',
+    field3Label: 'Venue & Guest Count',
+    field3Ph: 'e.g. Kowdiar Hall • ~400 Guests',
+    descPh: 'Mention candid + traditional crew count, pre-wedding shoot, or album prints...',
+    defaultDesc: 'Professional wedding photography & cinematic videography coverage.'
+  },
+  'bridal-makeup-mehndi': {
+    titlePh: 'e.g. HD Airbrush Bridal Makeover + Full-Hand Mehndi',
+    field1Label: 'Event Date & Ready Time',
+    field1Ph: 'e.g. Muhurtham Morning (6:00 AM Ready)',
+    field2Label: 'Makeup & Draping Style',
+    field2Ph: 'e.g. MAC / Kryolan HD + Kasavu Draping',
+    field3Label: 'People Count',
+    field3Ph: 'e.g. 1 Bride + 3 Bridesmaids',
+    descPh: 'Mention skin sensitivity, hair extensions/flowers, or venue travel needs...',
+    defaultDesc: 'Bridal makeup, saree draping, hair styling, and organic mehndi service.'
+  },
+  'event-decor-catering': {
+    titlePh: 'e.g. Birthday Balloon Backdrop & 80-Pax Veg Buffet',
+    field1Label: 'Guest Count / Scale',
+    field1Ph: 'e.g. 80 - 100 Guests',
+    field2Label: 'Theme / Cuisine Style',
+    field2Ph: 'e.g. Pastel Floral Decor + Sadya / Buffet',
+    field3Label: 'Venue & Timings',
+    field3Ph: 'e.g. Indoor Hall • 6:00 PM - 10:30 PM',
+    descPh: 'Mention stage backdrop size, floral requirements, welcome board, or menu...',
+    defaultDesc: 'Event stage decor and catering package tailored to guest count.'
+  },
+  'home-tuition-academics': {
+    titlePh: 'e.g. Class 10 CBSE Maths & Science Home Tuition',
+    field1Label: 'Class / Board & Subjects',
+    field1Ph: 'e.g. Class 10 CBSE • Maths & Physics',
+    field2Label: 'Mode & Frequency',
+    field2Ph: 'e.g. Home Visit • 5 Days/Week (1.5 hrs)',
+    field3Label: 'Goal / Exam Timeline',
+    field3Ph: 'e.g. Board Prep & Weekly Chapter Tests',
+    descPh: 'Mention student pace, preferred evening timings, and free demo request...',
+    defaultDesc: '1-on-1 academic coaching with regular tests and concept clarity.'
+  },
+  'music-guitar-piano': {
+    titlePh: 'e.g. Acoustic Guitar & Keyboard 1-on-1 Coaching',
+    field1Label: 'Instrument / Vocal Style',
+    field1Ph: 'e.g. Acoustic Guitar / Keyboard (Trinity)',
+    field2Label: 'Skill Level & Age',
+    field2Ph: 'e.g. Beginner (Age 14)',
+    field3Label: 'Mode & Schedule',
+    field3Ph: 'e.g. Weekend Home Visits / Online 2x Week',
+    descPh: 'Mention whether student has an instrument or preferred genres/exams...',
+    defaultDesc: 'Structured 1-on-1 music training with practice milestones.'
+  },
+  'home-yoga-fitness': {
+    titlePh: 'e.g. Morning Therapeutic Yoga & Weight Loss Coaching',
+    field1Label: 'Fitness Goal / Focus',
+    field1Ph: 'e.g. Fat Loss, Core & Flexibility',
+    field2Label: 'Sessions Per Week',
+    field2Ph: 'e.g. 5 Mornings/Week • 6:30 AM',
+    field3Label: 'Participants & Setting',
+    field3Ph: 'e.g. 1-on-1 Home Terrace / Apartment',
+    descPh: 'Mention knee/back considerations, equipment available, or diet notes...',
+    defaultDesc: 'Personal fitness and yoga sessions customized to health goals.'
+  },
+  'freelance-design-branding': {
+    titlePh: 'e.g. Brand Logo, Packaging Box & Social Kit for Cafe',
+    field1Label: 'Deliverables Scope',
+    field1Ph: 'e.g. 3 Logo Concepts + Vector Source + Kit',
+    field2Label: 'Design Style & Colors',
+    field2Ph: 'e.g. Minimalist Modern + Warm Brand Colors',
+    field3Label: 'Target Turnaround',
+    field3Ph: 'e.g. First Draft in 3 Days • Final in 7 Days',
+    descPh: 'Mention business niche, print-ready CMYK files needed, or reference styles...',
+    defaultDesc: 'Custom logo, visual identity, and branding deliverables.'
+  },
+  'freelance-video-editing': {
+    titlePh: 'e.g. 12 Instagram Reels + YouTube Vlog Edit with Captions',
+    field1Label: 'Video Count & Duration',
+    field1Ph: 'e.g. 12 Reels (45s) or 15-min Vlog',
+    field2Label: 'Editing Style & Motion',
+    field2Ph: 'e.g. Fast B-Roll, Kinetic Captions & SFX',
+    field3Label: 'Delivery Format',
+    field3Ph: 'e.g. 9:16 4K Export + Thumbnail',
+    descPh: 'Mention reference creators, color grading, or monthly retainer preference...',
+    defaultDesc: 'High-retention video post-production, captions, and color grading.'
+  },
+  'freelance-web-ecommerce': {
+    titlePh: 'e.g. Mobile-First Store Website with UPI Checkout',
+    field1Label: 'Platform / Tech Stack',
+    field1Ph: 'e.g. Next.js / Shopify / WooCommerce',
+    field2Label: 'Key Pages & Features',
+    field2Ph: 'e.g. 5 Pages, Cart, UPI & WhatsApp Order',
+    field3Label: 'Catalog Size & Timeline',
+    field3Ph: 'e.g. ~40 Products • Launch in 10 Days',
+    descPh: 'Mention domain/hosting status, custom design needs, or SEO setup...',
+    defaultDesc: 'Responsive web/e-commerce build with payment and mobile optimization.'
+  },
+  'tax-gst-bookkeeping': {
+    titlePh: 'e.g. Monthly GST Filing + Annual ITR-3 Computation',
+    field1Label: 'Business Type / Turnover',
+    field1Ph: 'e.g. Proprietorship / Pvt Ltd • < ₹1.5 Cr',
+    field2Label: 'Filing / Compliance Scope',
+    field2Ph: 'e.g. GSTR-1/3B Monthly + Balance Sheet',
+    field3Label: 'Volume & Financial Year',
+    field3Ph: 'e.g. ~120 Invoices/Month • FY 2025-26',
+    descPh: 'Mention Tally/Zoho Books data availability, TDS returns, or notices...',
+    defaultDesc: 'Chartered accounting, GST return filing, and tax compliance package.'
+  },
+  'home-bakes-cakes': {
+    titlePh: 'e.g. 2kg Two-Tier Belgian Chocolate Theme Birthday Cake',
+    field1Label: 'Cake Weight & Tiers',
+    field1Ph: 'e.g. 2 kg • Two-Tier Fondant/Cream',
+    field2Label: 'Flavor & Dietary Pref',
+    field2Ph: 'e.g. 100% Eggless Dark Chocolate Truffle',
+    field3Label: 'Event Date & Theme',
+    field3Ph: 'e.g. Saturday 5 PM • Custom Name Topper',
+    descPh: 'Mention allergies, message on cake, custom topper, or doorstep delivery time...',
+    defaultDesc: 'Fresh custom home-baked celebration cake made to order.'
+  },
+  'handmade-home-products': {
+    titlePh: 'e.g. Handcrafted Bamboo Umbrellas / Clay Terracotta Pots (20 Units)',
+    field1Label: 'Quantity / Lot Size',
+    field1Ph: 'e.g. 10 Pieces or Custom Bulk Order',
+    field2Label: 'Craft Material & Finish',
+    field2Ph: 'e.g. Terracotta Clay / Handloom / Wax Soy',
+    field3Label: 'Customization & Delivery Date',
+    field3Ph: 'e.g. Festival Gift Packing • Within 5 Days',
+    descPh: 'Mention dimensions, color palette, gift wrapping, or custom tailoring measurements...',
+    defaultDesc: 'Custom handmade artisanal craft product specification.'
+  }
+};
+
 interface QuotesHubProps {
   onOpenChat: (context: { rfqId: string; receiverId: string; receiverName: string }) => void;
   targetCategorySlug?: string | null;
@@ -151,6 +353,18 @@ export default function QuotesHub({
     loadRfqs();
   }, [user?.id]);
 
+  const activeFieldSpec = RFQ_CATEGORY_FIELDS[categorySlug] || DEFAULT_RFQ_FIELD_SPEC;
+  const selectedRfqFieldSpec =
+    (selectedRfq?.category?.slug && RFQ_CATEGORY_FIELDS[selectedRfq.category.slug]) ||
+    DEFAULT_RFQ_FIELD_SPEC;
+
+  const handleCategorySelectChange = (nextSlug: string) => {
+    setCategorySlug(nextSlug);
+    if (title.endsWith(' - Request for Quotations')) {
+      setTitle('');
+    }
+  };
+
   const handleCreateRfq = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -161,11 +375,14 @@ export default function QuotesHub({
         body: JSON.stringify({
           categorySlug,
           title,
-          description: description || `Complete ${rooms} execution with ${preferredPaint}. Requires surface prep, primer coat, and finish.`,
+          description: description.trim() || activeFieldSpec.defaultDesc,
           locationLat: userCoords.lat,
           locationLng: userCoords.lng,
           locationAddress: userCoords.address,
           specifications: {
+            field1Label: activeFieldSpec.field1Label,
+            field2Label: activeFieldSpec.field2Label,
+            field3Label: activeFieldSpec.field3Label,
             carpetAreaSqft: sqft,
             roomsCoverage: rooms,
             finishType: preferredPaint,
@@ -471,20 +688,32 @@ export default function QuotesHub({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-[11px]">
                     <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-slate-400 block text-[10px]">Carpet Area</span>
-                      <span className="font-black text-slate-900">{currentSpecs.carpetArea || currentSpecs.carpetAreaSqft || '1,650 sq.ft'}</span>
+                      <span className="text-slate-400 block text-[10px]">
+                        {currentSpecs.field1Label || selectedRfqFieldSpec.field1Label}
+                      </span>
+                      <span className="font-black text-slate-900">
+                        {currentSpecs.carpetArea || currentSpecs.carpetAreaSqft || 'As Specified'}
+                      </span>
                     </div>
                     <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-slate-400 block text-[10px]">Finish Type</span>
-                      <span className="font-black text-slate-900 truncate block">{currentSpecs.finishType || 'Asian Paints Royale'}</span>
+                      <span className="text-slate-400 block text-[10px]">
+                        {currentSpecs.field2Label || selectedRfqFieldSpec.field2Label}
+                      </span>
+                      <span className="font-black text-slate-900 truncate block">
+                        {currentSpecs.finishType || 'Standard Tier'}
+                      </span>
                     </div>
                     <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-slate-400 block text-[10px]">Rooms Coverage</span>
-                      <span className="font-black text-slate-900 truncate block">{currentSpecs.roomsCoverage || currentSpecs.rooms || '3BHK Flat'}</span>
+                      <span className="text-slate-400 block text-[10px]">
+                        {currentSpecs.field3Label || selectedRfqFieldSpec.field3Label}
+                      </span>
+                      <span className="font-black text-slate-900 truncate block">
+                        {currentSpecs.roomsCoverage || currentSpecs.rooms || 'Custom Scope'}
+                      </span>
                     </div>
                     <div className="bg-white p-2.5 rounded-xl border border-slate-200">
                       <span className="text-slate-400 block text-[10px]">Preferred Start</span>
-                      <span className="font-black text-slate-900 truncate block">{currentSpecs.timeline || 'Within 7 Days'}</span>
+                      <span className="font-black text-slate-900 truncate block">{currentSpecs.timeline || currentSpecs.preferredTimeline || 'Within 7 Days'}</span>
                     </div>
                   </div>
                 </div>
@@ -1052,9 +1281,9 @@ export default function QuotesHub({
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 className="font-black text-lg text-slate-900">
+                <h3 className="font-black text-lg text-slate-900 dark:text-white">
                   Post Request for Quotation (RFQ)
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1081,8 +1310,8 @@ export default function QuotesHub({
                 </label>
                 <select
                   value={categorySlug}
-                  onChange={(e) => setCategorySlug(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) => handleCategorySelectChange(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <optgroup label="🏠 Home & Renovation">
                     <option value="painting-services">🎨 House Painting & Wall Textures</option>
@@ -1107,8 +1336,9 @@ export default function QuotesHub({
                     <option value="freelance-web-ecommerce">💻 Website & Shopify Store Development</option>
                     <option value="tax-gst-bookkeeping">📊 Local CA, GST & Income Tax Filing</option>
                   </optgroup>
-                  <optgroup label="🍱 Home Bakers & Custom Foods">
-                    <option value="home-bakes-cakes">🎂 Custom Home Bakes & Designer Cakes</option>
+                  <optgroup label="🍱 Home Bakers &amp; Artisans">
+                    <option value="home-bakes-cakes">🎂 Custom Home Bakes &amp; Designer Cakes</option>
+                    <option value="handmade-home-products">🎨 Handmade Crafts, Pots &amp; Home Products</option>
                   </optgroup>
                 </select>
               </div>
@@ -1138,7 +1368,7 @@ export default function QuotesHub({
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
+                <label className="block text-xs font-black uppercase text-slate-700 dark:text-slate-300 mb-1">
                   Project Title
                 </label>
                 <input
@@ -1146,61 +1376,61 @@ export default function QuotesHub({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Complete 3BHK Repainting with Asian Paints Royale"
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={activeFieldSpec.titlePh}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-black uppercase text-slate-700 mb-1">
-                    Carpet Area / Size
+                  <label className="block text-xs font-black uppercase text-slate-700 dark:text-slate-300 mb-1">
+                    {activeFieldSpec.field1Label}
                   </label>
                   <input
                     type="text"
                     value={sqft}
                     onChange={(e) => setSqft(e.target.value)}
-                    placeholder="e.g. 1,650 sq.ft."
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder={activeFieldSpec.field1Ph}
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black uppercase text-slate-700 mb-1">
-                    Finish / Material Tier
+                  <label className="block text-xs font-black uppercase text-slate-700 dark:text-slate-300 mb-1">
+                    {activeFieldSpec.field2Label}
                   </label>
                   <input
                     type="text"
                     value={preferredPaint}
                     onChange={(e) => setPreferredPaint(e.target.value)}
-                    placeholder="e.g. Asian Paints Royale"
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder={activeFieldSpec.field2Ph}
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
-                  Rooms / Coverage Scope
+                <label className="block text-xs font-black uppercase text-slate-700 dark:text-slate-300 mb-1">
+                  {activeFieldSpec.field3Label}
                 </label>
                 <input
                   type="text"
                   value={rooms}
                   onChange={(e) => setRooms(e.target.value)}
-                  placeholder="e.g. 3 Bedrooms + Living Room + Kitchen"
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={activeFieldSpec.field3Ph}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
+                <label className="block text-xs font-black uppercase text-slate-700 dark:text-slate-300 mb-1">
                   Detailed Scope & Special Requirements
                 </label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Mention surface conditions, wall dampness/putty repair, accent textures, or car dent location..."
-                  className="w-full text-xs px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={activeFieldSpec.descPh}
+                  className="w-full text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 ></textarea>
               </div>
 

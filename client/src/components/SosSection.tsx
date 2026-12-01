@@ -398,7 +398,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Fuel className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     {SERVICE_NAME_TRANSLATIONS['emergency-fuel']?.[lang] || (lang === 'hi' ? 'आपातकालीन पेट्रोल/डीजल डिलीवरी' : 'Emergency Highway Fuel Assist')}
                   </h3>
                   <p className="text-xs text-slate-500">Reach-to-Pump Safety Can Delivery</p>
@@ -558,7 +558,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Wrench className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     {SERVICE_NAME_TRANSLATIONS['roadside-puncture']?.[lang] || (lang === 'hi' ? '24/7 रोडसाइड पंक्चर व मैकेनिक' : '24/7 Roadside & Tyre Puncture Assist')}
                   </h3>
                   <p className="text-xs text-slate-500">Immediate On-Site Mobile Mechanic</p>
@@ -684,7 +684,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Pill className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     Pharmacy & Medicine Delivery
                   </h3>
                   <p className="text-xs text-slate-500">30-Min Delivery from Verified Chemists</p>
@@ -791,7 +791,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <PackageCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     Local Genie (Pickup & Drop)
                   </h3>
                   <p className="text-xs text-slate-500">Point-to-Point City Courier for Keys, Documents, Tiffins</p>
@@ -990,7 +990,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Truck className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     Mini-Truck & Goods Auto
                   </h3>
                   <p className="text-xs text-slate-500">Instant Booking for House Shifting, Furniture & Goods</p>
@@ -1171,7 +1171,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <UserCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900">
+                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                     Acting Drivers on Call
                   </h3>
                   <p className="text-xs text-slate-500">Verified Professional Drivers for Your Own Car</p>
@@ -1290,7 +1290,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Zap className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900">
+                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
                     24/7 Electrician & Power Breakdown
                   </h3>
                   <p className="text-xs text-slate-500">20-Min Rapid Arrival • ₹149 Base Inspection</p>
@@ -1388,7 +1388,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                   <Droplets className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900">
+                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
                     Emergency Plumber & Leak Repair
                   </h3>
                   <p className="text-xs text-slate-500">25-Min Rapid Arrival • ₹149 Base Inspection</p>

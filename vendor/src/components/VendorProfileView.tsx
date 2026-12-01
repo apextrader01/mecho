@@ -329,14 +329,40 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
             <select
               value={city}
               onChange={(e) => {
-                setCity(e.target.value);
+                const nextCity = e.target.value;
+                setCity(nextCity);
                 setGpsCoords(null);
+                const cityObj = PHASE1_CITIES.find((c) => c.name === nextCity);
+                if (cityObj && (!address || PHASE1_CITIES.some((c) => address.includes(c.name)))) {
+                  setAddress(`${cityObj.defaultArea}, ${cityObj.name}`);
+                }
               }}
               className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               {PHASE1_CITIES.map((c) => (
                 <option key={c.name} value={c.name}>
                   {c.name} ({c.state})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1">Quick Area / Locality</label>
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  setAddress(`${e.target.value}, ${city}`);
+                  setGpsCoords(null);
+                }
+              }}
+              className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+            >
+              <option value="">Pick an area in {city}...</option>
+              {(PHASE1_CITIES.find((c) => c.name === city)?.areas || []).map((area) => (
+                <option key={area} value={area}>
+                  {area}
                 </option>
               ))}
             </select>
