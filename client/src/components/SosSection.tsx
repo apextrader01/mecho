@@ -873,19 +873,19 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                       key={v.id}
                       type="button"
                       onClick={() => setGenieVehicle(v.id)}
-                      className={`p-2.5 rounded-2xl border text-left transition-all ${
+                      className={`p-3 rounded-2xl border text-left transition-all ${
                         genieVehicle === v.id
-                          ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xl">{v.emoji}</span>
-                        <span className="text-xs font-black text-amber-700 font-mono">From {v.fee}</span>
+                        <span className="text-xs font-black text-amber-700 dark:text-amber-300 font-mono">From {v.fee}</span>
                       </div>
-                      <div className="font-extrabold text-xs text-slate-900 mt-1">{v.name}</div>
-                      <div className="text-[10px] text-slate-500">{v.sub}</div>
-                      <div className="text-[9px] text-amber-800 font-medium mt-0.5 bg-amber-100/60 px-1 py-0.5 rounded">
+                      <div className="font-extrabold text-xs text-slate-900 dark:text-white mt-1.5">{v.name}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">{v.sub}</div>
+                      <div className="text-[10px] text-amber-900 dark:text-amber-200 font-medium mt-1.5 bg-amber-100/80 dark:bg-amber-900/50 px-2 py-0.5 rounded-lg inline-block">
                         {v.bestFor}
                       </div>
                     </button>
@@ -1053,17 +1053,17 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                       onClick={() => setTruckType(v.id)}
                       className={`p-3 rounded-2xl text-left border transition-all ${
                         truckType === v.id
-                          ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500/30 shadow-sm'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 ring-2 ring-blue-500/30 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-2xl">{v.emoji}</span>
-                        <span className="text-xs font-black text-blue-700 font-mono">From {v.fee}</span>
+                        <span className="text-xs font-black text-blue-700 dark:text-blue-300 font-mono">From {v.fee}</span>
                       </div>
-                      <div className="font-extrabold text-xs text-slate-900 mt-1">{v.name}</div>
-                      <div className="text-[10px] text-slate-500 font-medium">{v.sub} • {v.capacity}</div>
-                      <div className="text-[10px] text-blue-900 font-semibold mt-1 bg-blue-100/60 px-1.5 py-0.5 rounded-md inline-block">
+                      <div className="font-extrabold text-xs text-slate-900 dark:text-white mt-1.5">{v.name}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{v.sub} • {v.capacity}</div>
+                      <div className="text-[10px] text-blue-900 dark:text-blue-200 font-semibold mt-1.5 bg-blue-100/80 dark:bg-blue-900/50 px-2 py-0.5 rounded-lg inline-block">
                         {v.bestFor}
                       </div>
                     </button>

@@ -86,6 +86,69 @@ html.dark select:where(:not([class*="dark:bg-"])) {
   border-color: #334155;
 }
 
+/* Dark Mode Pastel & Tinted Surface Normalization (keeps selected cards/badges high-contrast) */
+html.dark .bg-amber-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-amber-100\/60:where(:not([class*="dark:bg-"])),
+html.dark .bg-orange-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-orange-100:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .bg-emerald-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-emerald-50\/70:where(:not([class*="dark:bg-"])),
+html.dark .bg-emerald-100:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .bg-blue-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-blue-100\/60:where(:not([class*="dark:bg-"])),
+html.dark .bg-indigo-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-sky-50:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(59, 130, 246, 0.15);
+}
+html.dark .bg-rose-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-red-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-rose-100:where(:not([class*="dark:bg-"])),
+html.dark .bg-red-100:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(244, 63, 94, 0.15);
+}
+html.dark .bg-purple-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-teal-50:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(168, 85, 247, 0.14);
+}
+
+html.dark .text-amber-700:where(:not([class*="dark:text-"])),
+html.dark .text-amber-800:where(:not([class*="dark:text-"])),
+html.dark .text-amber-900:where(:not([class*="dark:text-"])) { color: #fde68a; }
+html.dark .text-orange-700:where(:not([class*="dark:text-"])),
+html.dark .text-orange-800:where(:not([class*="dark:text-"])) { color: #fed7aa; }
+html.dark .text-emerald-700:where(:not([class*="dark:text-"])),
+html.dark .text-emerald-800:where(:not([class*="dark:text-"])),
+html.dark .text-emerald-900:where(:not([class*="dark:text-"])) { color: #a7f3d0; }
+html.dark .text-blue-700:where(:not([class*="dark:text-"])),
+html.dark .text-blue-800:where(:not([class*="dark:text-"])),
+html.dark .text-blue-900:where(:not([class*="dark:text-"])),
+html.dark .text-indigo-700:where(:not([class*="dark:text-"])),
+html.dark .text-indigo-800:where(:not([class*="dark:text-"])) { color: #bfdbfe; }
+html.dark .text-rose-700:where(:not([class*="dark:text-"])),
+html.dark .text-rose-800:where(:not([class*="dark:text-"])),
+html.dark .text-rose-900:where(:not([class*="dark:text-"])),
+html.dark .text-red-700:where(:not([class*="dark:text-"])) { color: #fecdd3; }
+
+/* Sleek Modern Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.55);
+}
+
 /* Safe area insets for mobile gesture bars & notches */
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom, 0.5rem), 0.5rem);

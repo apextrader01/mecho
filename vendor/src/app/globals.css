@@ -117,6 +117,39 @@ html:not(.dark) .vendor-theme-surface textarea {
   border-color: #cbd5e1;
 }
 
+/* Dark Mode Pastel & Tinted Surface Normalization */
+html.dark .bg-amber-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-orange-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-blue-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-blue-50\/50:where(:not([class*="dark:bg-"])),
+html.dark .bg-emerald-50:where(:not([class*="dark:bg-"])),
+html.dark .bg-rose-50:where(:not([class*="dark:bg-"])) {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+html.dark .text-blue-700:where(:not([class*="dark:text-"])),
+html.dark .text-blue-800:where(:not([class*="dark:text-"])),
+html.dark .text-blue-900:where(:not([class*="dark:text-"])) { color: #bfdbfe; }
+html.dark .text-emerald-700:where(:not([class*="dark:text-"])),
+html.dark .text-emerald-800:where(:not([class*="dark:text-"])) { color: #a7f3d0; }
+html.dark .text-amber-800:where(:not([class*="dark:text-"])),
+html.dark .text-amber-900:where(:not([class*="dark:text-"])) { color: #fde68a; }
+
+/* Sleek Modern Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.55);
+}
+
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom, 0.5rem), 0.5rem);
 }
