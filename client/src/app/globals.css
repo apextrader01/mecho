@@ -173,3 +173,21 @@ html.dark ::-webkit-scrollbar-thumb {
 .animate-sos {
   animation: pulse-sos 2s infinite ease-in-out;
 }
+
+/* Mobile Keyboard & Modal Compositor Fix */
+input, textarea, select {
+  scroll-margin-top: 72px;
+  scroll-margin-bottom: 140px;
+}
+
+@media (max-width: 639px) {
+  .fixed.inset-0[class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .fixed.inset-0 > .overflow-y-auto,
+  .fixed.inset-0 .overflow-y-auto[class*="max-h-"] {
+    transform: translateZ(0);
+    padding-bottom: calc(1.25rem + var(--keyboard-inset, 0px));
+  }
+}

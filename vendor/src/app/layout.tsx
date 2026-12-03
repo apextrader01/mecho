@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  interactiveWidget: 'resizes-content'
+  interactiveWidget: 'resizes-visual'
 };
 
 export default function RootLayout({
@@ -44,7 +44,6 @@ export default function RootLayout({
         <link rel="manifest" href="/vendor/manifest.json" />
         <link rel="icon" href="/vendor/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/vendor/icon.svg" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

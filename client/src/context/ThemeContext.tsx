@@ -75,6 +75,45 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const updateKeyboardInset = () => {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const diff = window.innerHeight - vv.height;
+      const inset = diff > 100 ? Math.round(diff) : 0;
+      document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
+    };
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (window.innerWidth >= 768) return;
+      const target = e.target as HTMLElement | null;
+      if (!target || !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        updateKeyboardInset();
+        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 200);
+    };
+
+    const handleFocusOut = () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      setTimeout(updateKeyboardInset, 120);
+    };
+
+    window.visualViewport?.addEventListener('resize', updateKeyboardInset);
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      window.visualViewport?.removeEventListener('resize', updateKeyboardInset);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
+
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
     applyTheme(newTheme);
