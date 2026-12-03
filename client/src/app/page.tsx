@@ -1,21 +1,27 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import SosSection, { SosModalType } from '../components/SosSection';
 import CategoryGrid from '../components/CategoryGrid';
-import QuotesHub from '../components/QuotesHub';
-import CommerceSection from '../components/CommerceSection';
-import OrdersTracker from '../components/OrdersTracker';
-import ChatModal from '../components/ChatModal';
-import AuthModal from '../components/AuthModal';
-import ProfileDrawer from '../components/ProfileDrawer';
-import CustomerAccountView from '../components/CustomerAccountView';
 import InstallAppBanner from '../components/InstallAppBanner';
-import CityAreaModal from '../components/CityAreaModal';
 import PermissionsPromptModal from '../components/PermissionsPromptModal';
-import FoodDeliveryModal from '../components/FoodDeliveryModal';
+
+const TabSkeleton = () => (
+  <div className="h-48 rounded-3xl bg-slate-200/70 dark:bg-slate-800/60 animate-pulse" />
+);
+
+const QuotesHub = dynamic(() => import('../components/QuotesHub'), { loading: TabSkeleton });
+const CommerceSection = dynamic(() => import('../components/CommerceSection'), { loading: TabSkeleton });
+const OrdersTracker = dynamic(() => import('../components/OrdersTracker'), { loading: TabSkeleton });
+const CustomerAccountView = dynamic(() => import('../components/CustomerAccountView'), { loading: TabSkeleton });
+const ChatModal = dynamic(() => import('../components/ChatModal'), { ssr: false });
+const AuthModal = dynamic(() => import('../components/AuthModal'), { ssr: false });
+const ProfileDrawer = dynamic(() => import('../components/ProfileDrawer'), { ssr: false });
+const CityAreaModal = dynamic(() => import('../components/CityAreaModal'), { ssr: false });
+const FoodDeliveryModal = dynamic(() => import('../components/FoodDeliveryModal'), { ssr: false });
 import {
   FileText,
   ShoppingBag,

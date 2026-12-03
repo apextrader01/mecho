@@ -1,17 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import AdminHeader from '../components/AdminHeader';
 import AdminLoginScreen from '../components/AdminLoginScreen';
 import KycVerificationTab from '../components/KycVerificationTab';
-import LiveDispatchesTab from '../components/LiveDispatchesTab';
-import CategoryManagerTab from '../components/CategoryManagerTab';
-import CustomerDirectoryTab from '../components/CustomerDirectoryTab';
-import VendorRosterTab from '../components/VendorRosterTab';
 import AdminPermissionsModal from '../components/AdminPermissionsModal';
-import AdminCoreTab from '../components/AdminCoreTab';
-import FinancialCommandTab from '../components/FinancialCommandTab';
+
+const TabSkeleton = () => <div className="h-48 rounded-3xl bg-slate-200/70 animate-pulse" />;
+
+const LiveDispatchesTab = dynamic(() => import('../components/LiveDispatchesTab'), { loading: TabSkeleton });
+const OperationsHubTab = dynamic(() => import('../components/OperationsHubTab'), { loading: TabSkeleton });
+const CategoryManagerTab = dynamic(() => import('../components/CategoryManagerTab'), { loading: TabSkeleton });
+const CustomerDirectoryTab = dynamic(() => import('../components/CustomerDirectoryTab'), { loading: TabSkeleton });
+const VendorRosterTab = dynamic(() => import('../components/VendorRosterTab'), { loading: TabSkeleton });
+const AdminCoreTab = dynamic(() => import('../components/AdminCoreTab'), { loading: TabSkeleton });
+const FinancialCommandTab = dynamic(() => import('../components/FinancialCommandTab'), { loading: TabSkeleton });
 
 export default function AdminHomePage() {
   const { adminUser, loading } = useAdminAuth();
@@ -36,6 +41,7 @@ export default function AdminHomePage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28 md:pb-8">
         {activeTab === 'kyc' && <KycVerificationTab />}
         {activeTab === 'dispatches' && <LiveDispatchesTab />}
+        {activeTab === 'operations' && <OperationsHubTab />}
         {activeTab === 'customers' && <CustomerDirectoryTab />}
         {activeTab === 'vendors' && <VendorRosterTab />}
         {activeTab === 'categories' && <CategoryManagerTab />}
@@ -59,12 +65,22 @@ export default function AdminHomePage() {
 
         <button
           onClick={() => setActiveTab('dispatches')}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all ${
             activeTab === 'dispatches' ? 'text-violet-400 font-black scale-105' : 'text-slate-400 font-medium'
           }`}
         >
           <span className="text-lg">🗺️</span>
           <span className="text-[10px]">Radar</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('operations')}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all ${
+            activeTab === 'operations' ? 'text-violet-400 font-black scale-105' : 'text-slate-400 font-medium'
+          }`}
+        >
+          <span className="text-lg">📦</span>
+          <span className="text-[10px]">Ops</span>
         </button>
 
         <button

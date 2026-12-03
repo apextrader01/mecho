@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuth } from '../context/AuthContext';
 import { SUPPORTED_LANGUAGES, Language } from '../lib/i18n';
 import {
@@ -15,9 +16,10 @@ import {
   Sparkles,
   Wallet
 } from 'lucide-react';
-import CityAreaModal from './CityAreaModal';
-import WalletDrawer from './WalletDrawer';
 import ThemeAndFontToggle from './ThemeAndFontToggle';
+
+const CityAreaModal = dynamic(() => import('./CityAreaModal'), { ssr: false });
+const WalletDrawer = dynamic(() => import('./WalletDrawer'), { ssr: false });
 
 interface HeaderProps {
   activeTab: string;

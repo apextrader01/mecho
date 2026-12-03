@@ -1,19 +1,25 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import VendorHeader from '../components/VendorHeader';
 import SosDispatchesFeed from '../components/SosDispatchesFeed';
-import QuoteRequestsFeed from '../components/QuoteRequestsFeed';
-import SubscriptionManager from '../components/SubscriptionManager';
-import EarningsSummary from '../components/EarningsSummary';
-import VendorChatModal from '../components/VendorChatModal';
-import VendorAuthModal from '../components/VendorAuthModal';
-import VendorProfileDrawer from '../components/VendorProfileDrawer';
-import VendorProfileView from '../components/VendorProfileView';
-import VendorProductCatalog from '../components/VendorProductCatalog';
 import VendorInstallAppBanner from '../components/VendorInstallAppBanner';
 import VendorPermissionsModal from '../components/VendorPermissionsModal';
 import { useVendorAuth } from '../context/VendorAuthContext';
+
+const TabSkeleton = () => (
+  <div className="h-48 rounded-3xl bg-slate-200/70 dark:bg-slate-800/60 animate-pulse" />
+);
+
+const QuoteRequestsFeed = dynamic(() => import('../components/QuoteRequestsFeed'), { loading: TabSkeleton });
+const SubscriptionManager = dynamic(() => import('../components/SubscriptionManager'), { loading: TabSkeleton });
+const EarningsSummary = dynamic(() => import('../components/EarningsSummary'), { loading: TabSkeleton });
+const VendorProfileView = dynamic(() => import('../components/VendorProfileView'), { loading: TabSkeleton });
+const VendorProductCatalog = dynamic(() => import('../components/VendorProductCatalog'), { loading: TabSkeleton });
+const VendorChatModal = dynamic(() => import('../components/VendorChatModal'), { ssr: false });
+const VendorAuthModal = dynamic(() => import('../components/VendorAuthModal'), { ssr: false });
+const VendorProfileDrawer = dynamic(() => import('../components/VendorProfileDrawer'), { ssr: false });
 
 export default function VendorHomePage() {
   const { vendor, toggleOnline, t } = useVendorAuth();

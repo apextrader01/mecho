@@ -27,20 +27,50 @@ import {
 
 export default function AdminCoreTab() {
   const [core, setCore] = useState<any | null>(null);
+  const [serverErrors, setServerErrors] = useState<any[]>([]);
+  const [reconciling, setReconciling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [clickFilter, setClickFilter] = useState<'ALL' | '2xx' | 'ERRORS'>('ALL');
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const loadCore = async () => {
     try {
-      const res = await adminApiRequest('/admin/system-core');
-      if (res.success && res.core) {
-        setCore(res.core);
+      const [coreRes, errRes] = await Promise.all([
+        adminApiRequest('/admin/system-core'),
+        adminApiRequest('/admin/errors')
+      ]);
+      if (coreRes.success && coreRes.core) {
+        setCore(coreRes.core);
+      }
+      if (errRes.success) {
+        setServerErrors(errRes.errors || []);
       }
     } catch (err) {
       console.error('Failed to load system core telemetry:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRunReconciliation = async () => {
+    setReconciling(true);
+    try {
+      const res = await adminApiRequest('/admin/reconcile', { method: 'POST' });
+      if (res.success && res.report) {
+        triggerNotice(`Reconciliation ${res.report.status}: ${res.report.totalWalletsAudited} wallets & ${res.report.totalTransactionsAudited} txns audited.`);
+      }
+    } catch (err: any) {
+      triggerNotice(err?.message || 'Reconciliation failed');
+    } finally {
+      setReconciling(false);
+    }
+  };
+
+  const handleClearErrors = async () => {
+    const res = await adminApiRequest('/admin/errors', { method: 'DELETE' });
+    if (res.success) {
+      setServerErrors([]);
+      triggerNotice('Cleared server error log buffer');
     }
   };
 
@@ -142,6 +172,15 @@ export default function AdminCoreTab() {
 
           {/* Quick Actions */}
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleRunReconciliation}
+              disabled={reconciling}
+              className="px-3.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{reconciling ? 'Auditing Ledger...' : 'Run Reconciliation'}</span>
+            </button>
             <button
               type="button"
               onClick={downloadTelemetryJson}
@@ -641,6 +680,54 @@ export default function AdminCoreTab() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Backend Errors & Issues Log */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600" />
+              <span>Backend Errors &amp; Issues Log ({serverErrors.length})</span>
+            </h3>
+            <p className="text-xs text-slate-500">
+              Live 5xx responses and unhandled server exceptions captured by backend telemetry
+            </p>
+          </div>
+          {serverErrors.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearErrors}
+              className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 self-start sm:self-auto"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Clear Log</span>
+            </button>
+          )}
+        </div>
+
+        {serverErrors.length === 0 ? (
+          <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>No backend 5xx errors or unhandled exceptions recorded since last restart.</span>
+          </div>
+        ) : (
+          <div className="space-y-2 max-h-72 overflow-y-auto">
+            {serverErrors.map((err: any) => (
+              <div key={err.id} className="p-3 rounded-2xl bg-rose-50/60 border border-rose-200 text-xs space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-black text-rose-800">
+                    [{err.timeStr}] {err.method} {err.path} → {err.statusCode}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                    {err.source}
+                  </span>
+                </div>
+                <p className="text-rose-900 font-medium">{err.message}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -18,19 +18,42 @@ const getCategoryIcon = (slug?: string) => {
 
 export default function LiveDispatchesTab() {
   const [liveDispatches, setLiveDispatches] = useState<any[]>([]);
+  const [onlineVendors, setOnlineVendors] = useState<any[]>([]);
+  const [reassignTargets, setReassignTargets] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadLiveFeed = async () => {
     try {
       setLoading(true);
-      const res = await adminApiRequest('/admin/live-map');
-      if (res.success && res.liveDispatches) {
-        setLiveDispatches(res.liveDispatches);
+      const [mapRes, vendorsRes] = await Promise.all([
+        adminApiRequest('/admin/live-map'),
+        adminApiRequest('/admin/vendors?kycStatus=APPROVED&limit=100')
+      ]);
+      if (mapRes.success && mapRes.liveDispatches) {
+        setLiveDispatches(mapRes.liveDispatches);
+      }
+      if (vendorsRes.success && vendorsRes.vendors) {
+        setOnlineVendors(vendorsRes.vendors);
       }
     } catch (err) {
       console.error('Failed to load live feed:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOverride = async (dispatchId: string, action: 'CANCEL' | 'REASSIGN') => {
+    const vendorId = reassignTargets[dispatchId];
+    if (action === 'REASSIGN' && !vendorId) return;
+    const res = await adminApiRequest(`/admin/dispatches/${dispatchId}/override`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action, vendorId })
+    });
+    if (res.success) {
+      setNotice(res.message || `Dispatch ${action.toLowerCase()}ed`);
+      setTimeout(() => setNotice(null), 3000);
+      loadLiveFeed();
     }
   };
 
@@ -42,6 +65,11 @@ export default function LiveDispatchesTab() {
 
   return (
     <div className="space-y-4">
+      {notice && (
+        <div className="p-3 rounded-2xl bg-violet-900 text-violet-100 text-xs font-bold shadow-md">
+          {notice}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
@@ -105,7 +133,7 @@ export default function LiveDispatchesTab() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
               <div className="text-left sm:text-right">
                 <span className="font-mono font-bold block text-slate-700">
                   OTP: {d.startOtp} / {d.endOtp}
@@ -118,6 +146,35 @@ export default function LiveDispatchesTab() {
               <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 animate-pulse shrink-0">
                 {d.status}
               </span>
+
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={reassignTargets[d.id] || ''}
+                  onChange={(e) => setReassignTargets({ ...reassignTargets, [d.id]: e.target.value })}
+                  className="text-[11px] px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 max-w-[140px]"
+                >
+                  <option value="">Reassign partner...</option>
+                  {onlineVendors.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.businessName} ({v.city})
+                    </option>
+                  ))}
+                </select>
+                {reassignTargets[d.id] && (
+                  <button
+                    onClick={() => handleOverride(d.id, 'REASSIGN')}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-bold"
+                  >
+                    Assign
+                  </button>
+                )}
+                <button
+                  onClick={() => handleOverride(d.id, 'CANCEL')}
+                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           </div>
         ))}

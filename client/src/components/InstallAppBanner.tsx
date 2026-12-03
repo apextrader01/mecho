@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { DeviceSensorService } from '../lib/deviceSensors';
 import { Bell, Smartphone, X, CheckCircle2, Download } from 'lucide-react';
-import InstallModal from './InstallModal';
+
+const InstallModal = dynamic(() => import('./InstallModal'), { ssr: false });
 
 export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);

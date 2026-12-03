@@ -8,7 +8,7 @@ import path from 'path';
 import fs from 'fs';
 import { initSocketServer, getSocketMode } from './lib/socket';
 import { getCacheMode } from './lib/cache';
-import { telemetryMiddleware } from './lib/telemetry';
+import { telemetryMiddleware, recordServerError } from './lib/telemetry';
 
 import authRoutes from './routes/auth.routes';
 import categoryRoutes from './routes/category.routes';
@@ -114,6 +114,13 @@ app.use('/api/wallet', walletRoutes);
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error('Unhandled API Error:', err);
+  recordServerError({
+    source: 'UNHANDLED_EXCEPTION',
+    method: req.method,
+    path: req.originalUrl || req.url,
+    statusCode: 500,
+    message: err?.message || 'Internal server error'
+  });
   res.status(500).json({
     success: false,
     error: 'Internal server error',

@@ -7,9 +7,10 @@ import { execSync } from 'child_process';
 import prisma from '../config/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { KycStatus } from '../types';
-import { getCacheMode, getRedisStats } from '../lib/cache';
+import { getCacheMode, getRedisStats, cacheGet, cacheSet, cacheDel } from '../lib/cache';
 import { getSocketMode, getConnectedSocketCount } from '../lib/socket';
-import { getTelemetrySnapshot } from '../lib/telemetry';
+import { getTelemetrySnapshot, getRecentErrors, clearRecentErrors } from '../lib/telemetry';
+import { ReconciliationService } from '../services/reconciliation.service';
 import { calculateDistanceKm } from '../services/haversine';
 import { resolveLocationCoords, vendorMatchesCategory } from '../utils/geo';
 
@@ -219,25 +220,41 @@ export async function getVendorEarnings(req: AuthenticatedRequest, res: Response
 
 export async function getAdminDashboardStats(req: AuthenticatedRequest, res: Response) {
   try {
-    const [totalUsers, totalVendors, pendingKyc, activeDispatches, openRfqs, totalOrders] = await Promise.all([
+    const cacheKey = 'admin:dashboard-stats';
+    const cached = await cacheGet<any>(cacheKey);
+    if (cached) {
+      return res.json({ success: true, cached: true, stats: cached });
+    }
+
+    const [totalUsers, totalVendors, pendingKyc, activeDispatches, openRfqs, totalOrders, activeSubscriptions, totalReviews] = await Promise.all([
       prisma.user.count({ where: { role: 'USER' } }),
       prisma.vendorProfile.count(),
       prisma.vendorProfile.count({ where: { kycStatus: 'PENDING' } }),
       prisma.dispatchBooking.count({ where: { status: { in: ['REQUESTED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'] } } }),
       prisma.quotationRequest.count({ where: { status: { in: ['OPEN', 'QUOTES_RECEIVED'] } } }),
-      prisma.commerceOrder.count()
+      prisma.commerceOrder.count(),
+      prisma.subscription.count({ where: { status: 'ACTIVE' } }),
+      prisma.review.count()
     ]);
+
+    const stats = {
+      totalUsers,
+      totalVendors,
+      pendingKyc,
+      activeDispatches,
+      openRfqs,
+      totalOrders,
+      activeSubscriptions,
+      totalReviews,
+      recentErrorCount: getRecentErrors().length
+    };
+
+    await cacheSet(cacheKey, stats, 15);
 
     return res.json({
       success: true,
-      stats: {
-        totalUsers,
-        totalVendors,
-        pendingKyc,
-        activeDispatches,
-        openRfqs,
-        totalOrders
-      }
+      cached: false,
+      stats
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
@@ -743,4 +760,269 @@ export async function discoverNearbyVendors(req: Request, res: Response) {
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }
+}
+
+// =============================================================================
+// TOP-LEVEL ADMIN OPERATIONS: DISPATCH OVERRIDE, ORDERS, RFQS, SUBS, REVIEWS, ERRORS
+// =============================================================================
+
+export async function overrideAdminDispatch(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { dispatchId } = req.params;
+    const { action, vendorId } = req.body;
+
+    const existing = await prisma.dispatchBooking.findUnique({ where: { id: dispatchId } });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Dispatch booking not found' });
+    }
+
+    if (action === 'CANCEL') {
+      const updated = await prisma.dispatchBooking.update({
+        where: { id: dispatchId },
+        data: { status: 'CANCELLED' }
+      });
+      await cacheDel('admin:dashboard-stats');
+      return res.json({ success: true, message: 'Dispatch cancelled by Admin', dispatch: updated });
+    }
+
+    if (action === 'REASSIGN' && vendorId) {
+      const vendor = await prisma.vendorProfile.findUnique({ where: { id: vendorId } });
+      if (!vendor) {
+        return res.status(404).json({ success: false, error: 'Target vendor not found' });
+      }
+      const updated = await prisma.dispatchBooking.update({
+        where: { id: dispatchId },
+        data: {
+          vendorId,
+          status: existing.status === 'REQUESTED' ? 'ACCEPTED' : existing.status,
+          acceptedAt: existing.acceptedAt || new Date()
+        }
+      });
+      await cacheDel('admin:dashboard-stats');
+      return res.json({ success: true, message: `Dispatch reassigned to ${vendor.businessName}`, dispatch: updated });
+    }
+
+    return res.status(400).json({ success: false, error: 'Invalid action. Use CANCEL or REASSIGN with vendorId.' });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getAdminOrders(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { status, page = '1', limit = '40' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 40));
+    const where: any = {};
+    if (status && typeof status === 'string' && status !== 'ALL') {
+      where.status = status;
+    }
+
+    const [orders, total] = await Promise.all([
+      prisma.commerceOrder.findMany({
+        where,
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          vendor: { select: { id: true, businessName: true, city: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (pageNum - 1) * takeNum,
+        take: takeNum
+      }),
+      prisma.commerceOrder.count({ where })
+    ]);
+
+    return res.json({
+      success: true,
+      orders: orders.map((o) => ({
+        ...o,
+        items: (() => { try { return JSON.parse(o.items || '[]'); } catch { return []; } })()
+      })),
+      pagination: { page: pageNum, limit: takeNum, total, totalPages: Math.ceil(total / takeNum) }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function updateAdminOrderStatus(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { orderId } = req.params;
+    const { status } = req.body;
+    const allowed = ['PLACED', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, error: 'Invalid order status' });
+    }
+    const updated = await prisma.commerceOrder.update({ where: { id: orderId }, data: { status } });
+    await cacheDel('admin:dashboard-stats');
+    return res.json({ success: true, message: `Order updated to ${status}`, order: updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getAdminRfqs(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { status, page = '1', limit = '40' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 40));
+    const where: any = {};
+    if (status && typeof status === 'string' && status !== 'ALL') {
+      where.status = status;
+    }
+
+    const [rfqs, total] = await Promise.all([
+      prisma.quotationRequest.findMany({
+        where,
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          category: { select: { name: true, slug: true } },
+          _count: { select: { quotes: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (pageNum - 1) * takeNum,
+        take: takeNum
+      }),
+      prisma.quotationRequest.count({ where })
+    ]);
+
+    return res.json({
+      success: true,
+      rfqs,
+      pagination: { page: pageNum, limit: takeNum, total, totalPages: Math.ceil(total / takeNum) }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function updateAdminRfqStatus(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { rfqId } = req.params;
+    const { status } = req.body;
+    const allowed = ['OPEN', 'QUOTES_RECEIVED', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, error: 'Invalid RFQ status' });
+    }
+    const updated = await prisma.quotationRequest.update({ where: { id: rfqId }, data: { status } });
+    await cacheDel('admin:dashboard-stats');
+    return res.json({ success: true, message: `RFQ updated to ${status}`, rfq: updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getAdminSubscriptions(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { status, page = '1', limit = '40' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 40));
+    const where: any = {};
+    if (status && typeof status === 'string' && status !== 'ALL') {
+      where.status = status;
+    }
+
+    const [subscriptions, total] = await Promise.all([
+      prisma.subscription.findMany({
+        where,
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          vendor: { select: { id: true, businessName: true, city: true } },
+          product: { select: { name: true, price: true, unit: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (pageNum - 1) * takeNum,
+        take: takeNum
+      }),
+      prisma.subscription.count({ where })
+    ]);
+
+    return res.json({
+      success: true,
+      subscriptions,
+      pagination: { page: pageNum, limit: takeNum, total, totalPages: Math.ceil(total / takeNum) }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function updateAdminSubscriptionStatus(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { subId } = req.params;
+    const { status } = req.body;
+    const allowed = ['ACTIVE', 'PAUSED', 'CANCELLED'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, error: 'Invalid subscription status' });
+    }
+    const updated = await prisma.subscription.update({
+      where: { id: subId },
+      data: { status, ...(status === 'CANCELLED' ? { endDate: new Date() } : {}) }
+    });
+    await cacheDel('admin:dashboard-stats');
+    return res.json({ success: true, message: `Subscription updated to ${status}`, subscription: updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getAdminReviews(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { page = '1', limit = '40' } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const takeNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 40));
+
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          vendor: { select: { id: true, businessName: true, city: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (pageNum - 1) * takeNum,
+        take: takeNum
+      }),
+      prisma.review.count()
+    ]);
+
+    return res.json({
+      success: true,
+      reviews,
+      pagination: { page: pageNum, limit: takeNum, total, totalPages: Math.ceil(total / takeNum) }
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function deleteAdminReview(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { reviewId } = req.params;
+    await prisma.review.delete({ where: { id: reviewId } });
+    await cacheDel('admin:dashboard-stats');
+    return res.json({ success: true, message: 'Review removed by Admin' });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function runAdminReconciliation(req: AuthenticatedRequest, res: Response) {
+  try {
+    const report = await ReconciliationService.runReconciliationAudit();
+    return res.json({ success: true, report });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function getAdminServerErrors(req: AuthenticatedRequest, res: Response) {
+  return res.json({
+    success: true,
+    errors: getRecentErrors()
+  });
+}
+
+export async function clearAdminServerErrors(req: AuthenticatedRequest, res: Response) {
+  clearRecentErrors();
+  return res.json({ success: true, message: 'Cleared recent server error buffer' });
 }
