@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/api';
+import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import {
   FileText,
   Plus,
@@ -389,10 +389,18 @@ export default function QuotesHub({
     e.target.value = '';
   };
 
+  const [rfqFormError, setRfqFormError] = useState<string | null>(null);
+
   const handleCreateRfq = async (e: React.FormEvent) => {
     e.preventDefault();
+    setRfqFormError(null);
+    if (!hasAuthToken()) {
+      setRfqFormError('Please sign in with your mobile number to post this quote request.');
+      promptLogin('Please sign in to submit your Quote Request (your form details are kept).');
+      return;
+    }
     if (targetMode === 'selected' && selectedVendorIds.length === 0) {
-      alert('Please select at least 1 specific shop/partner or choose Broadcast to All Matching Shops.');
+      setRfqFormError('Please select at least 1 specific shop/partner or choose Broadcast to All Matching Shops.');
       return;
     }
     setSubmitting(true);
@@ -454,7 +462,7 @@ export default function QuotesHub({
         loadRfqDetails(res.rfq.id);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to post RFQ');
+      setRfqFormError(err.message || 'Failed to post RFQ');
     } finally {
       setSubmitting(false);
     }
@@ -462,6 +470,10 @@ export default function QuotesHub({
 
   const handleConfirmEscrowBooking = async () => {
     if (!selectedRfq || !bookingModalQuote) return;
+    if (!hasAuthToken()) {
+      promptLogin('Please sign in to confirm your booking.');
+      return;
+    }
     setBookingProcessing(true);
 
     try {
@@ -479,7 +491,7 @@ export default function QuotesHub({
         }, 1800);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to accept quote');
+      setRfqFormError(err.message || 'Failed to accept quote');
     } finally {
       setBookingProcessing(false);
     }
@@ -1748,6 +1760,12 @@ export default function QuotesHub({
                   </div>
                 )}
               </div>
+
+              {rfqFormError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-bold">
+                  {rfqFormError}
+                </div>
+              )}
 
               <div className="flex items-center gap-2 pt-2">
                 <button

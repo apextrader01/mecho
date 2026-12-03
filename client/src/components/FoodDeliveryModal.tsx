@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/api';
+import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import { DeviceSensorService } from '../lib/deviceSensors';
 import {
   UtensilsCrossed,
@@ -128,6 +128,10 @@ export default function FoodDeliveryModal({ isOpen, onClose, onOrderPlaced }: Fo
 
   const handleCheckout = async () => {
     if (cartItems.length === 0) return;
+    if (!hasAuthToken()) {
+      promptLogin('Please sign in with your mobile number to place your food order.');
+      return;
+    }
     try {
       setSubmittingOrder(true);
       const restaurantId = cartItems[0].restaurantId;

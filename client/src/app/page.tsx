@@ -51,6 +51,7 @@ export default function HomePage() {
 
   // Customer Account & Profile Modals
   const [authModalOpen, setAuthModalOpenState] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [profileDrawerOpen, setProfileDrawerOpenState] = useState(false);
   const [cityModalOpen, setCityModalOpenState] = useState(false);
   const [foodModalOpen, setFoodModalOpenState] = useState(false);
@@ -195,11 +196,20 @@ export default function HomePage() {
 
     window.addEventListener('popstate', handlePopState);
 
+    const handleRequireAuth = (ev: any) => {
+      const msg = ev?.detail?.message || 'Please sign in to continue.';
+      setAuthNotice(msg);
+      setAuthModalOpenState(true);
+      setTimeout(() => setAuthNotice(null), 5000);
+    };
+    window.addEventListener('shortedge:require-auth', handleRequireAuth);
+
     return () => {
       if (backListenerHandle) {
         backListenerHandle.remove();
       }
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('shortedge:require-auth', handleRequireAuth);
     };
   }, []);
 
@@ -267,6 +277,13 @@ export default function HomePage() {
 
       {/* PWA Mobile App Install Banner (compact) */}
       <InstallAppBanner />
+
+      {authNotice && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-orange-600 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-slate-700 dark:border-orange-400">
+          <span>🔐 {authNotice}</span>
+          <button onClick={() => setAuthNotice(null)} className="opacity-75 hover:opacity-100">✕</button>
+        </div>
+      )}
 
       <div className="flex-1 w-full">
         <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-28 md:pb-8 space-y-4 sm:space-y-6">

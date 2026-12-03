@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/api';
+import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import {
   ShoppingBag,
   CalendarDays,
@@ -111,7 +111,18 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
     });
   };
 
+  const [commerceToast, setCommerceToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const showToast = (type: 'success' | 'error', text: string) => {
+    setCommerceToast({ type, text });
+    setTimeout(() => setCommerceToast(null), 4000);
+  };
+
   const handleCheckout = async () => {
+    if (!hasAuthToken()) {
+      showToast('error', 'Please sign in with your mobile number to place your order.');
+      promptLogin('Please sign in to complete your Kirana order.');
+      return;
+    }
     const items = Object.entries(cart).map(([prodId, qty]) => {
       const prod = products.find(p => p.id === prodId)!;
       return {
@@ -140,16 +151,21 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       });
 
       if (res.success) {
-        alert(`Order placed successfully! Delivery OTP is: ${res.order.deliveryOtp}`);
+        showToast('success', `Order placed! Delivery OTP: ${res.order.deliveryOtp}`);
         setCart({});
       }
     } catch (err: any) {
-      alert(err.message || 'Checkout failed');
+      showToast('error', err.message || 'Checkout failed');
     }
   };
 
   const handleCreateSubscription = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasAuthToken()) {
+      showToast('error', 'Please sign in with your mobile number to start a daily subscription.');
+      promptLogin('Please sign in to activate your daily subscription.');
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -171,12 +187,12 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
       });
 
       if (res.success) {
-        alert('Daily delivery subscription activated!');
+        showToast('success', 'Daily delivery subscription activated!');
         setShowSubModal(false);
         loadCommerceData();
       }
     } catch (err: any) {
-      alert(err.message || 'Subscription failed');
+      showToast('error', err.message || 'Subscription failed');
     } finally {
       setSubmitting(false);
     }
@@ -206,6 +222,18 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
 
   return (
     <div className="mb-10">
+      {commerceToast && (
+        <div
+          className={`mb-4 p-3.5 rounded-2xl text-xs font-bold flex items-center justify-between shadow-sm border ${
+            commerceToast.type === 'success'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'
+              : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+          }`}
+        >
+          <span>{commerceToast.text}</span>
+          <button onClick={() => setCommerceToast(null)} className="opacity-70 hover:opacity-100">✕</button>
+        </div>
+      )}
       {/* Banner */}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-3xl p-6 text-white mb-6 shadow-xl shadow-emerald-500/10">
         <div className="max-w-2xl">
