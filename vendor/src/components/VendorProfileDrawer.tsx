@@ -242,26 +242,26 @@ export default function VendorProfileDrawer({ isOpen, onClose, onOpenLogin }: Ve
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col text-white">
+        <div className="vendor-theme-surface w-screen max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col text-slate-900 dark:text-white">
           {/* Header */}
-          <div className="bg-slate-950 px-4 sm:px-6 py-4 flex items-center justify-between border-b border-slate-800">
+          <div className="bg-slate-50 dark:bg-slate-950 px-4 sm:px-6 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <button
                 onClick={onClose}
-                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-all flex items-center gap-1 active:scale-95"
+                className="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white transition-all flex items-center gap-1 active:scale-95"
                 title="Go Back"
               >
-                <ArrowLeft className="w-4 h-4 text-orange-400" />
+                <ArrowLeft className="w-4 h-4 text-orange-500 dark:text-orange-400" />
                 <span className="text-xs font-bold">Back</span>
               </button>
               <div>
-                <h3 className="font-extrabold text-base tracking-tight">Partner Account</h3>
-                <p className="text-[11px] text-slate-400">KYC, Pricing & Documents</p>
+                <h3 className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">Partner Account</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">KYC, Pricing &amp; Documents</p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+              className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>

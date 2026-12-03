@@ -282,22 +282,22 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   });
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-t-[28px] sm:rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
+      <div className="vendor-theme-surface bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-[28px] sm:rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] text-slate-900 dark:text-white">
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/90 sticky top-0 z-10 backdrop-blur-md">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between bg-slate-50 dark:bg-slate-900/90 sticky top-0 z-10 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-orange-600/20 border border-orange-500/30 flex items-center justify-center text-orange-400 font-black">
+            <div className="w-8 h-8 rounded-xl bg-orange-100 dark:bg-orange-600/20 border border-orange-200 dark:border-orange-500/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-black">
               SE
             </div>
             <div>
-              <h3 className="font-extrabold text-sm sm:text-base text-white tracking-tight flex items-center gap-1.5">
+              <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
                 <span>ShortEdge Partner Portal</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-500/20">
                   {tab === 'login' ? 'Sign In' : `Register (Step ${regStep}/3)`}
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {tab === 'login'
                   ? 'Access your dispatches, emergency sirens, and payout reports'
                   : 'Register your workshop, select your services, and start receiving dispatches'}
@@ -309,7 +309,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-slate-800/80 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -317,11 +317,11 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
 
         {/* Top Mode Tabs */}
         {regStep !== 4 && (
-          <div className="grid grid-cols-2 p-1.5 bg-slate-950/80 border-b border-slate-800/60 text-xs font-bold">
+          <div className="grid grid-cols-2 p-1.5 bg-slate-100 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800/60 text-xs font-bold">
             <button
               onClick={() => { setTab('login'); setErrorMessage(null); }}
               className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
-                tab === 'login' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                tab === 'login' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <KeyRound className="w-3.5 h-3.5" />
@@ -330,7 +330,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
             <button
               onClick={() => { setTab('register'); setRegStep(1); setErrorMessage(null); }}
               className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
-                tab === 'register' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                tab === 'register' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Briefcase className="w-3.5 h-3.5" />

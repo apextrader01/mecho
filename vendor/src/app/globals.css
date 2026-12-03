@@ -86,6 +86,37 @@ html.dark select:where(:not([class*="dark:bg-"])) {
   border-color: #334155;
 }
 
+/* Light Mode Adaptation for dark-first Vendor Modals & Drawers */
+html:not(.dark) .vendor-theme-surface .bg-slate-900:where(:not([class*="from-"])) {
+  background-color: #ffffff;
+}
+html:not(.dark) .vendor-theme-surface .bg-slate-950,
+html:not(.dark) .vendor-theme-surface .bg-slate-800,
+html:not(.dark) .vendor-theme-surface .bg-slate-800\/60 {
+  background-color: #f8fafc;
+}
+html:not(.dark) .vendor-theme-surface .text-white:where(:not([class*="bg-orange-"]):not([class*="bg-sky-"]):not([class*="bg-emerald-"]):not([class*="bg-red-"]):not([class*="bg-blue-"])) {
+  color: #0f172a;
+}
+html:not(.dark) .vendor-theme-surface [class*="from-slate-"] .text-white {
+  color: #ffffff;
+}
+html:not(.dark) .vendor-theme-surface .text-slate-200,
+html:not(.dark) .vendor-theme-surface .text-slate-300 {
+  color: #334155;
+}
+html:not(.dark) .vendor-theme-surface .border-slate-800,
+html:not(.dark) .vendor-theme-surface .border-slate-700 {
+  border-color: #e2e8f0;
+}
+html:not(.dark) .vendor-theme-surface input,
+html:not(.dark) .vendor-theme-surface select,
+html:not(.dark) .vendor-theme-surface textarea {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom, 0.5rem), 0.5rem);
 }
