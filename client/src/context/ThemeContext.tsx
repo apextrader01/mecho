@@ -94,8 +94,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (scrollTimer) clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         updateKeyboardInset();
-        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }, 200);
+        const scrollContainer = target.closest('.overflow-y-auto') as HTMLElement | null;
+        if (scrollContainer) {
+          const containerRect = scrollContainer.getBoundingClientRect();
+          const targetRect = target.getBoundingClientRect();
+          const offset = targetRect.top - containerRect.top - Math.min(120, containerRect.height * 0.25);
+          if (Math.abs(offset) > 12) {
+            scrollContainer.scrollBy({ top: offset, behavior: 'smooth' });
+          }
+        }
+      }, 220);
     };
 
     const handleFocusOut = () => {
