@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import os from 'os';
 import fs from 'fs';
+import net from 'net';
 import path from 'path';
 import { execSync } from 'child_process';
 import prisma from '../config/prisma';
@@ -376,6 +377,27 @@ export async function getCustomersList(req: AuthenticatedRequest, res: Response)
   }
 }
 
+function probeLocalPort(port: number, timeoutMs = 350): Promise<{ status: 'ONLINE' | 'OFFLINE'; latency: string }> {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const socket = net.createConnection({ host: '127.0.0.1', port });
+    let settled = false;
+
+    const finish = (status: 'ONLINE' | 'OFFLINE') => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      const elapsed = Math.max(1, Math.round(performance.now() - start));
+      resolve({ status, latency: status === 'ONLINE' ? `${elapsed}ms` : '—' });
+    };
+
+    socket.setTimeout(timeoutMs);
+    socket.on('connect', () => finish('ONLINE'));
+    socket.on('timeout', () => finish('OFFLINE'));
+    socket.on('error', () => finish('OFFLINE'));
+  });
+}
+
 export async function getSystemCoreTelemetry(req: AuthenticatedRequest, res: Response) {
   try {
     const telemetry = getTelemetrySnapshot();
@@ -483,18 +505,59 @@ export async function getSystemCoreTelemetry(req: AuthenticatedRequest, res: Res
       status: 'OPERATIONAL'
     };
 
-    // Load Balancer & Ingress Gateway
+    // Load Balancer & Ingress Gateway (live port probes across all 4 ShortEdge services)
+    const clientPort = Number(process.env.CLIENT_PORT || 6100);
+    const vendorPort = Number(process.env.VENDOR_PORT || 6002);
+    const adminPort = Number(process.env.ADMIN_PORT || 6003);
+    const apiPort = Number(process.env.PORT || 6001);
+
+    const [clientProbe, vendorProbe, adminProbe] = await Promise.all([
+      probeLocalPort(clientPort),
+      probeLocalPort(vendorPort),
+      probeLocalPort(adminPort)
+    ]);
+
+    const upstreamNodes = [
+      {
+        label: 'Client PWA',
+        name: 'shortedge-client (Next.js PWA)',
+        port: clientPort,
+        role: 'Consumer Experience & Leaflet Maps',
+        status: clientProbe.status,
+        latency: clientProbe.latency
+      },
+      {
+        label: 'Vendor Portal',
+        name: 'shortedge-vendor (Partner Cockpit)',
+        port: vendorPort,
+        role: 'Vendor Onboarding & GPS Streaming',
+        status: vendorProbe.status,
+        latency: vendorProbe.latency
+      },
+      {
+        label: 'Admin Console',
+        name: 'shortedge-admin (Command Center)',
+        port: adminPort,
+        role: 'Super Admin Operations & Telemetry',
+        status: adminProbe.status,
+        latency: adminProbe.latency
+      },
+      {
+        label: 'Express API Gateway',
+        name: 'shortedge-server (Express API)',
+        port: apiPort,
+        role: 'Prisma DB, Socket.io, Redis Pub/Sub',
+        status: 'ONLINE' as const,
+        latency: '< 1ms'
+      }
+    ];
+
     const loadBalancer = {
       type: 'Cloudflare Edge Anycast Mesh + Next.js Dynamic Reverse Proxy',
       ssl: 'TLS 1.3 / HTTP/3 Edge Termination (Zero-Trust Isolated)',
       ddosMitigation: 'Cloudflare Global Anycast Edge Active',
-      status: 'ONLINE',
-      upstreamNodes: [
-        { name: 'shortedge-client (Next.js PWA)', port: 6100, role: 'Consumer Experience & Leaflet Maps', status: 'ONLINE', latency: '< 2ms' },
-        { name: 'shortedge-vendor (Partner Cockpit)', port: 6002, role: 'Vendor Onboarding & GPS Streaming', status: 'ONLINE', latency: '< 2ms' },
-        { name: 'shortedge-admin (Command Center)', port: 6003, role: 'Super Admin Operations & Telemetry', status: 'ONLINE', latency: '< 2ms' },
-        { name: 'shortedge-server (Express API)', port: 6001, role: 'Prisma DB, Socket.io, Redis Pub/Sub', status: 'ONLINE', latency: '< 1ms' }
-      ]
+      status: upstreamNodes.every((n) => n.status === 'ONLINE') ? 'ONLINE' : 'DEGRADED',
+      upstreamNodes
     };
 
     return res.json({

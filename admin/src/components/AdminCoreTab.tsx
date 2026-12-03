@@ -349,47 +349,73 @@ export default function AdminCoreTab() {
         </div>
 
         {/* 5. Load Balancer & Edge Ingress */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <Network className="w-4 h-4 text-violet-600" />
-              Load Balancer &amp; Ingress
-            </span>
-            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-100 text-violet-800">
-              ACTIVE ROUTING
-            </span>
-          </div>
+        {(() => {
+          const upstreamNodes = core.loadBalancer?.upstreamNodes?.length
+            ? core.loadBalancer.upstreamNodes
+            : [
+                { label: 'Client PWA', port: 6100, status: 'ONLINE' },
+                { label: 'Vendor Portal', port: 6002, status: 'ONLINE' },
+                { label: 'Admin Console', port: 6003, status: 'ONLINE' },
+                { label: 'Express API Gateway', port: 6001, status: 'ONLINE' }
+              ];
+          const allOnline = upstreamNodes.every((n: any) => n.status === 'ONLINE');
 
-          <div>
-            <div className="text-sm font-black text-slate-900">
-              Cloudflare Anycast + Reverse Proxy
-            </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Edge TLS 1.3 Termination + Automated PM2 supervision
-            </p>
-          </div>
+          return (
+            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Network className="w-4 h-4 text-violet-600" />
+                  Load Balancer &amp; Ingress
+                </span>
+                <span
+                  className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                    allOnline ? 'bg-violet-100 text-violet-800' : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {allOnline ? 'ACTIVE ROUTING' : 'PARTIAL ROUTING'}
+                </span>
+              </div>
 
-          <div className="space-y-1.5 text-xs text-slate-600 pt-1 border-t border-slate-100">
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">Client PWA (:6100):</span>
-              <span className="font-bold text-emerald-700 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ONLINE
-              </span>
+              <div>
+                <div className="text-sm font-black text-slate-900">
+                  Cloudflare Anycast + Reverse Proxy
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Edge TLS 1.3 Termination + Automated PM2 supervision
+                </p>
+              </div>
+
+              <div className="space-y-1.5 text-xs text-slate-600 pt-1 border-t border-slate-100">
+                {upstreamNodes.map((node: any) => {
+                  const isOnline = node.status === 'ONLINE';
+                  const displayName = node.label || node.name || 'Service';
+                  return (
+                    <div key={`${displayName}-${node.port}`} className="flex justify-between items-center">
+                      <span className="text-slate-400">
+                        {displayName} (:{node.port}):
+                      </span>
+                      <span
+                        className={`font-bold flex items-center gap-1.5 ${
+                          isOnline ? 'text-emerald-700' : 'text-rose-600'
+                        }`}
+                      >
+                        {node.latency && isOnline && (
+                          <span className="text-[10px] font-semibold text-slate-400">{node.latency}</span>
+                        )}
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isOnline ? 'bg-emerald-500' : 'bg-rose-500'
+                          }`}
+                        />
+                        {isOnline ? 'ONLINE' : 'OFFLINE'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">Vendor Portal (:6002):</span>
-              <span className="font-bold text-emerald-700 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ONLINE
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">Express API Gateway (:6001):</span>
-              <span className="font-bold text-emerald-700 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ONLINE
-              </span>
-            </div>
-          </div>
-        </div>
+          );
+        })()}
 
         {/* 6. Oracle NVMe Disk & Storage Breakdown */}
         <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
