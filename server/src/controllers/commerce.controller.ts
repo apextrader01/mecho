@@ -6,6 +6,7 @@ import { calculateDistanceKm } from '../services/haversine';
 import { WhatsAppService } from '../services/whatsapp';
 import { OrderStatus, SubStatus, SubFrequency, Role, DispatchStatus, EngineType } from '../types';
 import { emitRealtimeEvent } from '../lib/socket';
+import { getGeoBoundingBox } from '../utils/geo';
 
 // =============================================================================
 // 1. PRODUCT CATALOG (Vendor & Customer)
@@ -326,10 +327,21 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
     const userLng = lng ? parseFloat(lng as string) : null;
     const userCity = city ? String(city).toLowerCase() : '';
 
-    // Find all approved food/restaurant/tiffin/cake vendors (or vendors with active food products)
+    const geoBox =
+      userLat !== null && userLng !== null && !Number.isNaN(userLat) && !Number.isNaN(userLng)
+        ? getGeoBoundingBox(userLat, userLng, 60)
+        : null;
+
+    // Find approved food/restaurant/tiffin/cake vendors within geo bounding box
     const vendors = await prisma.vendorProfile.findMany({
       where: {
         kycStatus: 'APPROVED',
+        ...(geoBox
+          ? {
+              latitude: { gte: geoBox.minLat, lte: geoBox.maxLat },
+              longitude: { gte: geoBox.minLng, lte: geoBox.maxLng }
+            }
+          : {}),
         OR: [
           { categories: { contains: 'food-delivery' } },
           { categories: { contains: 'home-tiffin-dabba' } },
@@ -352,7 +364,8 @@ export async function getRestaurants(req: AuthenticatedRequest, res: Response) {
           include: { category: true }
         },
         user: { select: { phone: true } }
-      }
+      },
+      take: 150
     });
 
     const restaurants = vendors

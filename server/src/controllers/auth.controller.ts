@@ -9,6 +9,7 @@ import { LedgerService } from '../services/ledger.service';
 import { resolveLocationCoords } from '../utils/geo';
 import { generate4DigitOtp } from '../services/otp';
 import { SmsService } from '../services/sms';
+import { cacheGet, cacheSet, cacheDel } from '../lib/cache';
 
 function normalizeIndianPhone(raw: string): string {
   const digits = raw.replace(/[^0-9]/g, '');
@@ -232,8 +233,9 @@ export async function login(req: Request, res: Response) {
   }
 }
 
-// In-memory OTP store with expiry and brute-force attempt tracking
-const otpStore: Record<string, { otp: string; expiresAt: number; attempts: number }> = {};
+// Redis/LRU-backed OTP store (cluster-safe across multiple PM2 workers/containers)
+const OTP_TTL_SECONDS = 600;
+const getOtpKey = (phone: string) => `otp:${phone}`;
 
 export async function sendOtp(req: Request, res: Response) {
   try {
@@ -244,11 +246,15 @@ export async function sendOtp(req: Request, res: Response) {
 
     const normalizedPhone = normalizeIndianPhone(phone);
     const generatedOtp = generate4DigitOtp();
-    otpStore[normalizedPhone] = {
-      otp: generatedOtp,
-      expiresAt: Date.now() + 10 * 60 * 1000, // 10 minutes
-      attempts: 0
-    };
+    await cacheSet(
+      getOtpKey(normalizedPhone),
+      {
+        otp: generatedOtp,
+        expiresAt: Date.now() + OTP_TTL_SECONDS * 1000,
+        attempts: 0
+      },
+      OTP_TTL_SECONDS
+    );
 
     const hostHeader = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'shortedge.in';
     const domain = hostHeader.split(':')[0];
@@ -259,7 +265,7 @@ export async function sendOtp(req: Request, res: Response) {
 
     if (!smsResult.configured) {
       if (!allowDemoOtp) {
-        delete otpStore[normalizedPhone];
+        await cacheDel(getOtpKey(normalizedPhone));
         return res.status(503).json({
           success: false,
           error: 'SMS OTP provider is not configured on this server. Please configure SMS_PROVIDER or sign in with password.'
@@ -294,20 +300,23 @@ export async function verifyOtp(req: Request, res: Response) {
 
     const normalizedPhone = normalizeIndianPhone(phone);
     const phoneVariants = buildPhoneVariants(phone);
+    const otpKey = getOtpKey(normalizedPhone);
 
-    const stored = otpStore[normalizedPhone];
+    const stored = await cacheGet<{ otp: string; expiresAt: number; attempts: number }>(otpKey);
     if (!stored || stored.expiresAt <= Date.now()) {
-      delete otpStore[normalizedPhone];
+      await cacheDel(otpKey);
       return res.status(400).json({ success: false, error: 'OTP expired or not requested. Please request a new code.' });
     }
 
     stored.attempts += 1;
     if (stored.attempts > 5) {
-      delete otpStore[normalizedPhone];
+      await cacheDel(otpKey);
       return res.status(429).json({ success: false, error: 'Too many invalid OTP attempts. Please request a new code.' });
     }
 
     if (stored.otp !== String(otp).trim()) {
+      const remainingSec = Math.max(10, Math.ceil((stored.expiresAt - Date.now()) / 1000));
+      await cacheSet(otpKey, stored, remainingSec);
       return res.status(400).json({ success: false, error: 'Invalid OTP. Please check and try again.' });
     }
 
@@ -354,7 +363,7 @@ export async function verifyOtp(req: Request, res: Response) {
       });
     }
 
-    delete otpStore[normalizedPhone];
+    await cacheDel(otpKey);
 
     const token = signToken({
       userId: user.id,

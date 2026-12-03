@@ -9,6 +9,8 @@ import fs from 'fs';
 import { initSocketServer, getSocketMode } from './lib/socket';
 import { getCacheMode } from './lib/cache';
 import { telemetryMiddleware, recordServerError } from './lib/telemetry';
+import { rateLimitMiddleware } from './middleware/rateLimit';
+import prisma from './config/prisma';
 
 import authRoutes from './routes/auth.routes';
 import categoryRoutes from './routes/category.routes';
@@ -99,6 +101,12 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+const globalApiLimiter = rateLimitMiddleware({ keyPrefix: 'api-global', maxRequests: 240, windowSeconds: 60 });
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  return globalApiLimiter(req, res, next);
+});
+
 // Mount Engine & Module Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -135,5 +143,17 @@ httpServer.listen(PORT, () => {
   console.log(`🚀 ShortEdge Unified Server + Socket.io running on http://localhost:${PORT}`);
   console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
 });
+
+const shutdown = async (signal: string) => {
+  console.log(`Received ${signal}. Closing HTTP server gracefully...`);
+  httpServer.close(async () => {
+    await prisma.$disconnect().catch(() => {});
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 8000).unref();
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 export default app;

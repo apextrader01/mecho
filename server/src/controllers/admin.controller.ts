@@ -12,7 +12,7 @@ import { getSocketMode, getConnectedSocketCount } from '../lib/socket';
 import { getTelemetrySnapshot, getRecentErrors, clearRecentErrors } from '../lib/telemetry';
 import { ReconciliationService } from '../services/reconciliation.service';
 import { calculateDistanceKm } from '../services/haversine';
-import { resolveLocationCoords, vendorMatchesCategory } from '../utils/geo';
+import { resolveLocationCoords, vendorMatchesCategory, getGeoBoundingBox } from '../utils/geo';
 
 // =============================================================================
 // VENDOR PORTAL CONTROLLER METHODS
@@ -656,9 +656,20 @@ export async function discoverNearbyVendors(req: Request, res: Response) {
     const userLng = lng ? parseFloat(String(lng)) : null;
     const userCity = city ? String(city).toLowerCase().trim() : '';
 
+    const geoBox =
+      userLat !== null && userLng !== null && !Number.isNaN(userLat) && !Number.isNaN(userLng)
+        ? getGeoBoundingBox(userLat, userLng, 105)
+        : null;
+
     const vendors = await prisma.vendorProfile.findMany({
       where: {
-        kycStatus: 'APPROVED'
+        kycStatus: 'APPROVED',
+        ...(geoBox
+          ? {
+              latitude: { gte: geoBox.minLat, lte: geoBox.maxLat },
+              longitude: { gte: geoBox.minLng, lte: geoBox.maxLng }
+            }
+          : {})
       },
       include: {
         user: { select: { name: true, phone: true } },
@@ -666,7 +677,8 @@ export async function discoverNearbyVendors(req: Request, res: Response) {
           where: { inStock: true },
           include: { category: { select: { slug: true, name: true } } }
         }
-      }
+      },
+      take: 250
     });
 
     const mapped = vendors.map((v) => {

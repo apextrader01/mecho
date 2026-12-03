@@ -4,7 +4,7 @@ import { AuthenticatedRequest } from '../middleware/auth';
 import { calculateDistanceKm } from '../services/haversine';
 import { WhatsAppService } from '../services/whatsapp';
 import { emitRealtimeEvent } from '../lib/socket';
-import { vendorMatchesCategory } from '../utils/geo';
+import { vendorMatchesCategory, getGeoBoundingBox } from '../utils/geo';
 import { RfqStatus, QuoteStatus, Role } from '../types';
 
 export async function createRfq(req: AuthenticatedRequest, res: Response) {
@@ -99,12 +99,20 @@ export async function createRfq(req: AuthenticatedRequest, res: Response) {
       }
     });
 
-    // Broadcast to nearby matching vendors (or exclusively selected shops)
+    // Broadcast to nearby matching vendors using geo bounding-box pre-filter (or exclusively selected shops)
+    const box = getGeoBoundingBox(rfq.locationLat, rfq.locationLng, 105);
     const approvedVendors = await prisma.vendorProfile.findMany({
-      where: {
-        kycStatus: 'APPROVED'
-      },
-      include: { user: { select: { phone: true, name: true } } }
+      where:
+        targetVendorIds.length > 0
+          ? { kycStatus: 'APPROVED', id: { in: targetVendorIds } }
+          : {
+              kycStatus: 'APPROVED',
+              isOnline: true,
+              latitude: { gte: box.minLat, lte: box.maxLat },
+              longitude: { gte: box.minLng, lte: box.maxLng }
+            },
+      include: { user: { select: { phone: true, name: true } } },
+      take: 250
     });
 
     const notifiedVendors = targetVendorIds.length > 0
