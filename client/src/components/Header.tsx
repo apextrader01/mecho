@@ -126,6 +126,17 @@ export default function Header({
           >
             📦 My Active Bookings
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('safety')}
+            className={`px-3 py-1.5 rounded-lg transition-all ${
+              activeTab === 'safety'
+                ? 'bg-rose-600 text-white shadow-sm'
+                : 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+            }`}
+          >
+            🛡️ Safety &amp; Daily
+          </button>
         </div>
 
         {/* Right: Partner Sign-up, Language & User Profile */}

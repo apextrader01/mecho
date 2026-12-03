@@ -24,6 +24,7 @@ import {
   Package
 } from 'lucide-react';
 import { VerifiedReviewModal } from './VerifiedReviewModal';
+import { DeviceSensorService } from '../lib/deviceSensors';
 import { io } from 'socket.io-client';
 import dynamic from 'next/dynamic';
 
@@ -84,8 +85,20 @@ export default function OrdersTracker({ onOpenChat }: OrdersTrackerProps) {
     if (user?.id) {
       socket.emit('join:user', user.id);
     }
-    socket.on('dispatch:updated', () => loadAllData());
-    socket.on('order:status_update', () => loadAllData());
+    socket.on('dispatch:updated', () => {
+      DeviceSensorService.playChime('success');
+      DeviceSensorService.sendPushNotification('ShortEdge Dispatch Update', {
+        body: 'Your emergency dispatch status has been updated.'
+      });
+      loadAllData();
+    });
+    socket.on('order:status_update', () => {
+      DeviceSensorService.playChime('success');
+      DeviceSensorService.sendPushNotification('ShortEdge Order Update', {
+        body: 'Your order status has been updated.'
+      });
+      loadAllData();
+    });
     socket.on('order:new', () => loadAllData());
     socket.on('quote:new', () => loadAllData());
     socket.on('dispatch:location', (data: { dispatchId: string; lat: number; lng: number }) => {

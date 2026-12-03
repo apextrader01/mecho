@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
+import { VendorDeviceSensorService } from '../lib/deviceSensors';
 import { io } from 'socket.io-client';
 import {
   ShieldAlert,
@@ -75,7 +76,15 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
     if (vendor?.id) {
       socket.emit('join:vendor', vendor.id);
     }
-    socket.on('dispatch:new', () => loadDispatches());
+    socket.on('dispatch:new', (payload: any) => {
+      VendorDeviceSensorService.playSirenAlert();
+      VendorDeviceSensorService.triggerVibration();
+      VendorDeviceSensorService.sendDispatchNotification(
+        '🚨 New Emergency SOS Dispatch!',
+        payload?.pickupAddress ? `Pickup: ${payload.pickupAddress}` : 'Tap to accept nearby emergency request.'
+      );
+      loadDispatches();
+    });
     socket.on('dispatch:updated', () => loadDispatches());
 
     let watchId: number | null = null;

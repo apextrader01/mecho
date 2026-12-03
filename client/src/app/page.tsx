@@ -16,6 +16,7 @@ const TabSkeleton = () => (
 const QuotesHub = dynamic(() => import('../components/QuotesHub'), { loading: TabSkeleton });
 const CommerceSection = dynamic(() => import('../components/CommerceSection'), { loading: TabSkeleton });
 const OrdersTracker = dynamic(() => import('../components/OrdersTracker'), { loading: TabSkeleton });
+const SafetyAndDailyHub = dynamic(() => import('../components/SafetyAndDailyHub'), { loading: TabSkeleton });
 const CustomerAccountView = dynamic(() => import('../components/CustomerAccountView'), { loading: TabSkeleton });
 const ChatModal = dynamic(() => import('../components/ChatModal'), { ssr: false });
 const AuthModal = dynamic(() => import('../components/AuthModal'), { ssr: false });
@@ -272,7 +273,7 @@ export default function HomePage() {
         {/* Dynamic View Switcher */}
         {activeTab === 'explore' && (
           <div className="space-y-4 sm:space-y-6">
-            {/* Active Location Bar with Quick City/Area Switcher */}
+            {/* Active Location Bar with Quick City/Area Switcher + Safety Hub Shortcut */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs transition-colors">
               <div className="flex items-center gap-2 text-xs">
                 <span className="w-7 h-7 rounded-xl bg-orange-100 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
@@ -287,13 +288,22 @@ export default function HomePage() {
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setCityModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 text-xs font-extrabold transition-colors"
-              >
-                Change City / Area
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('safety')}
+                  className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition-colors shadow-xs"
+                >
+                  🛡️ Safety &amp; Daily
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCityModalOpen(true)}
+                  className="px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 text-xs font-extrabold transition-colors"
+                >
+                  Change City / Area
+                </button>
+              </div>
             </div>
 
             {/* Top Quick SOS Emergency Cards */}
@@ -482,6 +492,11 @@ export default function HomePage() {
           <OrdersTracker onOpenChat={handleOpenChat} />
         )}
 
+        {/* Personal Safety SOS, Medical ID & Day-to-Day Activity Hub */}
+        {activeTab === 'safety' && (
+          <SafetyAndDailyHub />
+        )}
+
         {/* Dedicated Full-Page Account & Profile View (Zomato / Blinkit Style) */}
         {activeTab === 'account' && (
           <CustomerAccountView
@@ -535,6 +550,16 @@ export default function HomePage() {
         >
           <span className="text-xl">📦</span>
           <span className="text-[11px] truncate max-w-[70px]">{t.ordersTab || 'Orders'}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('safety')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
+            activeTab === 'safety' ? 'text-rose-600 font-black scale-105' : 'text-slate-500 font-medium'
+          }`}
+        >
+          <span className="text-xl">🛡️</span>
+          <span className="text-[11px] truncate max-w-[70px]">Safety</span>
         </button>
 
         <button
