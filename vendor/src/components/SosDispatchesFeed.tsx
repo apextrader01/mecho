@@ -215,18 +215,18 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
     if (d.category?.slug === 'emergency-pharmacy') {
       return (
-        <div className="space-y-1 text-slate-700">
+        <div className="space-y-1 text-slate-700 dark:text-slate-300">
           <div className="flex items-center gap-2">
-            <span className="bg-rose-100 text-rose-900 font-bold px-2 py-0.5 rounded text-[11px]">
+            <span className="bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-200 font-bold px-2 py-0.5 rounded text-[11px]">
               💊 30-Min Night Chemist
             </span>
             {details.prescriptionUploaded && (
-              <span className="bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded text-[11px]">
+              <span className="bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 font-bold px-2 py-0.5 rounded text-[11px]">
                 ✓ Prescription Photo Attached
               </span>
             )}
           </div>
-          <p className="text-xs font-semibold text-slate-800">
+          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
             Medicines: <span className="font-normal">{details.medicines || 'Emergency Medicines'}</span>
           </p>
         </div>
@@ -235,17 +235,17 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
     if (d.category?.slug === 'genie-pickup-drop') {
       return (
-        <div className="space-y-1 text-slate-700 text-xs">
-          <p className="font-semibold text-slate-800">
+        <div className="space-y-1 text-slate-700 dark:text-slate-300 text-xs">
+          <p className="font-semibold text-slate-800 dark:text-slate-200">
             📦 Pickup Item: <span className="font-normal">{details.itemDescription || 'Keys / Documents'}</span>
           </p>
           {d.dropAddress && (
-            <p className="text-[11px] text-slate-600 font-medium">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
               🏁 Drop Destination: <strong>{d.dropAddress}</strong>
             </p>
           )}
           {details.recipientPhone && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               📞 Contact: {details.recipientPhone}
             </p>
           )}
@@ -255,20 +255,20 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
     if (d.category?.slug === 'goods-auto-booking') {
       return (
-        <div className="space-y-1 text-slate-700 text-xs">
+        <div className="space-y-1 text-slate-700 dark:text-slate-300 text-xs">
           <div className="flex items-center gap-2 font-bold">
-            <span className="bg-blue-100 text-blue-900 px-2 py-0.5 rounded text-[11px]">
+            <span className="bg-blue-100 dark:bg-blue-950/70 text-blue-900 dark:text-blue-200 px-2 py-0.5 rounded text-[11px]">
               🚚 {details.vehicleType || 'Tata Ace'}
             </span>
-            <span className="bg-slate-100 text-slate-800 px-2 py-0.5 rounded text-[11px]">
+            <span className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded text-[11px]">
               👥 {details.helpers || 0} Helpers
             </span>
           </div>
-          <p className="font-semibold text-slate-800">
+          <p className="font-semibold text-slate-800 dark:text-slate-200">
             📦 Cargo: <span className="font-normal">{details.goodsType || 'Goods Shifting'}</span>
           </p>
           {d.dropAddress && (
-            <p className="text-[11px] text-slate-600">🏁 Drop Destination: {d.dropAddress}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">🏁 Drop Destination: {d.dropAddress}</p>
           )}
         </div>
       );
@@ -276,17 +276,17 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
     if (d.category?.slug === 'acting-drivers') {
       return (
-        <div className="space-y-1 text-slate-700 text-xs">
+        <div className="space-y-1 text-slate-700 dark:text-slate-300 text-xs">
           <div className="flex items-center gap-2 font-bold">
-            <span className="bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded text-[11px]">
+            <span className="bg-indigo-100 dark:bg-indigo-950/70 text-indigo-900 dark:text-indigo-200 px-2 py-0.5 rounded text-[11px]">
               🚗 {details.transmission || 'Manual'} Transmission
             </span>
-            <span className="bg-slate-100 text-slate-800 px-2 py-0.5 rounded text-[11px]">
+            <span className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded text-[11px]">
               ⏱️ {details.tripType || 'City Hourly'}
             </span>
           </div>
           {details.carModel && (
-            <p className="font-semibold text-slate-800">Vehicle: <span className="font-normal">{details.carModel}</span></p>
+            <p className="font-semibold text-slate-800 dark:text-slate-200">Vehicle: <span className="font-normal">{details.carModel}</span></p>
           )}
         </div>
       );
@@ -330,7 +330,7 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
               return (
                 <div
                   key={d.id}
-                  className="bg-white rounded-3xl border-2 border-red-500/30 p-5 shadow-lg shadow-red-500/5 relative overflow-hidden"
+                  className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-red-500/30 dark:border-red-500/40 p-5 shadow-lg shadow-red-500/5 relative overflow-hidden"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2.5">
@@ -338,28 +338,28 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                         <IconComp className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-red-600 uppercase tracking-widest bg-red-50 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-widest bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-full">
                           {d.bookingNumber}
                         </span>
-                        <h4 className="font-black text-sm text-slate-900 mt-0.5">
+                        <h4 className="font-black text-sm text-slate-900 dark:text-white mt-0.5">
                           {lang === 'hi' ? d.category?.nameHi || d.category?.name : d.category?.name}
                         </h4>
                       </div>
                     </div>
 
-                    <span className="text-xs font-black text-slate-900 bg-slate-100 px-2.5 py-1 rounded-xl">
+                    <span className="text-xs font-black text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl">
                       📍 {d.distanceKm || 'Nearby'} km
                     </span>
                   </div>
 
-                  <div className="bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 mb-4">
-                    <p className="font-semibold text-slate-800">
+                  <div className="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-xs space-y-1.5 mb-4">
+                    <p className="font-semibold text-slate-800 dark:text-slate-100">
                       📍 Pickup: {d.pickupAddress}
                     </p>
                     {renderDetails(d)}
-                    <div className="text-[11px] text-slate-500 pt-1.5 border-t border-slate-200 flex justify-between font-bold">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold">
                       <span>Assured Runner Service Fee:</span>
-                      <span className="text-emerald-600 font-extrabold text-xs">₹{d.runnerServiceFee}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-extrabold text-xs">₹{d.runnerServiceFee}</span>
                     </div>
                   </div>
 
@@ -399,31 +399,31 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
               return (
                 <div
                   key={d.id}
-                  className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"
+                  className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div>
                       <div className="flex items-center gap-2">
                         <div className={`w-7 h-7 rounded-lg ${meta.bg} text-white flex items-center justify-center`}>
                           <IconComp className="w-4 h-4" />
                         </div>
-                        <span className="font-black text-sm text-slate-900">
+                        <span className="font-black text-sm text-slate-900 dark:text-white">
                           {d.category?.name}
                         </span>
                         <span className="text-[10px] font-bold text-slate-400">#{d.bookingNumber}</span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Customer: <strong>{d.customer?.name}</strong> ({d.customer?.phone}) • 📍 {d.pickupAddress}
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Customer: <strong className="text-slate-700 dark:text-slate-200">{d.customer?.name}</strong> ({d.customer?.phone}) • 📍 {d.pickupAddress}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${
                         isCompleted
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
                           : isInProgress
-                          ? 'bg-purple-100 text-purple-800 animate-pulse'
-                          : 'bg-blue-100 text-blue-800'
+                          ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 animate-pulse'
+                          : 'bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300'
                       }`}>
                         {d.status}
                       </span>
@@ -436,16 +436,16 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                             receiverName: d.customer?.name || 'Customer'
                           })
                         }
-                        className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1"
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1"
                       >
-                        <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+                        <MessageSquare className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                         <span className="hidden sm:inline">Chat</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Render Request Specifics */}
-                  <div className="my-3 p-3 bg-slate-50 rounded-2xl">
+                  <div className="my-3 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-2xl">
                     {renderDetails(d)}
                   </div>
 
@@ -453,10 +453,10 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                   <div className="mt-4">
                     {/* Stage 1: Verify Start OTP on Arrival */}
                     {isAccepted && (
-                      <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-4">
+                      <div className="bg-amber-50/60 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4">
                         <div className="flex items-center gap-2 mb-2">
-                          <KeyRound className="w-4 h-4 text-amber-600" />
-                          <h5 className="font-extrabold text-xs text-amber-900">
+                          <KeyRound className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                          <h5 className="font-extrabold text-xs text-amber-900 dark:text-amber-200">
                             Arrival Verification: Ask customer for 4-digit Start OTP
                           </h5>
                         </div>
@@ -476,7 +476,7 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                                 handleVerifyStartOtp(d.id, val);
                               }
                             }}
-                            className="w-32 font-mono text-center text-sm font-black tracking-widest px-3 py-2 rounded-xl border border-amber-300 bg-white focus:outline-none"
+                            className="w-32 font-mono text-center text-sm font-black tracking-widest px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none"
                           />
                           <button
                             onClick={() => handleVerifyStartOtp(d.id)}
@@ -490,17 +490,17 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
 
                     {/* Stage 2: In-Progress -> Finalize with Receipt & End OTP */}
                     {isInProgress && (
-                      <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                      <div className="bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 space-y-3">
                         <div className="flex items-center gap-2">
-                          <FileCheck2 className="w-4 h-4 text-emerald-600" />
-                          <h5 className="font-extrabold text-xs text-emerald-900">
+                          <FileCheck2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          <h5 className="font-extrabold text-xs text-emerald-900 dark:text-emerald-200">
                             Completion Audit: Pump Bill / Work Photo + End OTP
                           </h5>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                               {d.category?.slug === 'emergency-fuel'
                                 ? 'Actual Fuel Pump Receipt Amount (₹)'
                                 : d.category?.slug === 'emergency-pharmacy'
@@ -515,12 +515,12 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                               onChange={(e) =>
                                 setReceiptAmounts({ ...receiptAmounts, [d.id]: e.target.value })
                               }
-                              className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                              className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                               Customer End OTP
                             </label>
                             <input
@@ -534,12 +534,12 @@ export default function SosDispatchesFeed({ onOpenChat }: SosDispatchesFeedProps
                               onChange={(e) =>
                                 setEndOtpInputs({ ...endOtpInputs, [d.id]: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })
                               }
-                              className="w-full font-mono text-center text-xs font-black px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                              className="w-full font-mono text-center text-xs font-black px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
                               <span className="flex items-center gap-1">
                                 <Camera className="w-3.5 h-3.5 text-emerald-600" />
                                 <span>Camera Shutter / Receipt Photo</span>

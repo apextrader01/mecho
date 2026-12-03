@@ -34,8 +34,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('shortedge_vendor_theme')||'dark';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`
+          }}
+        />
         <link rel="manifest" href="/vendor/manifest.json" />
         <link rel="icon" href="/vendor/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/vendor/icon.svg" />

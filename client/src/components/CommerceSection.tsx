@@ -222,7 +222,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               onClick={() => setShowSubModal(true)}
-              className="bg-white text-emerald-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md hover:bg-emerald-50 active:scale-95 transition-all flex items-center gap-1.5"
+              className="bg-white dark:bg-white text-emerald-900 dark:text-emerald-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md hover:bg-emerald-50 dark:hover:bg-emerald-50 active:scale-95 transition-all flex items-center gap-1.5"
             >
               <CalendarDays className="w-4 h-4 text-emerald-600" />
               <span>{t.subscribeNow} (20L Water / Milk)</span>

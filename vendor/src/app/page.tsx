@@ -144,17 +144,17 @@ export default function VendorHomePage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-8 space-y-4 sm:space-y-5">
         {/* Vendor Profile & Verification Summary Banner */}
         {!vendor ? (
-          <div className="bg-gradient-to-br from-slate-900 to-sky-950 rounded-3xl border border-sky-800/50 p-6 sm:p-8 text-white shadow-xl space-y-4">
+          <div className="bg-gradient-to-br from-sky-50 via-white to-blue-50 dark:from-slate-900 dark:to-sky-950 rounded-3xl border border-sky-200 dark:border-sky-800/50 p-6 sm:p-8 text-slate-900 dark:text-white shadow-sm dark:shadow-xl space-y-4 transition-colors">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-black text-2xl shadow-lg shadow-sky-500/30">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-black text-2xl text-white shadow-lg shadow-sky-500/30">
                 🚀
               </div>
               <div>
-                <h2 className="font-black text-xl tracking-tight">ShortEdge Partner Console</h2>
-                <p className="text-xs text-sky-200">24/7 Hyperlocal Network for Mechanics, Runners, Transporters & Pros</p>
+                <h2 className="font-black text-xl tracking-tight text-slate-900 dark:text-white">ShortEdge Partner Console</h2>
+                <p className="text-xs text-sky-700 dark:text-sky-200">24/7 Hyperlocal Network for Mechanics, Runners, Transporters & Pros</p>
               </div>
             </div>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Sign in with your registered phone number or onboard your shop to start receiving live SOS emergency dispatches, RFQ quotation bids, and daily subscriptions near your exact location.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -168,7 +168,7 @@ export default function VendorHomePage() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all active:scale-95"
+                className="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-all active:scale-95"
               >
                 Sign In with Mobile OTP
               </button>
@@ -274,11 +274,11 @@ export default function VendorHomePage() {
       </main>
 
       {/* Real Mobile App Partner Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-1 sm:px-4 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-1 sm:px-4 py-1.5 shadow-2xl flex flex-row items-center justify-around safe-bottom w-full max-w-full transition-colors">
         <button
           onClick={() => setActiveTab('dispatches')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'dispatches' ? 'text-red-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'dispatches' ? 'text-red-600 dark:text-red-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">🚨</span>
@@ -289,7 +289,7 @@ export default function VendorHomePage() {
         <button
           onClick={() => setActiveTab('quotes')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'quotes' ? 'text-sky-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'quotes' ? 'text-sky-600 dark:text-sky-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">📋</span>
@@ -299,7 +299,7 @@ export default function VendorHomePage() {
         <button
           onClick={() => setActiveTab('catalog')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'catalog' ? 'text-orange-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'catalog' ? 'text-orange-600 dark:text-orange-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">🍔</span>
@@ -310,7 +310,7 @@ export default function VendorHomePage() {
         <button
           onClick={() => setActiveTab('subscriptions')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'subscriptions' ? 'text-emerald-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'subscriptions' ? 'text-emerald-600 dark:text-emerald-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">📦</span>
@@ -321,7 +321,7 @@ export default function VendorHomePage() {
         <button
           onClick={() => setActiveTab('earnings')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'earnings' ? 'text-amber-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'earnings' ? 'text-amber-600 dark:text-amber-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">💰</span>
@@ -332,7 +332,7 @@ export default function VendorHomePage() {
         <button
           onClick={() => setActiveTab('profile')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all ${
-            activeTab === 'profile' ? 'text-sky-400 font-extrabold scale-105' : 'text-slate-400 font-medium hover:text-slate-200'
+            activeTab === 'profile' ? 'text-sky-600 dark:text-sky-400 font-extrabold scale-105' : 'text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <span className="text-lg sm:text-xl">⚙️</span>

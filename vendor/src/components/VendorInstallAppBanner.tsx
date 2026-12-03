@@ -79,13 +79,13 @@ export default function VendorInstallAppBanner() {
   if (isNativeApp || !showBanner) return null;
 
   return (
-    <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white text-xs px-4 py-2 border-b border-sky-500/20 shadow-inner">
+    <div className="bg-sky-50 dark:bg-gradient-to-r dark:from-slate-950 dark:via-slate-900 dark:to-sky-950 text-slate-900 dark:text-white text-xs px-4 py-2 border-b border-sky-200 dark:border-sky-500/20 shadow-2xs dark:shadow-inner transition-colors">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-lg bg-sky-600/30 text-sky-400">
+          <span className="p-1.5 rounded-lg bg-sky-100 dark:bg-sky-600/30 text-sky-600 dark:text-sky-400">
             <ShieldAlert className="w-4 h-4 animate-pulse" />
           </span>
-          <span className="font-semibold text-slate-200">
+          <span className="font-semibold text-slate-800 dark:text-slate-200">
             Runner Phone Tools: Install App & Turn On Siren Alerts
           </span>
         </div>
@@ -105,19 +105,19 @@ export default function VendorInstallAppBanner() {
                 VendorDeviceSensorService.playSirenAlert();
                 VendorDeviceSensorService.triggerVibration();
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-bold transition-all text-[11px] whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-bold transition-all text-[11px] whitespace-nowrap shrink-0"
               title="Test Siren"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Siren Active (Test 🔊)</span>
             </button>
           )}
 
           <button
             onClick={handleInstallClick}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0"
           >
-            <Smartphone className="w-3.5 h-3.5 text-sky-400" />
+            <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
             <span>Install Partner App</span>
           </button>
 
@@ -128,7 +128,7 @@ export default function VendorInstallAppBanner() {
               setShowBanner(false);
               try { localStorage.setItem('shortedge_hide_partner_banner', 'true'); } catch (e) {}
             }}
-            className="p-1 rounded-lg text-slate-400 hover:text-white"
+            className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="w-3.5 h-3.5" />
           </button>

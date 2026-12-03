@@ -306,26 +306,26 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
       )}
 
       {/* 2. Workshop & Coverage Settings Form */}
-      <form onSubmit={handleSaveSettings} className="bg-slate-900 rounded-3xl p-5 border border-slate-800 shadow-sm space-y-4">
-        <h3 className="font-black text-xs uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-800 flex items-center gap-1.5">
-          <Building2 className="w-4 h-4 text-orange-400" />
+      <form onSubmit={handleSaveSettings} className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <h3 className="font-black text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
+          <Building2 className="w-4 h-4 text-orange-600 dark:text-orange-400" />
           <span>Workshop Profile &amp; Dispatch Reach</span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Business / Workshop Name</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Business / Workshop Name</label>
             <input
               type="text"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Operating City</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Operating City</label>
             <select
               value={city}
               onChange={(e) => {
@@ -337,7 +337,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
                   setAddress(`${cityObj.defaultArea}, ${cityObj.name}`);
                 }
               }}
-              className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               {PHASE1_CITIES.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -348,7 +348,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Quick Area / Locality</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quick Area / Locality</label>
             <select
               value=""
               onChange={(e) => {
@@ -357,7 +357,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
                   setGpsCoords(null);
                 }
               }}
-              className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               <option value="">Pick an area in {city}...</option>
               {(PHASE1_CITIES.find((c) => c.name === city)?.areas || []).map((area) => (
@@ -371,12 +371,12 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-bold text-slate-300">Workshop / Hub Address</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Workshop / Hub Address</label>
             <button
               type="button"
               onClick={handleDetectGps}
               disabled={detectingGps}
-              className="text-[11px] font-bold text-orange-400 flex items-center gap-1 hover:underline"
+              className="text-[11px] font-bold text-orange-600 dark:text-orange-400 flex items-center gap-1 hover:underline"
             >
               <Compass className="w-3.5 h-3.5" />
               <span>{detectingGps ? 'Detecting...' : 'Detect GPS Address'}</span>
@@ -386,34 +386,34 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             required
           />
         </div>
 
         {/* Dispatch Coverage Slider (Up to 100 km) */}
-        <div className="pt-2 border-t border-slate-800/80">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-1.5">
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
             <span>Service Dispatch Coverage Radius</span>
             <div className="flex items-center gap-1.5">
-              <span className="text-orange-400 font-extrabold text-sm">{serviceRadiusKm} km</span>
+              <span className="text-orange-600 dark:text-orange-400 font-extrabold text-sm">{serviceRadiusKm} km</span>
               {serviceRadiusKm <= 10 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
                   Hyperlocal
                 </span>
               )}
               {serviceRadiusKm > 10 && serviceRadiusKm <= 30 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30">
                   City Hub
                 </span>
               )}
               {serviceRadiusKm > 30 && serviceRadiusKm <= 60 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30">
                   Greater Metro (50 km)
                 </span>
               )}
               {serviceRadiusKm > 60 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 border border-purple-300 dark:border-purple-500/30">
                   Intercity / Heavy Cargo (100 km)
                 </span>
               )}
@@ -426,18 +426,18 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
             step="1"
             value={serviceRadiusKm}
             onChange={(e) => setServiceRadiusKm(parseInt(e.target.value))}
-            className="w-full accent-orange-500 cursor-pointer h-2 bg-slate-700 rounded-lg"
+            className="w-full accent-orange-500 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg"
           />
-          <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
+          <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">
             <span>3 km</span>
             <span>15 km (Hub)</span>
             <span>35 km (City)</span>
             <span>50 km (Metro)</span>
-            <span className="text-orange-400 font-bold">100 km (Cargo/Intercity)</span>
+            <span className="text-orange-600 dark:text-orange-400 font-bold">100 km (Cargo/Intercity)</span>
           </div>
 
           <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto pb-0.5">
-            <span className="text-[10px] text-slate-400 shrink-0 font-medium">Quick Select:</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-medium">Quick Select:</span>
             {[5, 15, 30, 50, 100].map((preset) => (
               <button
                 key={preset}
@@ -446,7 +446,7 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
                   serviceRadiusKm === preset
                     ? 'bg-orange-500 text-white shadow-sm ring-1 ring-orange-400'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                 }`}
               >
                 {preset} km
@@ -456,16 +456,16 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
         </div>
 
         {/* Store Menu & Product Catalog Quick Launcher */}
-        <div className="bg-gradient-to-r from-orange-950/40 via-slate-900 to-slate-900 border border-orange-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+        <div className="bg-orange-50 dark:bg-gradient-to-r dark:from-orange-950/40 dark:via-slate-900 dark:to-slate-900 border border-orange-200 dark:border-orange-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm dark:shadow-md">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xl">🍲</span>
-              <h4 className="font-extrabold text-sm text-white">Store Menu &amp; Product Catalog</h4>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+              <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">Store Menu &amp; Product Catalog</h4>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-500/30">
                 Live Dispatched
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Upload your food dishes, bakery items, kirana groceries, and fresh packs with photos, pricing &amp; live stock controls.
             </p>
           </div>
@@ -621,14 +621,14 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
       </form>
 
       {/* 3. KYC Document Verification Section */}
-      <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 shadow-sm space-y-3.5">
-        <h3 className="font-black text-xs uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-800 flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+        <h3 className="font-black text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>Partner Verification &amp; KYC Audit</span>
         </h3>
 
         {kycMsg && (
-          <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-200">
+          <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200">
             {kycMsg}
           </div>
         )}
@@ -636,23 +636,23 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
         <form onSubmit={handleSubmitKyc} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Aadhar / PAN / Driving License Number</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Aadhar / PAN / Driving License Number</label>
               <input
                 type="text"
                 placeholder="e.g. ABCDE1234F"
                 value={idProofNumber}
                 onChange={(e) => setIdProofNumber(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Document / Shop Photo Link</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Document / Shop Photo Link</label>
               <input
                 type="text"
                 placeholder="https://..."
                 value={kycDocumentUrl}
                 onChange={(e) => setKycDocumentUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
           </div>
@@ -671,23 +671,23 @@ export default function VendorProfileView({ onOpenLogin, onNavigateTab }: Vendor
       </div>
 
       {/* 4. App Preferences (Dark/Light & Language) */}
-      <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 shadow-sm space-y-4">
-        <h3 className="font-black text-xs uppercase tracking-wider text-slate-400">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <h3 className="font-black text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
           App Preferences &amp; Display
         </h3>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="font-black text-xs text-white block">Theme &amp; Font Size</span>
-            <span className="text-[11px] text-slate-400 block">Switch light/dark AMOLED mode</span>
+            <span className="font-black text-xs text-slate-900 dark:text-white block">Theme &amp; Font Size</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Switch light/dark AMOLED mode</span>
           </div>
           <ThemeAndFontToggle />
         </div>
 
         <div className="flex items-center justify-between">
           <div>
-            <span className="font-black text-xs text-white block">Partner App Language</span>
-            <span className="text-[11px] text-slate-400 block">Current: {currentLang.nativeLabel} ({currentLang.label})</span>
+            <span className="font-black text-xs text-slate-900 dark:text-white block">Partner App Language</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Current: {currentLang.nativeLabel} ({currentLang.label})</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {VENDOR_SUPPORTED_LANGUAGES.map((l) => (

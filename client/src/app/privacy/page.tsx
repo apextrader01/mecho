@@ -2,25 +2,25 @@ import Link from 'next/link';
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 py-10 px-4">
-      <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <main className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-10 px-4">
+      <div className="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-orange-600">ShortEdge Legal</p>
+            <p className="text-xs font-black uppercase tracking-wider text-orange-600 dark:text-orange-400">ShortEdge Legal</p>
             <h1 className="text-2xl font-black tracking-tight mt-1">Privacy Policy</h1>
           </div>
           <Link
             href="/"
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
+            className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-orange-600 text-white text-xs font-bold hover:bg-slate-800 dark:hover:bg-orange-500"
           >
             Back to App
           </Link>
         </div>
 
-        <p className="text-xs text-slate-500">Last updated: December 3, 2026</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Last updated: December 3, 2026</p>
 
-        <section className="space-y-2 text-sm text-slate-700 leading-relaxed">
-          <h2 className="text-base font-extrabold text-slate-900">1. Information We Collect</h2>
+        <section className="space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">1. Information We Collect</h2>
           <p>
             ShortEdge collects your name, mobile phone number, optional email address, delivery/pickup addresses,
             live GPS coordinates (only when you enable location services for SOS dispatches, deliveries, or partner tracking),

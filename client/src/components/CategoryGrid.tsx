@@ -635,7 +635,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
                       if (promo.sosType) openSosModal(promo.sosType);
                       else if (promo.category) onSelectCategory(promo.category);
                     }}
-                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-orange-50 text-slate-900 text-xs font-black shadow-md flex items-center gap-2 active:scale-95 transition-all"
+                    className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-white dark:bg-white hover:bg-orange-50 dark:hover:bg-orange-50 text-slate-900 dark:text-slate-900 text-xs font-black shadow-md flex items-center gap-2 active:scale-95 transition-all"
                   >
                     <span>{promo.cta}</span>
                     <ArrowRight className="w-4 h-4 text-orange-600" />

@@ -187,10 +187,10 @@ export default function EarningsSummary() {
       {/* Immutable Financial Ledger Feed */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
-          <h4 className="font-black text-sm text-white">Partner Financial Ledger</h4>
+          <h4 className="font-black text-sm text-slate-900 dark:text-white">Partner Financial Ledger</h4>
           <button
             onClick={loadVendorWallet}
-            className="text-orange-400 hover:text-orange-300 text-xs font-bold flex items-center gap-1"
+            className="text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 text-xs font-bold flex items-center gap-1"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Refresh</span>
@@ -198,7 +198,7 @@ export default function EarningsSummary() {
         </div>
 
         {transactions.length === 0 ? (
-          <div className="p-6 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-slate-800 bg-slate-900/50">
+          <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
             No completed dispatches or payouts logged yet. Accept emergency dispatches to start earning!
           </div>
         ) : (
@@ -208,21 +208,21 @@ export default function EarningsSummary() {
               return (
                 <div
                   key={txn.id}
-                  className="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/90 hover:bg-slate-800 transition-colors flex items-center justify-between text-xs shadow-sm"
+                  className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-between text-xs shadow-sm"
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold ${
-                        isCredit ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+                        isCredit ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {isCredit ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                     </div>
                     <div>
-                      <p className="font-extrabold text-white leading-tight">
+                      <p className="font-extrabold text-slate-900 dark:text-white leading-tight">
                         {txn.description}
                       </p>
-                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                         {new Date(txn.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
