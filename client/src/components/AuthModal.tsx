@@ -109,8 +109,12 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
 
     if (res.success) {
       setOtpSent(true);
-      setOtpHint(res.otp || '1234');
-      setSuccessMessage(`4-digit OTP sent to +91 ${clean.slice(-10)}! (Use: ${res.otp || '1234'})`);
+      setOtpHint(res.otp || null);
+      setSuccessMessage(
+        res.otp
+          ? `4-digit OTP sent to +91 ${clean.slice(-10)}! (Demo code: ${res.otp})`
+          : `4-digit verification code sent via SMS to +91 ${clean.slice(-10)}.`
+      );
     } else {
       setErrorMessage(res.error || 'Failed to send OTP');
     }

@@ -221,8 +221,12 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
 
     if (res.success) {
       setOtpSent(true);
-      setOtpHint(res.otp || '1234');
-      setSuccessMessage(`OTP sent to +91 ${clean.slice(-10)}! (Use: ${res.otp || '1234'})`);
+      setOtpHint(res.otp || null);
+      setSuccessMessage(
+        res.otp
+          ? `OTP sent to +91 ${clean.slice(-10)}! (Demo code: ${res.otp})`
+          : `Verification OTP sent via SMS to +91 ${clean.slice(-10)}.`
+      );
     } else {
       setErrorMessage(res.error || 'Failed to send OTP');
     }

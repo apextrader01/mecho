@@ -168,7 +168,9 @@ export class GatewayRouterService {
         email: input.customerEmail || 'support@shortedge.in'
       },
       upiIntentUri: `upi://pay?pa=shortedge.pay@hdfcbank&pn=ShortEdge%20Hyperlocal&am=${input.amount}&tr=${orderRef}&cu=INR`,
-      mockSuccessToken: `MOCK_SIG_${crypto.randomBytes(8).toString('hex')}`
+      ...(process.env.ALLOW_MOCK_PAYMENTS === 'true' || process.env.NODE_ENV !== 'production'
+        ? { mockSuccessToken: `MOCK_SIG_${crypto.randomBytes(8).toString('hex')}` }
+        : {})
     };
   }
 
@@ -201,12 +203,13 @@ export class GatewayRouterService {
       return { verified: true, live: true };
     }
 
-    // In Sandbox / Prototype mode if secret is not yet configured:
-    if (signature && (signature.startsWith('MOCK_SIG_') || signature.length >= 8)) {
+    // Mock verification is ONLY permitted when explicitly enabled in dev/staging
+    const allowMock = process.env.ALLOW_MOCK_PAYMENTS === 'true' || process.env.NODE_ENV !== 'production';
+    if (allowMock && signature && signature.startsWith('MOCK_SIG_')) {
       return { verified: true, live: false };
     }
 
-    throw new Error('Payment signature verification failed.');
+    throw new Error('Payment gateway secret is not configured. Live signature verification failed.');
   }
 
   /**

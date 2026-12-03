@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import AdminHeader from '../components/AdminHeader';
+import AdminLoginScreen from '../components/AdminLoginScreen';
 import KycVerificationTab from '../components/KycVerificationTab';
 import LiveDispatchesTab from '../components/LiveDispatchesTab';
 import CategoryManagerTab from '../components/CategoryManagerTab';
@@ -12,7 +14,20 @@ import AdminCoreTab from '../components/AdminCoreTab';
 import FinancialCommandTab from '../components/FinancialCommandTab';
 
 export default function AdminHomePage() {
+  const { adminUser, loading } = useAdminAuth();
   const [activeTab, setActiveTab] = useState<string>('kyc');
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-xs font-bold">
+        Verifying Admin Session...
+      </div>
+    );
+  }
+
+  if (!adminUser) {
+    return <AdminLoginScreen />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/50">

@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma';
 import { signToken } from '../utils/jwt';
@@ -6,6 +7,8 @@ import { Role, KycStatus } from '../types';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { LedgerService } from '../services/ledger.service';
 import { resolveLocationCoords } from '../utils/geo';
+import { generate4DigitOtp } from '../services/otp';
+import { SmsService } from '../services/sms';
 
 function normalizeIndianPhone(raw: string): string {
   const digits = raw.replace(/[^0-9]/g, '');
@@ -82,7 +85,8 @@ export async function register(req: Request, res: Response) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const assignedRole = role === 'ADMIN' ? Role.ADMIN : role === 'VENDOR' ? Role.VENDOR : Role.USER;
+    // Public registration is strictly limited to USER or VENDOR accounts (never ADMIN)
+    const assignedRole = role === 'VENDOR' ? Role.VENDOR : Role.USER;
 
     const user = await prisma.user.create({
       data: {
@@ -228,8 +232,8 @@ export async function login(req: Request, res: Response) {
   }
 }
 
-// In-memory OTP store for instant mobile phone login
-const otpStore: Record<string, { otp: string; expiresAt: number }> = {};
+// In-memory OTP store with expiry and brute-force attempt tracking
+const otpStore: Record<string, { otp: string; expiresAt: number; attempts: number }> = {};
 
 export async function sendOtp(req: Request, res: Response) {
   try {
@@ -238,29 +242,43 @@ export async function sendOtp(req: Request, res: Response) {
       return res.status(400).json({ success: false, error: 'Phone number is required' });
     }
 
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
-    const normalizedPhone = cleanPhone.length === 10 ? `+91${cleanPhone}` : cleanPhone.startsWith('91') ? `+${cleanPhone}` : phone;
-
-    // Instant verification OTP: 1234 in testing/demo mode
-    const generatedOtp = '1234';
+    const normalizedPhone = normalizeIndianPhone(phone);
+    const generatedOtp = generate4DigitOtp();
     otpStore[normalizedPhone] = {
       otp: generatedOtp,
-      expiresAt: Date.now() + 10 * 60 * 1000 // 10 minutes
+      expiresAt: Date.now() + 10 * 60 * 1000, // 10 minutes
+      attempts: 0
     };
 
     const hostHeader = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'shortedge.in';
     const domain = hostHeader.split(':')[0];
     const webOtpSmsBody = `Your ShortEdge verification code is: ${generatedOtp}.\n\n@${domain} #${generatedOtp}`;
 
-    console.log(`🔑 [AUTH OTP] Mobile verification code for ${normalizedPhone}: ${generatedOtp}`);
-    console.log(`📱 [W3C WebOTP SMS Template]:\n${webOtpSmsBody}`);
+    const smsResult = await SmsService.sendOtp(normalizedPhone, generatedOtp, webOtpSmsBody);
+    const allowDemoOtp = process.env.ALLOW_DEMO_OTP === 'true' || process.env.NODE_ENV !== 'production';
+
+    if (!smsResult.configured) {
+      if (!allowDemoOtp) {
+        delete otpStore[normalizedPhone];
+        return res.status(503).json({
+          success: false,
+          error: 'SMS OTP provider is not configured on this server. Please configure SMS_PROVIDER or sign in with password.'
+        });
+      }
+      console.log(`🔑 [DEMO OTP] Verification code for ${normalizedPhone}: ${generatedOtp}`);
+    } else if (!smsResult.sent) {
+      console.error(`❌ SMS delivery failed (${smsResult.provider}):`, smsResult.error);
+      return res.status(502).json({
+        success: false,
+        error: 'Failed to dispatch SMS verification code. Please try again.'
+      });
+    }
 
     return res.json({
       success: true,
       message: `OTP sent successfully to ${normalizedPhone}`,
-      otp: generatedOtp,
       phone: normalizedPhone,
-      webOtpSms: webOtpSmsBody
+      ...(allowDemoOtp && !smsResult.configured ? { otp: generatedOtp, demoMode: true } : {})
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
@@ -278,10 +296,19 @@ export async function verifyOtp(req: Request, res: Response) {
     const phoneVariants = buildPhoneVariants(phone);
 
     const stored = otpStore[normalizedPhone];
-    const isValid = otp === '1234' || (stored && stored.otp === otp && stored.expiresAt > Date.now());
+    if (!stored || stored.expiresAt <= Date.now()) {
+      delete otpStore[normalizedPhone];
+      return res.status(400).json({ success: false, error: 'OTP expired or not requested. Please request a new code.' });
+    }
 
-    if (!isValid) {
-      return res.status(400).json({ success: false, error: 'Invalid or expired OTP' });
+    stored.attempts += 1;
+    if (stored.attempts > 5) {
+      delete otpStore[normalizedPhone];
+      return res.status(429).json({ success: false, error: 'Too many invalid OTP attempts. Please request a new code.' });
+    }
+
+    if (stored.otp !== String(otp).trim()) {
+      return res.status(400).json({ success: false, error: 'Invalid OTP. Please check and try again.' });
     }
 
     const matchedUsers = await prisma.user.findMany({
@@ -310,8 +337,9 @@ export async function verifyOtp(req: Request, res: Response) {
     let isNewUser = false;
     if (!user) {
       isNewUser = true;
-      // Auto-register new customer
-      const defaultHash = await bcrypt.hash('Password@123', 10);
+      // Auto-register new customer with a unique cryptographic placeholder password
+      const randomPassword = crypto.randomBytes(24).toString('hex');
+      const defaultHash = await bcrypt.hash(randomPassword, 10);
       user = await prisma.user.create({
         data: {
           name: name || `Customer ${normalizedPhone.slice(-4)}`,
@@ -467,6 +495,90 @@ export async function updatePreferredLang(req: AuthenticatedRequest, res: Respon
     });
 
     return res.json({ success: true, updated });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+export async function deleteAccount(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, error: 'Unauthorized' });
+    }
+
+    const userId = req.user.userId;
+
+    if (req.user.role === Role.ADMIN) {
+      return res.status(403).json({
+        success: false,
+        error: 'Admin accounts cannot be self-deleted via the client API.'
+      });
+    }
+
+    const [activeDispatches, activeOrders] = await Promise.all([
+      prisma.dispatchBooking.count({
+        where: {
+          customerId: userId,
+          status: { in: ['REQUESTED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'] }
+        }
+      }),
+      prisma.commerceOrder.count({
+        where: {
+          customerId: userId,
+          status: { in: ['PLACED', 'CONFIRMED', 'OUT_FOR_DELIVERY'] }
+        }
+      })
+    ]);
+
+    if (activeDispatches > 0 || activeOrders > 0) {
+      return res.status(409).json({
+        success: false,
+        error: 'Please complete or cancel active dispatches and orders before deleting your account.'
+      });
+    }
+
+    const scrubbedPhone = `deleted_${crypto.randomBytes(8).toString('hex')}`;
+    const randomHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.subscription.updateMany({
+        where: { customerId: userId, status: { in: ['ACTIVE', 'PAUSED'] } },
+        data: { status: 'CANCELLED', endDate: new Date() }
+      });
+
+      await tx.vendorProfile.updateMany({
+        where: { userId },
+        data: {
+          isOnline: false,
+          is24x7Emergency: false,
+          businessName: 'Deleted Partner',
+          description: null,
+          kycDocumentUrl: null,
+          idProofNumber: null,
+          kycDocuments: null,
+          instagramUrl: null,
+          youtubeUrl: null,
+          facebookUrl: null,
+          websiteUrl: null
+        }
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          name: 'Deleted User',
+          phone: scrubbedPhone,
+          email: null,
+          avatarUrl: null,
+          passwordHash: randomHash
+        }
+      });
+    });
+
+    return res.json({
+      success: true,
+      message: 'Your account and personal information have been permanently deleted.'
+    });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: error.message });
   }

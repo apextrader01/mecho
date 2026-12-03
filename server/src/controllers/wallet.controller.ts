@@ -118,6 +118,14 @@ export async function verifyTopupPayment(req: AuthenticatedRequest, res: Respons
 
 export async function topupWallet(req: AuthenticatedRequest, res: Response) {
   try {
+    const allowMock = process.env.ALLOW_MOCK_PAYMENTS === 'true' || process.env.NODE_ENV !== 'production';
+    if (!allowMock) {
+      return res.status(403).json({
+        success: false,
+        error: 'Direct wallet top-up is disabled in production. Use /api/wallet/create-order and /api/wallet/verify-payment.'
+      });
+    }
+
     const userId = req.user!.userId;
     const { amount, idempotencyKey, gateway } = req.body;
 

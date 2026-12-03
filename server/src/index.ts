@@ -25,6 +25,8 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Ensure uploads folder exists
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -32,11 +34,44 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// Global Middleware
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://shortedge.130.210.54.26.sslip.io',
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3002',
+  'http://localhost:6100',
+  'http://localhost:6002',
+  'http://localhost:6003',
+  'http://localhost',
+  'https://localhost',
+  'capacitor://localhost'
+];
+
+const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const allowedOriginSet = new Set(configuredOrigins.length > 0 ? configuredOrigins : DEFAULT_ALLOWED_ORIGINS);
+
+// Global Security Headers & Middleware
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=(self)');
+  next();
+});
 app.use(compression());
 app.use(telemetryMiddleware);
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => {
+    // Allow non-browser / same-origin server-to-server requests without Origin header
+    if (!origin || allowedOriginSet.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy blocked origin: ${origin}`));
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '15mb' }));

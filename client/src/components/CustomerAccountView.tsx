@@ -55,6 +55,26 @@ export default function CustomerAccountView({
   const [showWallet, setShowWallet] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setStatusMsg(null);
+    try {
+      const res = await apiRequest('/auth/delete-account', { method: 'POST' });
+      if (res.success) {
+        setConfirmDeleteOpen(false);
+        logout();
+      } else {
+        setStatusMsg(res.error || 'Unable to delete account right now.');
+      }
+    } catch (err: any) {
+      setStatusMsg(err?.message || 'Unable to delete account right now.');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
 
   const fetchLiveWallet = async () => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('shortedge_token') : null;
@@ -419,15 +439,64 @@ export default function CustomerAccountView({
         </a>
       </div>
 
-      {/* 7. Sign Out Button (if logged in) */}
+      {/* 7. Legal & Compliance Links */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span className="font-bold text-slate-500 dark:text-slate-400">Policies &amp; Account Safety</span>
+        <div className="flex items-center gap-4 font-bold">
+          <a href="/privacy" className="text-orange-600 hover:underline">
+            Privacy Policy
+          </a>
+          <a href="/terms" className="text-orange-600 hover:underline">
+            Terms of Service
+          </a>
+        </div>
+      </div>
+
+      {/* 8. Sign Out & Delete Account (if logged in) */}
       {user && (
-        <button
-          onClick={logout}
-          className="w-full py-3.5 rounded-2xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-950/70 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 font-black text-xs transition-all flex items-center justify-center gap-2 active:scale-98"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out of Account</span>
-        </button>
+        <div className="space-y-2.5">
+          <button
+            onClick={logout}
+            className="w-full py-3.5 rounded-2xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-950/70 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 font-black text-xs transition-all flex items-center justify-center gap-2 active:scale-98"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out of Account</span>
+          </button>
+
+          {!confirmDeleteOpen ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteOpen(true)}
+              className="w-full py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-rose-600 hover:border-rose-200 font-bold text-xs transition-all"
+            >
+              Delete Account &amp; Personal Data
+            </button>
+          ) : (
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 space-y-3">
+              <p className="text-xs font-bold text-rose-800 dark:text-rose-200">
+                Permanently delete your ShortEdge account? Active dispatches or orders must be completed first. This cannot be undone.
+              </p>
+              <div className="flex items-center gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteOpen(false)}
+                  disabled={deletingAccount}
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteAccount}
+                  disabled={deletingAccount}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black disabled:opacity-60"
+                >
+                  {deletingAccount ? 'Deleting...' : 'Confirm Delete'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Wallet Drawer integration */}

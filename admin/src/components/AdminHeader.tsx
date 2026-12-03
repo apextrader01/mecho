@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import { ShieldCheck, Activity, Users, ShoppingBag, FileText, Settings, RefreshCw, Cpu } from 'lucide-react';
+import { ShieldCheck, Activity, Users, ShoppingBag, FileText, Settings, RefreshCw, Cpu, LogOut } from 'lucide-react';
 
 interface AdminHeaderProps {
   activeTab: string;
@@ -10,7 +10,7 @@ interface AdminHeaderProps {
 }
 
 export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProps) {
-  const { adminUser, stats, refreshStats } = useAdminAuth();
+  const { adminUser, stats, refreshStats, logout } = useAdminAuth();
 
   return (
     <header className="sticky top-0 z-40 bg-slate-950 text-white border-b border-slate-800 shadow-xl">
@@ -84,6 +84,15 @@ export default function AdminHeader({ activeTab, setActiveTab }: AdminHeaderProp
             title="Refresh Stats"
           >
             <RefreshCw className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={logout}
+            className="p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 hover:text-white transition-colors flex items-center gap-1 text-xs font-bold"
+            title={`Sign out (${adminUser?.name || 'Admin'})`}
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">Sign Out</span>
           </button>
         </div>
       </div>
