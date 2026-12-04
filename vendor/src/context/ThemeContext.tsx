@@ -82,10 +82,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const updateKeyboardInset = () => {
       const vv = window.visualViewport;
       if (!vv) return;
-      const diff = window.innerHeight - vv.height;
-      const inset = diff > 100 ? Math.round(diff) : 0;
-      document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
+      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      document.documentElement.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
     };
+
+    updateKeyboardInset();
 
     const handleFocusIn = (e: FocusEvent) => {
       if (window.innerWidth >= 768) return;
@@ -112,11 +113,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
 
     window.visualViewport?.addEventListener('resize', updateKeyboardInset);
+    window.visualViewport?.addEventListener('scroll', updateKeyboardInset);
     document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('focusout', handleFocusOut);
     return () => {
       if (scrollTimer) clearTimeout(scrollTimer);
       window.visualViewport?.removeEventListener('resize', updateKeyboardInset);
+      window.visualViewport?.removeEventListener('scroll', updateKeyboardInset);
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('focusout', handleFocusOut);
     };

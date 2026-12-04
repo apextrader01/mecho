@@ -165,6 +165,11 @@ input, textarea, select {
 }
 
 @media (max-width: 639px) {
+  .fixed.inset-0 {
+    top: var(--vv-top, 0px) !important;
+    height: var(--vvh, 100dvh) !important;
+    bottom: auto !important;
+  }
   .fixed.inset-0[class*="backdrop-blur"] {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -175,6 +180,6 @@ input, textarea, select {
   .fixed.inset-0 > .overflow-y-auto,
   .fixed.inset-0 .overflow-y-auto[class*="max-h-"] {
     max-height: 100% !important;
-    padding-bottom: calc(1.25rem + var(--keyboard-inset, 0px));
+    padding-bottom: 1.25rem;
   }
 }
