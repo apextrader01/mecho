@@ -25,6 +25,7 @@ export default function VendorRosterTab() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [cityFilter, setCityFilter] = useState('ALL');
+  const [businessFilter, setBusinessFilter] = useState('ALL');
 
   const loadVendors = async () => {
     try {
@@ -58,9 +59,28 @@ export default function VendorRosterTab() {
     }
   };
 
+  const businessOptions = Array.from(
+    new Set(
+      vendors.flatMap((v) =>
+        (v.categories || '')
+          .split(',')
+          .map((c: string) => c.trim())
+          .filter(Boolean)
+      )
+    )
+  ).sort();
+
   const filteredVendors = vendors.filter((v) => {
     if (cityFilter !== 'ALL' && (v.city || 'Bangalore').toLowerCase() !== cityFilter.toLowerCase()) {
       return false;
+    }
+    if (businessFilter !== 'ALL') {
+      const vendorCats = (v.categories || '')
+        .split(',')
+        .map((c: string) => c.trim().toLowerCase());
+      if (!vendorCats.includes(businessFilter.toLowerCase())) {
+        return false;
+      }
     }
     const term = searchTerm.toLowerCase();
     const partnerCode = v.id ? `sa-p-${v.id.replace(/-/g, '').slice(0, 10).toLowerCase()}` : '';
@@ -105,6 +125,18 @@ export default function VendorRosterTab() {
             {PHASE1_CITY_NAMES.map((city) => (
               <option key={city} value={city}>
                 {city === 'ALL' ? 'All 10 City Hubs' : city}
+              </option>
+            ))}
+          </select>
+          <select
+            value={businessFilter}
+            onChange={(e) => setBusinessFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 max-w-[180px]"
+          >
+            <option value="ALL">All Businesses / Services</option>
+            {businessOptions.map((biz) => (
+              <option key={biz} value={biz}>
+                {biz.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase())}
               </option>
             ))}
           </select>
