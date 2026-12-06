@@ -22,6 +22,7 @@ import { PHASE1_CITY_NAMES } from '../lib/cities';
 
 export default function VendorRosterTab() {
   const [vendors, setVendors] = useState<any[]>([]);
+  const [allCategories, setAllCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [cityFilter, setCityFilter] = useState('ALL');
@@ -30,9 +31,15 @@ export default function VendorRosterTab() {
   const loadVendors = async () => {
     try {
       setLoading(true);
-      const res = await adminApiRequest('/admin/vendors');
+      const [res, catRes] = await Promise.all([
+        adminApiRequest('/admin/vendors'),
+        adminApiRequest('/categories').catch(() => ({ success: false, categories: [] }))
+      ]);
       if (res.success && res.vendors) {
         setVendors(res.vendors);
+      }
+      if (catRes?.success && Array.isArray(catRes.categories)) {
+        setAllCategories(catRes.categories);
       }
     } catch (err) {
       console.error('Failed to load vendors:', err);
@@ -60,14 +67,15 @@ export default function VendorRosterTab() {
   };
 
   const businessOptions = Array.from(
-    new Set(
-      vendors.flatMap((v) =>
+    new Set([
+      ...allCategories.map((c: any) => c.slug).filter(Boolean),
+      ...vendors.flatMap((v) =>
         (v.categories || '')
           .split(',')
           .map((c: string) => c.trim())
           .filter(Boolean)
       )
-    )
+    ])
   ).sort();
 
   const filteredVendors = vendors.filter((v) => {
