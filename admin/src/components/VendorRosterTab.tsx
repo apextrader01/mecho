@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon, FacebookIcon } from './SocialIcons';
 import { PHASE1_CITY_NAMES } from '../lib/cities';
+import { SHORTEDGE_SERVICES } from '../lib/services';
 
 export default function VendorRosterTab() {
   const [vendors, setVendors] = useState<any[]>([]);
@@ -68,6 +69,7 @@ export default function VendorRosterTab() {
 
   const businessOptions = Array.from(
     new Set([
+      ...SHORTEDGE_SERVICES.map((s) => s.slug),
       ...allCategories.map((c: any) => c.slug).filter(Boolean),
       ...vendors.flatMap((v) =>
         (v.categories || '')
@@ -76,7 +78,11 @@ export default function VendorRosterTab() {
           .filter(Boolean)
       )
     ])
-  ).sort();
+  ).sort((a, b) => {
+    const nameA = SHORTEDGE_SERVICES.find((s) => s.slug === a)?.name || a;
+    const nameB = SHORTEDGE_SERVICES.find((s) => s.slug === b)?.name || b;
+    return nameA.localeCompare(nameB);
+  });
 
   const filteredVendors = vendors.filter((v) => {
     if (cityFilter !== 'ALL' && (v.city || 'Bangalore').toLowerCase() !== cityFilter.toLowerCase()) {
@@ -142,11 +148,17 @@ export default function VendorRosterTab() {
             className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 max-w-[180px]"
           >
             <option value="ALL">All Businesses / Services</option>
-            {businessOptions.map((biz) => (
-              <option key={biz} value={biz}>
-                {biz.replace(/-/g, ' ').replace(/\b\w/g, (ch: string) => ch.toUpperCase())}
-              </option>
-            ))}
+            {businessOptions.map((biz) => {
+              const matchedService = SHORTEDGE_SERVICES.find((s) => s.slug === biz);
+              const label = matchedService
+                ? matchedService.name
+                : biz.replace(/-/g, ' ').replace(/\b\w/g, (ch: string) => ch.toUpperCase());
+              return (
+                <option key={biz} value={biz}>
+                  {label}
+                </option>
+              );
+            })}
           </select>
           <div className="relative flex-1 sm:flex-initial">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
