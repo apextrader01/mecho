@@ -69,7 +69,7 @@ export default function VendorRosterTab() {
 
   const businessOptions = Array.from(
     new Set([
-      ...SHORTEDGE_SERVICES.map((s) => s.slug),
+      ...SHORTEDGE_SERVICES.map((s) => s.id),
       ...allCategories.map((c: any) => c.slug).filter(Boolean),
       ...vendors.flatMap((v) =>
         (v.categories || '')
@@ -79,8 +79,8 @@ export default function VendorRosterTab() {
       )
     ])
   ).sort((a, b) => {
-    const nameA = SHORTEDGE_SERVICES.find((s) => s.slug === a)?.name || a;
-    const nameB = SHORTEDGE_SERVICES.find((s) => s.slug === b)?.name || b;
+    const nameA = SHORTEDGE_SERVICES.find((s) => s.id === a)?.name || a;
+    const nameB = SHORTEDGE_SERVICES.find((s) => s.id === b)?.name || b;
     return nameA.localeCompare(nameB);
   });
 
@@ -149,7 +149,7 @@ export default function VendorRosterTab() {
           >
             <option value="ALL">All Businesses / Services</option>
             {businessOptions.map((biz) => {
-              const matchedService = SHORTEDGE_SERVICES.find((s) => s.slug === biz);
+              const matchedService = SHORTEDGE_SERVICES.find((s) => s.id === biz);
               const label = matchedService
                 ? matchedService.name
                 : biz.replace(/-/g, ' ').replace(/\b\w/g, (ch: string) => ch.toUpperCase());
