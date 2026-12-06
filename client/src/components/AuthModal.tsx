@@ -191,7 +191,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = 'otp' }: AuthM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-[70] flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-orange-600 to-amber-600 px-6 py-5 text-white relative">
