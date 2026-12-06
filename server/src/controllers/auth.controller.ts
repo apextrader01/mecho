@@ -67,22 +67,53 @@ export async function register(req: Request, res: Response) {
     }
 
     const normalizedPhone = normalizeIndianPhone(phone);
-    const phoneVariants = buildPhoneVariants(phone);
-
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [
-          ...phoneVariants.map((p) => ({ phone: p })),
-          ...(email ? [{ email }] : [])
-        ]
-      }
-    });
-
-    if (existingUser) {
+    if (!/^[6-9]\d{9}$/.test(normalizedPhone) || /^(\d)\1{9}$/.test(normalizedPhone)) {
       return res.status(400).json({
         success: false,
-        error: 'A user with this phone or email already exists'
+        error: 'Please enter a valid 10-digit Indian mobile number (starting with 6-9).'
       });
+    }
+
+    const normalizedEmail = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : null;
+    if (normalizedEmail) {
+      const emailParts = normalizedEmail.split('@');
+      const emailDomain = emailParts.length === 2 ? emailParts[1] : '';
+      const DISPOSABLE_DOMAINS = new Set([
+        'mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com',
+        'guerrillamail.com', 'yopmail.com', 'throwawaymail.com', 'trashmail.com',
+        'fakeinbox.com', 'getnada.com', 'mohmal.com', 'dispostable.com',
+        'maildrop.cc', 'sharklasers.com', 'example.com', 'test.com', 'mailnesia.com'
+      ]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail) || DISPOSABLE_DOMAINS.has(emailDomain)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Please enter a real email address (temporary or disposable emails are not allowed).'
+        });
+      }
+    }
+
+    const phoneVariants = buildPhoneVariants(phone);
+
+    const existingPhoneUser = await prisma.user.findFirst({
+      where: { OR: phoneVariants.map((p) => ({ phone: p })) }
+    });
+    if (existingPhoneUser) {
+      return res.status(400).json({
+        success: false,
+        error: 'An account with this phone number already exists. Please sign in.'
+      });
+    }
+
+    if (normalizedEmail) {
+      const existingEmailUser = await prisma.user.findFirst({
+        where: { email: normalizedEmail }
+      });
+      if (existingEmailUser) {
+        return res.status(400).json({
+          success: false,
+          error: 'An account with this email address already exists. Please use a different email or sign in.'
+        });
+      }
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -93,7 +124,7 @@ export async function register(req: Request, res: Response) {
       data: {
         name,
         phone: normalizedPhone,
-        email,
+        email: normalizedEmail,
         passwordHash,
         role: assignedRole,
         preferredLang
