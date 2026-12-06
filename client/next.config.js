@@ -5,6 +5,11 @@ const ADMIN_URL = process.env.ADMIN_URL || 'http://localhost:3002';
 
 const nextConfig = {
   reactStrictMode: false,
+  poweredByHeader: false,
+  compress: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react']
+  },
   async rewrites() {
     return [
       {
