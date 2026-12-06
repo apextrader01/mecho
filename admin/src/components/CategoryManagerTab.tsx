@@ -102,7 +102,7 @@ export default function CategoryManagerTab() {
                     {cat.engineType}
                   </span>
                   <h4 className="font-black text-sm text-slate-900 mt-1">
-                    {cat.name} ({cat.nameHi})
+                    {cat.name}
                   </h4>
                   <p className="text-xs text-slate-500 mt-0.5">{cat.description}</p>
                 </div>
