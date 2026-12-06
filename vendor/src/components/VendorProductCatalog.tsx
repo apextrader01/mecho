@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useVendorAuth } from '../context/VendorAuthContext';
 import { vendorApiRequest } from '../lib/api';
 import { SHORTEDGE_SERVICES } from '../lib/services';
+import { parseProductSpecs, serializeProductSpecs, SpecRow } from '../lib/productSpecs';
 import {
   Package,
   Plus,
@@ -189,6 +190,16 @@ export default function VendorProductCatalog() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [dietType, setDietType] = useState<'veg' | 'non-veg' | 'egg' | 'general'>('general');
 
+  // Rich Instamart-Style Product Specs
+  const [specType, setSpecType] = useState<'food' | 'general'>('food');
+  const [brand, setBrand] = useState('');
+  const [mrp, setMrp] = useState('');
+  const [highlights, setHighlights] = useState('');
+  const [ingredientsText, setIngredientsText] = useState('');
+  const [nutritionRows, setNutritionRows] = useState<SpecRow[]>([]);
+  const [storageText, setStorageText] = useState('');
+  const [generalSpecs, setGeneralSpecs] = useState<SpecRow[]>([]);
+
   // Action Status
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -253,6 +264,14 @@ export default function VendorProductCatalog() {
     setImageFile(null);
     setImagePreview(null);
     setDietType('general');
+    setSpecType('food');
+    setBrand('');
+    setMrp('');
+    setHighlights('');
+    setIngredientsText('');
+    setNutritionRows([]);
+    setStorageText('');
+    setGeneralSpecs([]);
     setFeedbackMsg(null);
     setModalOpen(true);
   };
@@ -272,6 +291,14 @@ export default function VendorProductCatalog() {
     setImageFile(null);
     setImagePreview(preset.imageUrl);
     setDietType(preset.dietType);
+    setSpecType('food');
+    setBrand('');
+    setMrp('');
+    setHighlights('');
+    setIngredientsText('');
+    setNutritionRows([]);
+    setStorageText('');
+    setGeneralSpecs([]);
     setFeedbackMsg(null);
     setModalOpen(true);
   };
@@ -297,10 +324,19 @@ export default function VendorProductCatalog() {
 
   // Open Edit Modal
   const handleOpenEdit = (p: VendorProduct) => {
+    const parsedSpecs = parseProductSpecs(p.description);
     setEditingProduct(p);
     setName(p.name);
     setNameHi(p.nameHi || '');
-    setDescription(p.description || '');
+    setDescription(parsedSpecs.description);
+    setSpecType(parsedSpecs.productType);
+    setBrand(parsedSpecs.brand || '');
+    setMrp(parsedSpecs.mrp ? String(parsedSpecs.mrp) : '');
+    setHighlights(parsedSpecs.highlights || '');
+    setIngredientsText(parsedSpecs.ingredients?.join(', ') || '');
+    setNutritionRows(parsedSpecs.nutrition || []);
+    setStorageText(parsedSpecs.storage?.join('\n') || '');
+    setGeneralSpecs(parsedSpecs.specs || []);
     setPrice(p.price.toString());
     setUnit(p.unit || '1 item');
     setMaxOrderQty(p.maxOrderQty ? String(p.maxOrderQty) : '');
@@ -398,14 +434,39 @@ export default function VendorProductCatalog() {
     try {
       setSubmitting(true);
 
-      let finalDescription = description.trim();
-      if (dietType === 'veg' && !finalDescription.toLowerCase().includes('veg')) {
-        finalDescription = finalDescription ? `[Pure Veg] ${finalDescription}` : 'Pure Veg';
-      } else if (dietType === 'non-veg' && !finalDescription.toLowerCase().includes('non-veg')) {
-        finalDescription = finalDescription ? `[Non-Veg] ${finalDescription}` : 'Non-Veg';
-      } else if (dietType === 'egg' && !finalDescription.toLowerCase().includes('egg')) {
-        finalDescription = finalDescription ? `[Contains Egg] ${finalDescription}` : 'Contains Egg';
+      let plainDesc = description.trim();
+      if (dietType === 'veg' && !plainDesc.toLowerCase().includes('veg')) {
+        plainDesc = plainDesc ? `[Pure Veg] ${plainDesc}` : 'Pure Veg';
+      } else if (dietType === 'non-veg' && !plainDesc.toLowerCase().includes('non-veg')) {
+        plainDesc = plainDesc ? `[Non-Veg] ${plainDesc}` : 'Non-Veg';
+      } else if (dietType === 'egg' && !plainDesc.toLowerCase().includes('egg')) {
+        plainDesc = plainDesc ? `[Contains Egg] ${plainDesc}` : 'Contains Egg';
       }
+
+      const parsedMrp = parseFloat(mrp);
+      const finalDescription = serializeProductSpecs({
+        productType: specType,
+        brand: brand.trim() || undefined,
+        mrp: !isNaN(parsedMrp) && parsedMrp > numPrice ? parsedMrp : undefined,
+        highlights: highlights.trim() || undefined,
+        ingredients:
+          specType === 'food'
+            ? ingredientsText.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
+            : undefined,
+        nutrition:
+          specType === 'food'
+            ? nutritionRows.filter(r => r.label.trim() && r.value.trim())
+            : undefined,
+        storage:
+          specType === 'food'
+            ? storageText.split('\n').map(s => s.trim()).filter(Boolean)
+            : undefined,
+        specs:
+          specType === 'general'
+            ? generalSpecs.filter(r => r.label.trim() && r.value.trim())
+            : undefined,
+        description: plainDesc
+      });
 
       const formData = new FormData();
       formData.append('name', name.trim());
@@ -1132,6 +1193,176 @@ export default function VendorProductCatalog() {
                   onChange={e => setDescription(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
                 />
+              </div>
+
+              {/* Rich Product Specs (Instamart Style: Nutrition / Ingredients / Storage / Electronics Specs) */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-black text-xs text-slate-900 dark:text-white block">
+                      Rich Product Details (Optional)
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Shows Brand, % OFF, Nutrition/Ingredients or Tech Specs to customers
+                    </span>
+                  </div>
+                  <div className="flex rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 text-[10px] font-black">
+                    <button
+                      type="button"
+                      onClick={() => setSpecType('food')}
+                      className={`px-2.5 py-1 ${specType === 'food' ? 'bg-orange-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}`}
+                    >
+                      🥛 Food / Grocery
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSpecType('general')}
+                      className={`px-2.5 py-1 ${specType === 'general' ? 'bg-orange-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}`}
+                    >
+                      📱 Electronics / Other
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Brand (e.g. Milky Mist)"
+                    value={brand}
+                    onChange={e => setBrand(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="MRP ₹ (for % OFF)"
+                    value={mrp}
+                    onChange={e => setMrp(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Tagline (e.g. Thick & creamy)"
+                    value={highlights}
+                    onChange={e => setHighlights(e.target.value)}
+                    className="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+
+                {specType === 'food' ? (
+                  <div className="space-y-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Ingredients (comma or new-line separated)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Fresh milk, Active cultures (Lactobacillus)"
+                        value={ingredientsText}
+                        onChange={e => setIngredientsText(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                          Nutritional Information
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setNutritionRows(prev => [...prev, { label: '', value: '' }])}
+                          className="text-[11px] font-black text-orange-600 hover:text-orange-700"
+                        >
+                          + Add Row
+                        </button>
+                      </div>
+                      <div className="space-y-1.5">
+                        {nutritionRows.map((row, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="Nutrient (e.g. Energy)"
+                              value={row.label}
+                              onChange={e => setNutritionRows(prev => prev.map((r, i) => i === idx ? { ...r, label: e.target.value } : r))}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Value (e.g. 60 kcal)"
+                              value={row.value}
+                              onChange={e => setNutritionRows(prev => prev.map((r, i) => i === idx ? { ...r, value: e.target.value } : r))}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setNutritionRows(prev => prev.filter((_, i) => i !== idx))}
+                              className="p-1 text-slate-400 hover:text-red-500"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Storage Instructions (one per line)
+                      </label>
+                      <textarea
+                        rows={2}
+                        placeholder="Store in a cool, dry place&#10;Shelf life: 7 to 15 days when refrigerated"
+                        value={storageText}
+                        onChange={e => setStorageText(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white resize-none"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                        Key Specifications (RAM, Battery, Warranty, etc.)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setGeneralSpecs(prev => [...prev, { label: '', value: '' }])}
+                        className="text-[11px] font-black text-orange-600 hover:text-orange-700"
+                      >
+                        + Add Spec
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {generalSpecs.map((row, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Spec (e.g. Battery)"
+                            value={row.label}
+                            onChange={e => setGeneralSpecs(prev => prev.map((r, i) => i === idx ? { ...r, label: e.target.value } : r))}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Value (e.g. 6000 mAh)"
+                            value={row.value}
+                            onChange={e => setGeneralSpecs(prev => prev.map((r, i) => i === idx ? { ...r, value: e.target.value } : r))}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setGeneralSpecs(prev => prev.filter((_, i) => i !== idx))}
+                            className="p-1 text-slate-400 hover:text-red-500"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* In-Stock Switch */}

@@ -1,8 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
+import { parseProductSpecs } from '../lib/productSpecs';
+
+const ProductDetailModal = dynamic(() => import('./ProductDetailModal'), { ssr: false });
 import {
   ShoppingBag,
   CalendarDays,
@@ -32,6 +36,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
   const [budgetFilter, setBudgetFilter] = useState<number | null>(null);
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
   // New Subscription Modal State
@@ -466,10 +471,13 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
             {products
               .filter((p) => categoryFilter === 'ALL' || p.category?.slug === categoryFilter)
               .filter((p) => budgetFilter === null || Number(p.price) <= budgetFilter)
-              .map((prod) => (
+              .map((prod) => {
+                const parsedSpecs = parseProductSpecs(prod.description);
+                return (
               <div
                 key={prod.id}
-                className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group"
+                onClick={() => setSelectedProduct(prod)}
+                className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col justify-between hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/5 transition-all group cursor-pointer"
               >
                 <div className="flex gap-3">
                   {prod.imageUrl ? (
@@ -506,7 +514,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                       {lang === 'hi' ? prod.nameHi || prod.name : prod.name}
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                      {prod.description}
+                      {parsedSpecs.highlights || parsedSpecs.description}
                     </p>
                     {prod.vendor?.businessName && (
                       <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-1 truncate">
@@ -551,7 +559,10 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                     </div>
                   ) : (
                     <button
-                      onClick={() => addToCart(prod.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(prod.id);
+                      }}
                       className="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white text-xs font-black px-3.5 py-1.5 rounded-xl shadow-xs active:scale-95 transition-all flex items-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5 stroke-[3]" />
@@ -560,7 +571,8 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Cart Sidebar */}
@@ -754,6 +766,17 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
             </form>
           </div>
         </div>
+      )}
+
+      {selectedProduct && (
+        <ProductDetailModal
+          product={selectedProduct}
+          allProducts={products}
+          cart={cart}
+          onUpdateCart={updateCart}
+          onSelectProduct={(prod) => setSelectedProduct(prod)}
+          onClose={() => setSelectedProduct(null)}
+        />
       )}
     </div>
   );
