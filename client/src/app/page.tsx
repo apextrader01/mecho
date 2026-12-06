@@ -232,8 +232,12 @@ export default function HomePage() {
       setSosModal('pharmacy');
     } else if (category.slug === 'local-genie' || category.slug === 'genie-pickup-drop') {
       setSosModal('genie');
-    } else if (category.slug === 'goods-auto-booking' || category.slug === 'passenger-auto' || category.slug === 'heavy-commercial-truck') {
+    } else if (category.slug === 'goods-auto-booking') {
       setSosModal('truck');
+    } else if (category.slug === 'passenger-auto') {
+      setSosModal('passenger_auto');
+    } else if (category.slug === 'heavy-commercial-truck') {
+      setSosModal('heavy_truck');
     } else if (category.slug === 'acting-drivers') {
       setSosModal('driver');
     } else if (category.slug === 'electrician-services') {

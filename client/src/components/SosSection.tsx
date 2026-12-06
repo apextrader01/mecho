@@ -23,7 +23,7 @@ import {
 import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import { SERVICE_NAME_TRANSLATIONS } from '../lib/i18n';
 
-export type SosModalType = 'fuel' | 'puncture' | 'pharmacy' | 'genie' | 'truck' | 'driver' | 'electrician' | 'plumber' | null;
+export type SosModalType = 'fuel' | 'puncture' | 'pharmacy' | 'genie' | 'truck' | 'passenger_auto' | 'heavy_truck' | 'driver' | 'electrician' | 'plumber' | null;
 
 interface SosSectionProps {
   onDispatchCreated: (dispatch: any) => void;
@@ -44,6 +44,8 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
     pharmacy: 'emergency-pharmacy',
     genie: 'local-genie',
     truck: 'goods-auto-booking',
+    passenger_auto: 'passenger-auto',
+    heavy_truck: 'heavy-commercial-truck',
     driver: 'acting-drivers',
     electrician: 'electrician-services',
     plumber: 'plumbing-services'
@@ -277,7 +279,12 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
       const res = await apiRequest('/dispatch/request', {
         method: 'POST',
         body: JSON.stringify({
-          categorySlug: 'goods-auto-booking',
+          categorySlug:
+            sosModal === 'passenger_auto'
+              ? 'passenger-auto'
+              : sosModal === 'heavy_truck'
+              ? 'heavy-commercial-truck'
+              : 'goods-auto-booking',
           pickupLatitude: userCoords.lat,
           pickupLongitude: userCoords.lng,
           pickupAddress: userCoords.address,
@@ -985,7 +992,7 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
       {/* ==================================================================== */}
       {/* MODAL 5: MINI-TRUCK & GOODS AUTO */}
       {/* ==================================================================== */}
-      {sosModal === 'truck' && (
+      {(sosModal === 'truck' || sosModal === 'passenger_auto' || sosModal === 'heavy_truck') && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[88dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -995,9 +1002,19 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
-                    Mini-Truck & Goods Auto
+                    {sosModal === 'passenger_auto'
+                      ? 'Passenger Auto Rickshaw on Call'
+                      : sosModal === 'heavy_truck'
+                      ? 'Heavy Commercial Truck (Tata 407 / 14ft)'
+                      : 'Mini-Truck & Goods Auto'}
                   </h3>
-                  <p className="text-xs text-slate-500">Instant Booking for House Shifting, Furniture & Goods</p>
+                  <p className="text-xs text-slate-500">
+                    {sosModal === 'passenger_auto'
+                      ? 'Instant local city commute, errands & railway/bus drop'
+                      : sosModal === 'heavy_truck'
+                      ? 'Heavy steel, timber, industrial materials & bulk cargo'
+                      : 'Instant Booking for House Shifting, Furniture & Goods'}
+                  </p>
                 </div>
               </div>
               <button

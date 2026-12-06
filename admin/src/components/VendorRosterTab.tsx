@@ -136,7 +136,7 @@ export default function VendorRosterTab() {
             <option value="ALL">All Businesses / Services</option>
             {businessOptions.map((biz) => (
               <option key={biz} value={biz}>
-                {biz.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase())}
+                {biz.replace(/-/g, ' ').replace(/\b\w/g, (ch: string) => ch.toUpperCase())}
               </option>
             ))}
           </select>
