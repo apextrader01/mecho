@@ -38,6 +38,15 @@ export default function ProductDetailModal({
     .filter((p) => p.id !== product.id)
     .slice(0, 8);
 
+  const similarProducts = allProducts
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        (p.categoryId === product.categoryId ||
+          (p.category?.slug && p.category.slug === product.category?.slug))
+    )
+    .slice(0, 8);
+
   const totalCartItems = Object.values(cart).reduce((acc, q) => acc + q, 0);
 
   return (
@@ -284,6 +293,51 @@ export default function ProductDetailModal({
                       </p>
                       <p className="text-[11px] font-black text-slate-700 dark:text-slate-300 mt-1">
                         ₹{rel.price}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Related Products (Same Category) */}
+          {similarProducts.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+              <h5 className="font-black text-sm text-slate-900 dark:text-white">Related Products</h5>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {similarProducts.map((sim) => {
+                  const simQty = cart[sim.id] || 0;
+                  return (
+                    <div
+                      key={sim.id}
+                      onClick={() => onSelectProduct(sim)}
+                      className="rounded-2xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-50/70 dark:bg-slate-800/40 cursor-pointer hover:border-orange-400 transition-all flex flex-col justify-between relative"
+                    >
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onUpdateCart(sim.id, 1);
+                        }}
+                        className="absolute top-2 right-2 w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs font-black text-xs"
+                        aria-label={`Add ${sim.name}`}
+                      >
+                        {simQty > 0 ? simQty : <Plus className="w-3.5 h-3.5" />}
+                      </button>
+                      <div className="w-full h-20 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden mb-2">
+                        {sim.imageUrl ? (
+                          <img src={sim.imageUrl} alt={sim.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-2xl">🛍️</span>
+                        )}
+                      </div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-tight">
+                        {sim.name}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{sim.unit || '1 Unit'}</p>
+                      <p className="text-xs font-black text-slate-900 dark:text-white mt-1">
+                        ₹{sim.price}
                       </p>
                     </div>
                   );
