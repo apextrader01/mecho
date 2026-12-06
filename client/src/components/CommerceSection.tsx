@@ -773,7 +773,7 @@ export default function CommerceSection({ initialSubTab, triggerSubModal }: Comm
           product={selectedProduct}
           allProducts={products}
           cart={cart}
-          onUpdateCart={updateCart}
+          onUpdateCart={(id, delta) => (delta > 0 ? addToCart(id) : removeFromCart(id))}
           onSelectProduct={(prod) => setSelectedProduct(prod)}
           onClose={() => setSelectedProduct(null)}
         />
