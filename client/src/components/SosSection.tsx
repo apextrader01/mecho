@@ -20,7 +20,7 @@ import {
   Camera,
   Upload
 } from 'lucide-react';
-import { apiRequest } from '../lib/api';
+import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import { SERVICE_NAME_TRANSLATIONS } from '../lib/i18n';
 
 export type SosModalType = 'fuel' | 'puncture' | 'pharmacy' | 'genie' | 'truck' | 'driver' | 'electrician' | 'plumber' | null;
@@ -267,6 +267,10 @@ export default function SosSection({ onDispatchCreated, sosModal, setSosModal }:
 
   const handleTruckSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasAuthToken()) {
+      promptLogin('Please sign in to dispatch a vehicle.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
