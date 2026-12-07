@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, hasAuthToken, promptLogin } from '../lib/api';
 import { MapPin, Navigation, Clock, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
