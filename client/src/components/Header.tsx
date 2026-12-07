@@ -97,6 +97,15 @@ export default function Header({
             🏠 Home & Services
           </button>
           <button
+            type="button"
+            onClick={() => setActiveTab('rides')}
+            className={`px-3 py-1.5 rounded-lg transition-all ${
+              activeTab === 'rides' ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            🚕 Rides
+          </button>
+          <button
             onClick={() => setActiveTab('quotes')}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               activeTab === 'quotes' ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'

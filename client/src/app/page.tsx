@@ -17,6 +17,7 @@ const QuotesHub = dynamic(() => import('../components/QuotesHub'), { loading: Ta
 const CommerceSection = dynamic(() => import('../components/CommerceSection'), { loading: TabSkeleton });
 const OrdersTracker = dynamic(() => import('../components/OrdersTracker'), { loading: TabSkeleton });
 const SafetyAndDailyHub = dynamic(() => import('../components/SafetyAndDailyHub'), { loading: TabSkeleton });
+const RidesSection = dynamic(() => import('../components/RidesSection'), { loading: TabSkeleton });
 const CustomerAccountView = dynamic(() => import('../components/CustomerAccountView'), { loading: TabSkeleton });
 const ChatModal = dynamic(() => import('../components/ChatModal'), { ssr: false });
 const AuthModal = dynamic(() => import('../components/AuthModal'), { ssr: false });
@@ -485,6 +486,11 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* Dedicated Rides Tab (Bike, Scooter, Auto, Car) */}
+        {activeTab === 'rides' && (
+          <RidesSection onDispatchCreated={handleDispatchCreated} />
         )}
 
         {/* Dedicated Quotes Hub View */}
