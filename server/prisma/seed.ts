@@ -568,7 +568,7 @@ async function main() {
   const vUserRideCar = await prisma.user.create({
     data: {
       name: 'Rajesh Menon',
-      phone: '+919811122233',
+      phone: '+919811122244',
       email: 'rajesh.cab@gmail.com',
       passwordHash,
       role: Role.VENDOR,
