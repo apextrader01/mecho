@@ -236,7 +236,7 @@ export default function HomePage() {
     } else if (category.slug === 'goods-auto-booking') {
       setSosModal('truck');
     } else if (category.slug === 'passenger-auto') {
-      setSosModal('passenger_auto');
+      setActiveTab('rides');
     } else if (category.slug === 'heavy-commercial-truck') {
       setSosModal('heavy_truck');
     } else if (category.slug === 'acting-drivers') {

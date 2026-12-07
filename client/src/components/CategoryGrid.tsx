@@ -596,7 +596,7 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
     } else if (cat.slug === 'goods-auto-booking') {
       openSosModal('truck');
     } else if (cat.slug === 'passenger-auto') {
-      openSosModal('passenger_auto');
+      onSelectCategory(cat);
     } else if (cat.slug === 'heavy-commercial-truck') {
       openSosModal('heavy_truck');
     } else if (cat.slug === 'acting-drivers') {
