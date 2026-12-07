@@ -46,6 +46,10 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       'local-genie': 'genie-pickup-drop',
       'mini-truck': 'goods-auto-booking',
       'truck': 'goods-auto-booking',
+      'passenger-auto': 'goods-auto-booking',
+      'heavy-commercial-truck': 'goods-auto-booking',
+      'electrician-services': 'roadside-puncture',
+      'plumbing-services': 'roadside-puncture',
       'fuel': 'emergency-fuel',
       'puncture': 'roadside-puncture',
       'pharmacy': 'emergency-pharmacy'
