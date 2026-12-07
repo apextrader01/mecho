@@ -595,8 +595,12 @@ export default function CategoryGrid({ onSelectCategory, openSosModal }: Categor
       openSosModal('pharmacy');
     } else if (cat.slug === 'local-genie' || cat.slug === 'genie-pickup-drop') {
       openSosModal('genie');
-    } else if (cat.slug === 'goods-auto-booking' || cat.slug === 'passenger-auto' || cat.slug === 'heavy-commercial-truck') {
+    } else if (cat.slug === 'goods-auto-booking') {
       openSosModal('truck');
+    } else if (cat.slug === 'passenger-auto') {
+      openSosModal('passenger_auto');
+    } else if (cat.slug === 'heavy-commercial-truck') {
+      openSosModal('heavy_truck');
     } else if (cat.slug === 'acting-drivers') {
       openSosModal('driver');
     } else if (cat.slug === 'electrician-services') {
