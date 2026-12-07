@@ -56,6 +56,7 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
   const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Step 1: Profile & Workshop
+  const [regPartnerType, setRegPartnerType] = useState<'INDIVIDUAL' | 'SHOP' | 'COMPANY'>('SHOP');
   const [regOwnerName, setRegOwnerName] = useState('');
   const [regBusinessName, setRegBusinessName] = useState('');
   const [regPhone, setRegPhone] = useState('');
@@ -537,6 +538,32 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                 </div>
               </div>
 
+              {/* Partner / Account Type Selector */}
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">Account / Partner Type *</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'INDIVIDUAL', label: '👤 Individual', sub: 'Driver / Freelancer' },
+                    { id: 'SHOP', label: '🏪 Shop / Store', sub: 'Kirana / Food / Dairy' },
+                    { id: 'COMPANY', label: '🏢 Company', sub: 'Fleet / Agency' }
+                  ].map((pt) => (
+                    <button
+                      key={pt.id}
+                      type="button"
+                      onClick={() => setRegPartnerType(pt.id as any)}
+                      className={`p-2 rounded-xl border text-left transition-all ${
+                        regPartnerType === pt.id
+                          ? 'border-orange-500 bg-orange-500/15 text-white ring-1 ring-orange-500/40'
+                          : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600'
+                      }`}
+                    >
+                      <span className="block text-xs font-black">{pt.label}</span>
+                      <span className="block text-[10px] text-slate-400">{pt.sub}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">Owner / Contact Name *</label>
@@ -554,12 +581,24 @@ export default function VendorAuthModal({ isOpen, onClose, defaultTab = 'login',
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Business / Workshop Name *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    {regPartnerType === 'INDIVIDUAL'
+                      ? 'Display / Driver Service Name *'
+                      : regPartnerType === 'COMPANY'
+                      ? 'Company / Agency Name *'
+                      : 'Shop / Restaurant Name *'}
+                  </label>
                   <div className="relative">
                     <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="e.g. Apex Auto Care & Fuel Runners"
+                      placeholder={
+                        regPartnerType === 'INDIVIDUAL'
+                          ? 'e.g. Rajesh Auto & Bike Rides'
+                          : regPartnerType === 'COMPANY'
+                          ? 'e.g. Apex Fleet & Logistics Pvt Ltd'
+                          : 'e.g. Sri Lakshmi Kirana & Dairy'
+                      }
                       value={regBusinessName}
                       onChange={(e) => setRegBusinessName(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
