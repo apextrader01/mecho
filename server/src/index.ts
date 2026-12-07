@@ -7,10 +7,45 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { initSocketServer, getSocketMode } from './lib/socket';
-import { getCacheMode } from './lib/cache';
+import { getCacheMode, getRedisStats } from './lib/cache';
 import { telemetryMiddleware, recordServerError } from './lib/telemetry';
 import { rateLimitMiddleware } from './middleware/rateLimit';
 import prisma from './config/prisma';
+
+// Request ID & Logging Middleware
+import crypto from 'crypto';
+
+export function requestIdMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const requestId = req.headers['x-request-id'] as string || crypto.randomBytes(16).toString('hex');
+  req.headers['x-request-id'] = requestId;
+  res.setHeader('X-Request-ID', requestId);
+  res.setHeader('X-Request-Time', new Date().toISOString());
+  next();
+}
+
+export function requestLoggingMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const start = Date.now();
+  const originalSend = res.send;
+  res.send = function (body: any) {
+    const duration = Date.now() - start;
+    const logData = {
+      requestId: res.getHeader('X-Request-ID'),
+      method: req.method,
+      path: req.originalUrl,
+      statusCode: res.statusCode,
+      durationMs: duration,
+      ip: req.ip,
+      userAgent: req.get('user-agent')
+    };
+    if (res.statusCode >= 400) {
+      console.error('🔴 API Error:', logData);
+    } else {
+      console.log('📥 API Request:', logData);
+    }
+    return originalSend.call(this, body);
+  };
+  next();
+}
 
 import authRoutes from './routes/auth.routes';
 import categoryRoutes from './routes/category.routes';
@@ -66,6 +101,8 @@ app.use((req, res, next) => {
 });
 app.use(compression());
 app.use(telemetryMiddleware);
+app.use(requestIdMiddleware);
+app.use(requestLoggingMiddleware);
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser / same-origin server-to-server requests without Origin header
@@ -80,12 +117,35 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use('/uploads', express.static(uploadsDir));
 
-// Health Check
-app.get('/api/health', (req, res) => {
+// Health Check - Detailed per dependency
+app.get('/api/health', async (req, res) => {
+  const checks: any = {
+    database: false,
+    cache: false,
+    socket: false
+  };
+
+  try {
+    await prisma.$queryRaw\`SELECT 1\`;
+    checks.database = true;
+  } catch {}
+
+  try {
+    const cacheStats = await getRedisStats();
+    checks.cache = cacheStats.connected;
+  } catch {}
+
+  try {
+    checks.socket = getSocketMode() !== 'disabled';
+  } catch {}
+
+  const allHealthy = checks.database && checks.cache && checks.socket;
+
   res.json({
-    status: 'online',
+    status: allHealthy ? 'online' : 'degraded',
     app: 'ShortEdge Hyperlocal Super-App Unified Backend',
     version: '1.0.0',
+    checks,
     scaleInfrastructure: {
       cacheMode: getCacheMode(),
       socketMode: getSocketMode(),
