@@ -76,7 +76,8 @@ const SLUG_ALIAS_GROUPS: string[][] = [
   ['goods-auto-booking', 'mini-truck', 'truck'],
   ['food-delivery', 'restaurants'],
   ['homemade-food', 'home-tiffin-dabba', 'homemade-pickles-snacks'],
-  ['bakery-pastry', 'home-bakes-cakes']
+  ['bakery-pastry', 'home-bakes-cakes'],
+  ['city-rides', 'passenger-auto', 'bike-ride', 'scooter-ride', 'auto-ride', 'car-ride', 'ola-ride']
 ];
 
 export function getCategoryAliases(slug: string): string[] {

@@ -255,6 +255,33 @@ async function main() {
     }
   });
 
+  // =========================================================================
+  // ENGINE A: CITY RIDES (Ola-like Bike, Scooter, Auto, Car)
+  // =========================================================================
+  const catRides = await prisma.serviceCategory.create({
+    data: {
+      slug: 'city-rides',
+      name: 'City Rides (Bike, Scooter, Auto, Car)',
+      nameHi: 'शहरी सवारी (बाइक, स्कूटर, ऑटो, कार)',
+      description: 'Instant city rides with zero surge pricing • Verified local drivers • Live OTP & GPS tracking',
+      icon: 'Car',
+      engineType: EngineType.ENGINE_A_DISPATCH,
+      basePrice: 40.0,
+      pricingUnit: 'per_km',
+      metadata: JSON.stringify({
+        rideTypes: ['Bike', 'Scooter', 'Auto', 'Car/Cab'],
+        minFare: 40,
+        perKmCharge: 12,
+        perMinCharge: 2,
+        baseFare: 40,
+        requiresDropLocation: true,
+        surgePricing: false,
+        nightMultiplier: 1.25
+      }),
+      sortOrder: 5
+    }
+  });
+
   const catFood = await prisma.serviceCategory.create({
     data: {
       slug: 'food-delivery',
@@ -425,6 +452,150 @@ async function main() {
       unit: 'litre',
       imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80',
       inStock: true
+    }
+  });
+
+  // =========================================================================
+  // CITY RIDE DRIVERS (Ola-like Bike, Scooter, Auto, Car)
+  // =========================================================================
+
+  // Ride Driver 1: Bike Rider
+  const vUserRideBike = await prisma.user.create({
+    data: {
+      name: 'Arun Kumar',
+      phone: '+919877766655',
+      email: 'arun.bikeride@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'hi'
+    }
+  });
+
+  const vendorRideBike = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserRideBike.id,
+      businessName: 'Arun Quick Bike Ride',
+      businessType: 'RIDE_DRIVER',
+      categories: 'city-rides,bike-ride',
+      description: 'Fastest solo bike ride through traffic. Helmet provided. Zero surge pricing.',
+      address: 'Koramangala 4th Block, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9348,
+      longitude: 77.6255,
+      serviceRadiusKm: 12.0,
+      isOnline: true,
+      is24x7Emergency: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.9,
+      reviewCount: 312,
+      dayRunnerFee: 40.0,
+      nightRunnerFee: 50.0,
+      perKmCharge: 10.0
+    }
+  });
+
+  // Ride Driver 2: Scooter Rider
+  const vUserRideScooter = await prisma.user.create({
+    data: {
+      name: 'Lakshmi Devi',
+      phone: '+919888877766',
+      email: 'lakshmi.scooter@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'en'
+    }
+  });
+
+  const vendorRideScooter = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserRideScooter.id,
+      businessName: 'Lakshmi Scooter City Ride',
+      businessType: 'RIDE_DRIVER',
+      categories: 'city-rides,scooter-ride',
+      description: 'Easy city hop with helmet included. Verified woman driver. Safe for solo travelers.',
+      address: 'Indiranagar 100 Feet Road, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9784,
+      longitude: 77.6408,
+      serviceRadiusKm: 10.0,
+      isOnline: true,
+      is24x7Emergency: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.8,
+      reviewCount: 245,
+      dayRunnerFee: 40.0,
+      nightRunnerFee: 50.0,
+      perKmCharge: 11.0
+    }
+  });
+
+  // Ride Driver 3: Auto Driver
+  const vUserRideAuto = await prisma.user.create({
+    data: {
+      name: 'Suresh Gowda',
+      phone: '+919899988877',
+      email: 'suresh.auto@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'hi'
+    }
+  });
+
+  const vendorRideAuto = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserRideAuto.id,
+      businessName: 'Suresh Black & Yellow Auto',
+      businessType: 'RIDE_DRIVER',
+      categories: 'city-rides,auto-ride,passenger-auto',
+      description: '3-Wheeler passenger auto • Up to 3 seats • Metered fare • All Bangalore areas.',
+      address: 'HSR Layout, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9121,
+      longitude: 77.6446,
+      serviceRadiusKm: 15.0,
+      isOnline: true,
+      is24x7Emergency: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.7,
+      reviewCount: 567,
+      dayRunnerFee: 45.0,
+      nightRunnerFee: 60.0,
+      perKmCharge: 14.0
+    }
+  });
+
+  // Ride Driver 4: Car / Cab Driver (Ola-like)
+  const vUserRideCar = await prisma.user.create({
+    data: {
+      name: 'Rajesh Menon',
+      phone: '+919811122233',
+      email: 'rajesh.cab@gmail.com',
+      passwordHash,
+      role: Role.VENDOR,
+      preferredLang: 'en'
+    }
+  });
+
+  const vendorRideCar = await prisma.vendorProfile.create({
+    data: {
+      userId: vUserRideCar.id,
+      businessName: 'Rajesh AC Cab Service',
+      businessType: 'RIDE_DRIVER',
+      categories: 'city-rides,car-ride',
+      description: 'AC Hatchback / Sedan • Up to 4 seats • Airport & outstation trips available.',
+      address: 'Whitefield, Bangalore',
+      city: 'Bangalore',
+      latitude: 12.9698,
+      longitude: 77.75,
+      serviceRadiusKm: 20.0,
+      isOnline: true,
+      is24x7Emergency: true,
+      kycStatus: KycStatus.APPROVED,
+      rating: 4.8,
+      reviewCount: 431,
+      dayRunnerFee: 99.0,
+      nightRunnerFee: 125.0,
+      perKmCharge: 16.0
     }
   });
 
@@ -778,7 +949,7 @@ async function main() {
 
   console.log('✅ Seed completed successfully:');
   console.log(`   - Users: Admin, 2 Customers, 3 Vendors`);
-  console.log(`   - 11 Dynamic Service Categories across 3 Engines`);
+  console.log(`   - 12 Dynamic Service Categories across 3 Engines (incl. City Rides)`);
   console.log(`   - Sample active Dispatch (Fuel SOS), RFQ + Quote, and Daily Subscription with Chat`);
 }
 

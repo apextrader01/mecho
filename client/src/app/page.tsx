@@ -560,6 +560,16 @@ export default function HomePage() {
         </button>
 
         <button
+          onClick={() => setActiveTab('rides')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
+            activeTab === 'rides' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'
+          }`}
+        >
+          <span className="text-xl">🚗</span>
+          <span className="text-[11px] truncate max-w-[70px]">{t.ridesTab || 'Rides'}</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('commerce')}
           className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all ${
             activeTab === 'commerce' ? 'text-orange-600 font-black scale-105' : 'text-slate-500 font-medium'

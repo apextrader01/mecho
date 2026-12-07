@@ -15,36 +15,44 @@ const RIDE_OPTIONS = [
     name: 'Bike',
     emoji: '🏍️',
     eta: '3 mins',
-    fare: 25,
-    desc: 'Fastest solo ride • Beat traffic',
-    slug: 'passenger-auto'
+    baseFare: 40,
+    perKm: 10,
+    desc: 'Fastest solo ride • Beat traffic • Helmet provided',
+    slug: 'bike-ride',
+    vehicleType: 'bike'
   },
   {
     id: 'Scooter',
     name: 'Scooter',
     emoji: '🛵',
     eta: '4 mins',
-    fare: 30,
-    desc: 'Easy city hop • Helmet included',
-    slug: 'passenger-auto'
+    baseFare: 40,
+    perKm: 11,
+    desc: 'Easy city hop • Helmet included • Woman driver available',
+    slug: 'scooter-ride',
+    vehicleType: 'scooter'
   },
   {
     id: 'Auto',
     name: 'Auto',
     emoji: '🛺',
     eta: '5 mins',
-    fare: 45,
-    desc: '3-Wheeler passenger auto • Up to 3 seats',
-    slug: 'passenger-auto'
+    baseFare: 45,
+    perKm: 14,
+    desc: '3-Wheeler passenger auto • Up to 3 seats • Metered fare',
+    slug: 'auto-ride',
+    vehicleType: 'auto'
   },
   {
     id: 'Car / Cab',
     name: 'Car / Cab',
     emoji: '🚗',
     eta: '6 mins',
-    fare: 99,
-    desc: 'AC Hatchback / Sedan • Up to 4 seats',
-    slug: 'passenger-auto'
+    baseFare: 99,
+    perKm: 16,
+    desc: 'AC Hatchback / Sedan • Up to 4 seats • Airport trips',
+    slug: 'car-ride',
+    vehicleType: 'car'
   }
 ];
 
@@ -55,6 +63,25 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
   const [drop, setDrop] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [estimatedDistance, setEstimatedDistance] = useState<number | null>(null);
+  const [estimatedFare, setEstimatedFare] = useState<number | null>(null);
+
+  const calculateEstimatedFare = () => {
+    if (!estimatedDistance) return null;
+    const base = selectedRide.baseFare;
+    const perKm = selectedRide.perKm;
+    const perMin = 2;
+    const minutes = Math.max(5, Math.round(estimatedDistance * 2.5));
+    const isNight = new Date().getHours() >= 22 || new Date().getHours() < 6;
+    let fare = base + estimatedDistance * perKm + minutes * perMin;
+    if (isNight) fare = fare * 1.25;
+    return Math.max(selectedRide.baseFare, Math.round(fare * 100) / 100);
+  };
+
+  useEffect(() => {
+    setEstimatedFare(calculateEstimatedFare());
+  }, [estimatedDistance, selectedRide]);
 
   const handleBookRide = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,10 +104,14 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
           pickupLatitude: userCoords?.lat || 12.9716,
           pickupLongitude: userCoords?.lng || 77.5946,
           pickupAddress: pickup.trim() || userCoords?.address || 'Current Location',
+          dropLatitude: userCoords?.lat || 12.9716,
+          dropLongitude: userCoords?.lng || 77.5946,
           dropAddress: drop.trim(),
           requestDetails: {
             rideType: selectedRide.name,
-            estimatedFare: selectedRide.fare
+            vehicleType: selectedRide.vehicleType,
+            estimatedFare: estimatedFare || selectedRide.baseFare,
+            estimatedDistanceKm: estimatedDistance
           }
         })
       });
@@ -162,6 +193,34 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
           </div>
         </div>
 
+        {/* Estimated Distance Input */}
+        <div className="space-y-2">
+          <label className="block text-[11px] font-black uppercase text-slate-500 dark:text-slate-400">
+            Estimated Distance (km)
+          </label>
+          <div className="relative">
+            <MapPin className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={estimatedDistance ?? ''}
+              onChange={(e) => {
+                const v = parseFloat(e.target.value);
+                setEstimatedDistance(isNaN(v) ? null : v);
+              }}
+              placeholder="e.g. 5 km"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+          </div>
+          {estimatedDistance && estimatedFare !== null && (
+            <div className="flex items-center justify-between text-xs font-bold bg-blue-50 dark:bg-blue-950/30 px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800">
+              <span>Estimated Fare</span>
+              <span className="text-orange-600 dark:text-orange-400">₹{estimatedFare}</span>
+            </div>
+          )}
+        </div>
+
         {/* Vehicle Selection */}
         <div className="space-y-2.5">
           <label className="block text-[11px] font-black uppercase text-slate-500 dark:text-slate-400">
@@ -170,6 +229,7 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {RIDE_OPTIONS.map((ride) => {
               const active = selectedRide.id === ride.id;
+              const estFare = estimatedDistance ? Math.max(ride.baseFare, Math.round((ride.baseFare + estimatedDistance * ride.perKm + Math.max(5, Math.round(estimatedDistance * 2.5)) * 2) * 100) / 100) : ride.baseFare;
               return (
                 <button
                   key={ride.id}
@@ -193,13 +253,18 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {ride.desc}
                       </p>
+                      <div className="flex items-center gap-1 mt-1 text-[10px] text-slate-400 font-bold">
+                        <span>₹{ride.baseFare} base</span>
+                        <span>•</span>
+                        <span>₹{ride.perKm}/km</span>
+                      </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="font-black text-base text-slate-900 dark:text-white">
-                      ₹{ride.fare}
+                      ₹{estFare}
                     </span>
-                    <span className="block text-[10px] text-slate-400">Est.</span>
+                    <span className="block text-[10px] text-slate-400">est.</span>
                   </div>
                 </button>
               );
@@ -210,13 +275,13 @@ export default function RidesSection({ onDispatchCreated }: RidesSectionProps) {
         {/* Submit Button */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !drop.trim()}
           className="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-lg shadow-orange-600/20 flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50"
         >
           <span>
             {loading
               ? 'Finding Nearby Driver...'
-              : `Book ${selectedRide.name} • ₹${selectedRide.fare}`}
+              : `Book ${selectedRide.name} • ₹${estimatedFare ?? selectedRide.baseFare}`}
           </span>
           <ArrowRight className="w-4 h-4" />
         </button>

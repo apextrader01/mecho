@@ -46,13 +46,19 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       'local-genie': 'genie-pickup-drop',
       'mini-truck': 'goods-auto-booking',
       'truck': 'goods-auto-booking',
-      'passenger-auto': 'goods-auto-booking',
+      'passenger-auto': 'city-rides',
       'heavy-commercial-truck': 'goods-auto-booking',
       'electrician-services': 'roadside-puncture',
       'plumbing-services': 'roadside-puncture',
       'fuel': 'emergency-fuel',
       'puncture': 'roadside-puncture',
-      'pharmacy': 'emergency-pharmacy'
+      'pharmacy': 'emergency-pharmacy',
+      'city-rides': 'city-rides',
+      'bike-ride': 'city-rides',
+      'scooter-ride': 'city-rides',
+      'auto-ride': 'city-rides',
+      'car-ride': 'city-rides',
+      'ola-ride': 'city-rides'
     };
     const resolvedSlug = slugMap[categorySlug] || categorySlug;
 
@@ -109,7 +115,32 @@ export async function createDispatchRequest(req: AuthenticatedRequest, res: Resp
       ? calculateDistanceKm(parsedPickLat, parsedPickLng, parsedDropLat, parsedDropLng)
       : 5;
 
-    if (category.slug === 'goods-auto-booking') {
+    // =========================================================================
+    // CITY RIDES PRICING (Ola-like: base fare + per km + per min + night multiplier)
+    // =========================================================================
+    if (category.slug === 'city-rides' || categorySlug === 'city-rides') {
+      const rideMeta = typeof category.metadata === 'string'
+        ? JSON.parse(category.metadata)
+        : (category.metadata || {});
+      const baseFare = parseFloat(rideMeta.baseFare || category.basePrice || 40);
+      const perKmCharge = parseFloat(rideMeta.perKmCharge || 12);
+      const perMinCharge = parseFloat(rideMeta.perMinCharge || 2);
+      const nightMultiplier = parseFloat(rideMeta.nightMultiplier || 1.25);
+      const minFare = parseFloat(rideMeta.minFare || 40);
+
+      // Estimate ride duration (minutes) = distance km * 2.5 (city avg ~24 km/h)
+      const estimatedMinutes = Math.max(5, Math.round(distKm * 2.5));
+      const timeCharge = estimatedMinutes * perMinCharge;
+      const distanceCharge = distKm * perKmCharge;
+      let calculatedFare = baseFare + distanceCharge + timeCharge;
+
+      if (isNight) {
+        calculatedFare = calculatedFare * nightMultiplier;
+      }
+
+      // Enforce minimum fare
+      runnerServiceFee = Math.max(minFare, Math.round(calculatedFare * 100) / 100);
+    } else if (category.slug === 'goods-auto-booking') {
       if (vType.includes('commercial') || vType.includes('truck') || vType.includes('3 ton') || vType.includes('eicher') || vType.includes('407')) {
         runnerServiceFee = Math.max(750, Math.round(750 + distKm * 30));
       } else if (vType.includes('ace') || vType.includes('chota') || vType.includes('tempo') || vType.includes('bolero') || vType.includes('1 ton')) {
